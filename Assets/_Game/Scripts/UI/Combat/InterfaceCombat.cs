@@ -5,8 +5,6 @@ using UnityEngine.UI;
 public class InterfaceCombat : MonoBehaviour
 {
     [Header("État du combat")]
-    [Range(0f, 1f)] public float vieBleue = 1f;
-    [Range(0f, 1f)] public float vieRouge = 1f;
     [Min(0f)] public float tempsRestant = 60f;
     public bool decompteActif = true;
     [Min(1)] public int round = 1;
@@ -14,8 +12,6 @@ public class InterfaceCombat : MonoBehaviour
     [Range(0, 2)] public int victoiresRouges;
 
     [Header("Éléments de l’interface")]
-    [SerializeField] private Slider barreVieBleue;
-    [SerializeField] private Slider barreVieRouge;
     [SerializeField] private TMP_Text texteTemps;
     [SerializeField] private TMP_Text texteRound;
     [SerializeField] private Image[] marqueursBleus;
@@ -48,8 +44,6 @@ public class InterfaceCombat : MonoBehaviour
 
     public void ActualiserAffichage()
     {
-        if (barreVieBleue != null) barreVieBleue.SetValueWithoutNotify(vieBleue);
-        if (barreVieRouge != null) barreVieRouge.SetValueWithoutNotify(vieRouge);
         if (texteTemps != null) texteTemps.text = Mathf.CeilToInt(Mathf.Max(0f, tempsRestant)).ToString("00");
         if (texteRound != null) texteRound.text = "ROUND " + round;
         ActualiserMarqueurs(marqueursBleus, victoiresBleues);
