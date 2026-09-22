@@ -2,6 +2,13 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+public enum CombatAction
+{
+    Horizontal,
+    Vertical,
+    Kick
+}
+
 [DefaultExecutionOrder(-100)]
 public class FighterInput : MonoBehaviour
 {
@@ -9,8 +16,7 @@ public class FighterInput : MonoBehaviour
     private InputAction actionDeplacement;
 
     public Vector2 Deplacement { get; private set; }
-    // 0 = X, 1 = Y, 2 = B. Ce script ne connaît pas les dégâts.
-    public event Action<int> AttaqueDemandee;
+    public event Action<CombatAction> AttaqueDemandee;
 
     private void Awake()
     {
@@ -39,10 +45,10 @@ public class FighterInput : MonoBehaviour
         Gamepad manette = Gamepad.current;
         Keyboard clavier = Keyboard.current;
         if (manette?.buttonWest.wasPressedThisFrame == true || clavier?.xKey.wasPressedThisFrame == true)
-            AttaqueDemandee?.Invoke(0);
+            AttaqueDemandee?.Invoke(CombatAction.Horizontal);
         else if (manette?.buttonNorth.wasPressedThisFrame == true || clavier?.yKey.wasPressedThisFrame == true)
-            AttaqueDemandee?.Invoke(1);
+            AttaqueDemandee?.Invoke(CombatAction.Vertical);
         else if (manette?.buttonEast.wasPressedThisFrame == true || clavier?.bKey.wasPressedThisFrame == true)
-            AttaqueDemandee?.Invoke(2);
+            AttaqueDemandee?.Invoke(CombatAction.Kick);
     }
 }

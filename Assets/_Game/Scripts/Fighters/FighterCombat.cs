@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class FighterCombat : MonoBehaviour
 {
@@ -8,10 +9,13 @@ public class FighterCombat : MonoBehaviour
     [SerializeField] private FighterHealth adversaire;
     [SerializeField, Min(0f)] private float portee = 1.6f;
 
-    [Header("Dégâts X / Y / B")]
-    [SerializeField, Min(0)] private int degatsX = 10;
-    [SerializeField, Min(0)] private int degatsY = 15;
-    [SerializeField, Min(0)] private int degatsB = 20;
+    [Header("Dégâts Horizontal / Vertical / Kick")]
+    [FormerlySerializedAs("degatsX")]
+    [SerializeField, Min(0)] private int degatsHorizontal = 10;
+    [FormerlySerializedAs("degatsY")]
+    [SerializeField, Min(0)] private int degatsVertical = 15;
+    [FormerlySerializedAs("degatsB")]
+    [SerializeField, Min(0)] private int degatsKick = 20;
 
     public float Portee => portee;
     public FighterHealth Adversaire => adversaire;
@@ -26,15 +30,15 @@ public class FighterCombat : MonoBehaviour
         if (commandes != null) commandes.AttaqueDemandee -= Attaquer;
     }
 
-    private void Attaquer(int touche)
+    private void Attaquer(CombatAction action)
     {
         if (commandes == null || !commandes.isActiveAndEnabled || !PeutToucher()) return;
         int degats;
-        switch (touche)
+        switch (action)
         {
-            case 0: degats = degatsX; break;
-            case 1: degats = degatsY; break;
-            case 2: degats = degatsB; break;
+            case CombatAction.Horizontal: degats = degatsHorizontal; break;
+            case CombatAction.Vertical: degats = degatsVertical; break;
+            case CombatAction.Kick: degats = degatsKick; break;
             default: return;
         }
         adversaire.RecevoirDegats(degats);
