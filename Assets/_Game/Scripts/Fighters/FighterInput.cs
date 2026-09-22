@@ -6,7 +6,8 @@ public enum CombatAction
 {
     Horizontal,
     Vertical,
-    Kick
+    Kick,
+    Guard
 }
 
 [DefaultExecutionOrder(-100)]
@@ -16,6 +17,7 @@ public class FighterInput : MonoBehaviour
     private InputAction actionDeplacement;
 
     public Vector2 Deplacement { get; private set; }
+    public bool Guard { get; private set; }
     public event Action<CombatAction> AttaqueDemandee;
 
     private void Awake()
@@ -35,6 +37,7 @@ public class FighterInput : MonoBehaviour
     {
         actionDeplacement?.Disable();
         Deplacement = Vector2.zero;
+        Guard = false;
     }
 
     private void OnDestroy() => actionDeplacement?.Dispose();
@@ -44,6 +47,7 @@ public class FighterInput : MonoBehaviour
         Deplacement = Vector2.ClampMagnitude(actionDeplacement.ReadValue<Vector2>(), 1f);
         Gamepad manette = Gamepad.current;
         Keyboard clavier = Keyboard.current;
+        Guard = manette?.buttonSouth.isPressed == true || clavier?.gKey.isPressed == true;
         if (manette?.buttonWest.wasPressedThisFrame == true || clavier?.xKey.wasPressedThisFrame == true)
             AttaqueDemandee?.Invoke(CombatAction.Horizontal);
         else if (manette?.buttonNorth.wasPressedThisFrame == true || clavier?.yKey.wasPressedThisFrame == true)
