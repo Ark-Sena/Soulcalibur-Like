@@ -4,12 +4,7 @@ using UnityEngine.UI;
 
 public class InterfaceCombat : MonoBehaviour
 {
-    [Header("État du combat")]
-    [Min(0f)] public float tempsRestant = 60f;
-    public bool decompteActif = true;
-    [Min(1)] public int round = 1;
-    [Range(0, 2)] public int victoiresBleues;
-    [Range(0, 2)] public int victoiresRouges;
+    [SerializeField] private BattleManager gestionnaire;
 
     [Header("Éléments de l’interface")]
     [SerializeField] private TMP_Text texteTemps;
@@ -17,37 +12,24 @@ public class InterfaceCombat : MonoBehaviour
     [SerializeField] private Image[] marqueursBleus;
     [SerializeField] private Image[] marqueursRouges;
 
-    private void Update()
+    private void OnEnable()
     {
-        if (decompteActif)
-            tempsRestant = Mathf.Max(0f, tempsRestant - Time.deltaTime);
-
+        if (gestionnaire == null) return;
+        gestionnaire.EtatModifie += ActualiserAffichage;
         ActualiserAffichage();
     }
 
-    private void OnValidate()
+    private void OnDisable()
     {
-        ActualiserAffichage();
+        if (gestionnaire != null)
+            gestionnaire.EtatModifie -= ActualiserAffichage;
     }
-
-    public void AjouterVictoireBleue()
+    private void ActualiserAffichage()
     {
-        victoiresBleues = Mathf.Min(2, victoiresBleues + 1);
-        ActualiserAffichage();
-    }
-
-    public void AjouterVictoireRouge()
-    {
-        victoiresRouges = Mathf.Min(2, victoiresRouges + 1);
-        ActualiserAffichage();
-    }
-
-    public void ActualiserAffichage()
-    {
-        if (texteTemps != null) texteTemps.text = Mathf.CeilToInt(Mathf.Max(0f, tempsRestant)).ToString("00");
-        if (texteRound != null) texteRound.text = "ROUND " + round;
-        ActualiserMarqueurs(marqueursBleus, victoiresBleues);
-        ActualiserMarqueurs(marqueursRouges, victoiresRouges);
+        if (texteTemps != null) texteTemps.text = Mathf.CeilToInt(Mathf.Max(0f, gestionnaire.TempsRestant)).ToString("00");
+        if (texteRound != null) texteRound.text = string.IsNullOrEmpty(gestionnaire.MessageRound) ? "ROUND " + gestionnaire.NumeroRound : gestionnaire.MessageRound;
+        ActualiserMarqueurs(marqueursBleus, gestionnaire.VictoiresBleues);
+        ActualiserMarqueurs(marqueursRouges, gestionnaire.VictoiresRouges);
     }
 
     private static void ActualiserMarqueurs(Image[] marqueurs, int victoires)
@@ -60,3 +42,4 @@ public class InterfaceCombat : MonoBehaviour
                     : new Color(0.24f, 0.27f, 0.32f);
     }
 }
+

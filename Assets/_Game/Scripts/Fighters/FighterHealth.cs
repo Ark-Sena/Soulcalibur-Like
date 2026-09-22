@@ -1,40 +1,35 @@
+using System;
 using UnityEngine;
-using UnityEngine.UI;
 
 public class FighterHealth : MonoBehaviour
 {
-    [Header("Points de vie")]
     [SerializeField, Min(1)] private int pointsVieMaximum = 100;
     [SerializeField, Min(0)] private int pointsVie = 100;
 
-    [Header("Interface")]
-    [SerializeField] private Slider barreVie;
-
     public int PointsVie => pointsVie;
     public int PointsVieMaximum => pointsVieMaximum;
-
-    private void OnEnable()
-    {
-        ActualiserBarre();
-    }
+    public bool EstVivant => pointsVie > 0;
+    public event Action VieModifiee;
 
     private void OnValidate()
     {
-        ActualiserBarre();
+        pointsVieMaximum = Mathf.Max(1, pointsVieMaximum);
+        DefinirPointsVie(pointsVie);
     }
 
     public void DefinirPointsVie(int valeur)
     {
-        pointsVie = valeur;
-        ActualiserBarre();
+        pointsVie = Mathf.Clamp(valeur, 0, pointsVieMaximum);
+        VieModifiee?.Invoke();
     }
 
-    private void ActualiserBarre()
+    public void RecevoirDegats(int degats)
     {
-        pointsVieMaximum = Mathf.Max(1, pointsVieMaximum);
-        pointsVie = Mathf.Clamp(pointsVie, 0, pointsVieMaximum);
+        DefinirPointsVie(pointsVie - Mathf.Max(0, degats));
+    }
 
-        if (barreVie != null)
-            barreVie.SetValueWithoutNotify((float)pointsVie / pointsVieMaximum);
+    public void RestaurerVie()
+    {
+        DefinirPointsVie(pointsVieMaximum);
     }
 }

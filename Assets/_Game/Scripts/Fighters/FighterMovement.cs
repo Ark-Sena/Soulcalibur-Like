@@ -1,12 +1,10 @@
 using UnityEngine;
 using UnityEngine.Serialization;
-using UnityEngine.InputSystem;
 
 public class FighterMovement : MonoBehaviour
 {
     [Header("Références")]
-    [FormerlySerializedAs("inputActions")]
-    [SerializeField] private InputActionAsset actionsEntree;
+    [SerializeField] private FighterInput commandes;
     [FormerlySerializedAs("opponent")]
     [SerializeField] private Transform adversaire;
 
@@ -16,41 +14,33 @@ public class FighterMovement : MonoBehaviour
     [FormerlySerializedAs("minimumDistance")]
     [SerializeField, Min(0.01f)] private float distanceMinimale = 1f;
 
-    private InputAction actionDeplacement;
     private Transform cameraDeplacement;
     private bool directionMaintenue;
     private float coteAdversaire = 1f;
 
     private void Awake()
     {
-        if (actionsEntree == null || adversaire == null)
+        if (commandes == null || adversaire == null)
         {
             Debug.LogError("FighterMovement : renseigner les actions et l’adversaire.", this);
             enabled = false;
             return;
         }
 
-        // Copie de l’action existante pour gérer son activation indépendamment de l’UI.
-        actionDeplacement = actionsEntree.FindAction("Player/Move", true).Clone();
         Camera cameraPrincipale = Camera.main;
         cameraDeplacement = cameraPrincipale != null ? cameraPrincipale.transform : null;
     }
 
-    private void OnEnable() => actionDeplacement?.Enable();
-
     private void OnDisable()
     {
-        actionDeplacement?.Disable();
         directionMaintenue = false;
     }
 
-    private void OnDestroy() => actionDeplacement?.Dispose();
-
     private void Update()
     {
-        if (actionDeplacement == null || adversaire == null) return;
+        if (commandes == null || adversaire == null) return;
 
-        Move(actionDeplacement.ReadValue<Vector2>(), Time.deltaTime);
+        Move(commandes.Deplacement, Time.deltaTime);
     }
 
     private void Move(Vector2 entree, float tempsEcoule)

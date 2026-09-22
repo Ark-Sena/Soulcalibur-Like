@@ -173,11 +173,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 89909de8e9a4a5947961a0eabd2c94ac, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InterfaceCombat
-  tempsRestant: 60
-  decompteActif: 1
-  round: 1
-  victoiresBleues: 0
-  victoiresRouges: 0
+  gestionnaire: {fileID: 1215761011}
   texteTemps: {fileID: 501824390}
   texteRound: {fileID: 1482844629}
   marqueursBleus:
@@ -832,6 +828,7 @@ GameObject:
   - component: {fileID: 926659246}
   - component: {fileID: 926659245}
   - component: {fileID: 926659244}
+  - component: {fileID: 926659247}
   m_Layer: 0
   m_Name: BarreVieRouge
   m_TagString: Untagged
@@ -948,6 +945,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 926659242}
   m_CullTransparentMesh: 1
+--- !u!114 &926659247
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 926659242}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d1ccbf7cc6215f14c8e7bcede8ee266b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FighterHealthBar
+  sante: {fileID: 1191152519}
 --- !u!114 &951711341
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1269,7 +1279,55 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FighterHealth
   pointsVieMaximum: 100
   pointsVie: 100
-  barreVie: {fileID: 926659244}
+--- !u!1 &1215761010
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1215761012}
+  - component: {fileID: 1215761011}
+  m_Layer: 0
+  m_Name: GestionnaireCombat
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1215761011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1215761010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b83fd100d91ff0459bf5ce10b483c22, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BattleManager
+  combattantBleu: {fileID: 1460356439}
+  combattantRouge: {fileID: 1191152519}
+  dureeRound: 60
+  pauseDebut: 1
+  pauseFin: 2
+--- !u!4 &1215761012
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1215761010}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1226051541
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1604,6 +1662,8 @@ GameObject:
   - component: {fileID: 1460356437}
   - component: {fileID: 1460356439}
   - component: {fileID: 1460356438}
+  - component: {fileID: 1460356441}
+  - component: {fileID: 1460356440}
   m_Layer: 0
   m_Name: CombattantBleu
   m_TagString: Untagged
@@ -1718,7 +1778,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 66d5f41b546acfd44bc1bc3c5a87bcc5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FighterMovement
-  actionsEntree: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  commandes: {fileID: 1460356441}
   adversaire: {fileID: 1191152518}
   vitesseDeplacement: 3
   distanceMinimale: 1
@@ -1734,6 +1794,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f191fb13e4f97a945a18f38107a6976e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FighterCombat
+  commandes: {fileID: 1460356441}
+  sante: {fileID: 1460356439}
   adversaire: {fileID: 1191152519}
   portee: 1.6
   degatsX: 10
@@ -1753,7 +1815,32 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FighterHealth
   pointsVieMaximum: 100
   pointsVie: 100
-  barreVie: {fileID: 1836796983}
+--- !u!114 &1460356440
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1460356432}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f35445c647a5ee446945e29e88e0a234, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FighterCombatDebug
+  afficherGizmos: 1
+--- !u!114 &1460356441
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1460356432}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98c3a2b26745ce446891d6be6b241d4f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FighterInput
+  actionsEntree: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
 --- !u!1 &1482844627
 GameObject:
   m_ObjectHideFlags: 0
@@ -2935,6 +3022,7 @@ GameObject:
   - component: {fileID: 1836796985}
   - component: {fileID: 1836796984}
   - component: {fileID: 1836796983}
+  - component: {fileID: 1836796986}
   m_Layer: 0
   m_Name: BarreVieBleue
   m_TagString: Untagged
@@ -3051,6 +3139,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1836796981}
   m_CullTransparentMesh: 1
+--- !u!114 &1836796986
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1836796981}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d1ccbf7cc6215f14c8e7bcede8ee266b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FighterHealthBar
+  sante: {fileID: 1460356439}
 --- !u!1 &1924691481
 GameObject:
   m_ObjectHideFlags: 0
@@ -3209,3 +3310,4 @@ SceneRoots:
   - {fileID: 1460356436}
   - {fileID: 1191152518}
   - {fileID: 659476623}
+  - {fileID: 1215761012}
