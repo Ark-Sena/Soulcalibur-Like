@@ -1589,6 +1589,7 @@ GameObject:
   - component: {fileID: 1460356435}
   - component: {fileID: 1460356434}
   - component: {fileID: 1460356433}
+  - component: {fileID: 1460356437}
   m_Layer: 0
   m_Name: CombattantBleu
   m_TagString: Untagged
@@ -1691,6 +1692,22 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1460356437
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1460356432}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 66d5f41b546acfd44bc1bc3c5a87bcc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FighterMovement
+  inputActions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  opponent: {fileID: 1191152518}
+  movementSpeed: 3
+  minimumDistance: 1
 --- !u!1 &1482844627
 GameObject:
   m_ObjectHideFlags: 0
@@ -1972,6 +1989,7 @@ GameObject:
   - component: {fileID: 1554522985}
   - component: {fileID: 1554522984}
   - component: {fileID: 1554522983}
+  - component: {fileID: 1554522986}
   m_Layer: 0
   m_Name: CameraPrincipale
   m_TagString: MainCamera
@@ -2053,6 +2071,25 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1554522986
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1554522982}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2f49f027ec160649b7fd4c15495b34f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BattleCamera
+  blueFighter: {fileID: 1460356436}
+  redFighter: {fileID: 1191152518}
+  minimumDistance: 9
+  height: 4.2
+  targetHeight: -0.2
+  followSpeed: 10
+  framingMargin: 1.5
 --- !u!1 &1638743738
 GameObject:
   m_ObjectHideFlags: 0
