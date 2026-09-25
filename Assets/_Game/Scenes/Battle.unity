@@ -1351,6 +1351,7 @@ GameObject:
   - component: {fileID: 1191152522}
   - component: {fileID: 1191152521}
   - component: {fileID: 1191152524}
+  - component: {fileID: 1191152525}
   m_Layer: 0
   m_Name: CombattantRouge
   m_TagString: Untagged
@@ -1537,7 +1538,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 98c3a2b26745ce446891d6be6b241d4f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FighterInput
-  actionsEntree: {fileID: 0}
+  actionsEntree: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   clavierRouge: 1
 --- !u!114 &1191152524
 MonoBehaviour:
@@ -1553,6 +1554,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TrainingDummy
   comportement: 0
   intervalleAttaque: 1.5
+--- !u!114 &1191152525
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1191152514}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f35445c647a5ee446945e29e88e0a234, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::FighterCombatDebug
+  afficherGizmos: 1
 --- !u!1 &1215761010
 GameObject:
   m_ObjectHideFlags: 0

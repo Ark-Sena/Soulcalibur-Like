@@ -15,15 +15,21 @@ public class FighterCombatDebug : MonoBehaviour
         bool cibleValide = adversaire != null && adversaire.EstVivant;
         Gizmos.color = !cibleValide ? Color.gray : combat.PeutToucher() ? Color.green : Color.red;
         Vector3 centre = transform.position;
+        Vector3 avant = transform.forward;
+        avant.y = 0f;
+        avant.Normalize();
+        Vector3 droite = Vector3.Cross(Vector3.up, avant);
         const int segments = 48;
-        Vector3 precedent = centre + Vector3.right * combat.Portee;
+        Vector3 precedent = centre + droite * combat.Portee;
+        Gizmos.DrawLine(centre, precedent);
         for (int i = 1; i <= segments; i++)
         {
-            float angle = i * 2f * Mathf.PI / segments;
-            Vector3 point = centre + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * combat.Portee;
+            float angle = i * Mathf.PI / segments;
+            Vector3 point = centre + (droite * Mathf.Cos(angle) + avant * Mathf.Sin(angle)) * combat.Portee;
             Gizmos.DrawLine(precedent, point);
             precedent = point;
         }
+        Gizmos.DrawLine(precedent, centre);
         if (adversaire != null)
         {
             Vector3 cible = adversaire.transform.position;
