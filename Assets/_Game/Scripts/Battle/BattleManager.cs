@@ -63,6 +63,17 @@ public class BattleManager : MonoBehaviour
         victoiresBleues = 0;
         victoiresRouges = 0;
 
+        if (GameModeSelection.ModeChoisi == GameMode.Training)
+        {
+            ReinitialiserRound();
+            messageRound = "ENTRAÎNEMENT";
+            combatActif = true;
+            ActiverCommandes(true);
+            EtatModifie?.Invoke();
+            // Pas de décompte, de résultat ni de round suivant en Training.
+            yield break;
+        }
+
         while (true)
         {
             ActiverCommandes(false);
