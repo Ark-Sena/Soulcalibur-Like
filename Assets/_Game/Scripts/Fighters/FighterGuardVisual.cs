@@ -4,8 +4,13 @@ public class FighterGuardVisual : MonoBehaviour
 {
     [SerializeField] private FighterInput commandes;
     [SerializeField] private Renderer bouclier;
+    private FighterCombat combat;
 
-    private void OnEnable() => ActualiserBouclier();
+    private void OnEnable()
+    {
+        combat = commandes != null ? commandes.GetComponent<FighterCombat>() : null;
+        ActualiserBouclier();
+    }
     private void LateUpdate() => ActualiserBouclier();
 
     private void OnDisable()
@@ -16,6 +21,8 @@ public class FighterGuardVisual : MonoBehaviour
     private void ActualiserBouclier()
     {
         if (bouclier != null)
-            bouclier.enabled = commandes != null && commandes.isActiveAndEnabled && commandes.Guard;
+            bouclier.enabled = combat != null
+                ? combat.GardeActive
+                : commandes != null && commandes.isActiveAndEnabled && commandes.Guard;
     }
 }

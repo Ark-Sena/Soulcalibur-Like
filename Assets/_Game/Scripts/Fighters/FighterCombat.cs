@@ -40,19 +40,30 @@ public class FighterCombat : MonoBehaviour
     [SerializeField, Min(0f)] private float reculKick = 0.35f;
 
     private float prochaineAttaqueAutorisee;
+    private float debutAttaque;
     private float debutActive;
     private float finActive;
     private bool impactEnAttente;
     private int degatsAttaque;
     private float reculAttaque;
+    private CombatAction? attaqueMemorisee;
+
+    private bool PeutAttaquer => isActiveAndEnabled && commandes != null && commandes.isActiveAndEnabled &&
+        sante != null && sante.EstVivant && adversaire != null && adversaire.EstVivant;
 
     public float Portee => portee;
     public FighterHealth Adversaire => adversaire;
+    public bool AttaqueEnCours => isActiveAndEnabled && Time.time < prochaineAttaqueAutorisee;
+    public bool GardeActive => commandes != null && commandes.isActiveAndEnabled && commandes.Guard && !AttaqueEnCours;
+    public float ProgressionRecuperation => AttaqueEnCours
+        ? Mathf.Clamp01((Time.time - debutAttaque) / (prochaineAttaqueAutorisee - debutAttaque))
+        : 1f;
 
     private void OnEnable()
     {
         prochaineAttaqueAutorisee = 0f;
         impactEnAttente = false;
+        attaqueMemorisee = null;
 
         if (commandes != null)
             commandes.AttaqueDemandee += Attaquer;
@@ -61,6 +72,7 @@ public class FighterCombat : MonoBehaviour
     private void OnDisable()
     {
         impactEnAttente = false;
+        attaqueMemorisee = null;
 
         if (commandes != null)
             commandes.AttaqueDemandee -= Attaquer;
@@ -68,6 +80,23 @@ public class FighterCombat : MonoBehaviour
 
     private void Update()
     {
+        if (!PeutAttaquer)
+        {
+            attaqueMemorisee = null;
+            impactEnAttente = false;
+            return;
+        }
+
+        if (commandes.Guard) attaqueMemorisee = null;
+        if (Time.timeScale == 0f) return;
+
+        if (!AttaqueEnCours && attaqueMemorisee.HasValue)
+        {
+            CombatAction action = attaqueMemorisee.Value;
+            attaqueMemorisee = null;
+            Attaquer(action);
+        }
+
         if (!impactEnAttente)
             return;
 
@@ -91,24 +120,22 @@ public class FighterCombat : MonoBehaviour
 
     private void Attaquer(CombatAction action)
     {
-        if (commandes == null ||
-            !commandes.isActiveAndEnabled ||
-            Time.time < prochaineAttaqueAutorisee)
+        if (!PeutAttaquer || commandes.Guard)
         {
+            attaqueMemorisee = null;
             return;
         }
 
-        if (commandes.Guard)
-            return;
+        if (Time.timeScale == 0f) return;
+        if (action != CombatAction.Horizontal && action != CombatAction.Vertical && action != CombatAction.Kick) return;
 
-        if (sante == null ||
-            !sante.EstVivant ||
-            adversaire == null ||
-            !adversaire.EstVivant)
+        if (AttaqueEnCours)
         {
+            attaqueMemorisee = action;
             return;
         }
 
+        attaqueMemorisee = null;
         int degats;
         float startup;
         float active;
@@ -145,6 +172,7 @@ public class FighterCombat : MonoBehaviour
                 return;
         }
 
+        debutAttaque = Time.time;
         debutActive = Time.time + Mathf.Max(0f, startup);
         finActive = debutActive + Mathf.Max(0f, active);
         // Startup, Active et Recovery bloquent les nouvelles attaques, même à vide.
@@ -163,7 +191,11 @@ public class FighterCombat : MonoBehaviour
             adversaire.GetComponent<FighterImpactVisual>();
 
         // La garde bloque les dégâts et le recul.
-        if (commandesAdversaire != null && commandesAdversaire.Guard)
+        FighterCombat combatAdversaire = adversaire.GetComponent<FighterCombat>();
+        bool gardeActive = combatAdversaire != null
+            ? combatAdversaire.GardeActive
+            : commandesAdversaire != null && commandesAdversaire.isActiveAndEnabled && commandesAdversaire.Guard;
+        if (gardeActive)
         {
             effetImpact?.AfficherBlocage();
             return;

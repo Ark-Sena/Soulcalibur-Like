@@ -5,6 +5,7 @@ public class TrainingHealthRegeneration : MonoBehaviour
 {
     [SerializeField, Min(0f)] private float delaiSansDegats = 2f;
     [SerializeField, Min(1f)] private float pointsParSeconde = 25f;
+    [SerializeField] private bool restaurationComplete;
 
     private FighterHealth sante;
     private int viePrecedente;
@@ -47,6 +48,12 @@ public class TrainingHealthRegeneration : MonoBehaviour
             return;
         }
         if (sante.PointsVie == sante.PointsVieMaximum || Time.time < debutRegeneration) return;
+
+        if (restaurationComplete)
+        {
+            sante.RestaurerVie();
+            return;
+        }
 
         pointsAccumules += pointsParSeconde * Time.deltaTime;
         int points = Mathf.FloorToInt(pointsAccumules);
