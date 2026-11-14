@@ -17,6 +17,10 @@ public class FighterMovement : MonoBehaviour
     private Transform cameraDeplacement;
     private bool directionMaintenue;
     private float coteAdversaire = 1f;
+    private FighterCombat combat;
+    private FighterReaction reaction;
+    private FighterGuard garde;
+    private FighterRingOut sortieRing;
 
     private void Awake()
     {
@@ -29,6 +33,10 @@ public class FighterMovement : MonoBehaviour
 
         Camera cameraPrincipale = Camera.main;
         cameraDeplacement = cameraPrincipale != null ? cameraPrincipale.transform : null;
+        combat = GetComponent<FighterCombat>();
+        reaction = GetComponent<FighterReaction>();
+        garde = GetComponent<FighterGuard>();
+        sortieRing = GetComponent<FighterRingOut>();
     }
 
     private void OnDisable()
@@ -40,7 +48,48 @@ public class FighterMovement : MonoBehaviour
     {
         if (commandes == null || adversaire == null) return;
 
-        Move(commandes.Deplacement, Time.deltaTime);
+        if (combat == null) combat = GetComponent<FighterCombat>();
+        if (reaction == null) reaction = GetComponent<FighterReaction>();
+        if (garde == null) garde = GetComponent<FighterGuard>();
+        if (sortieRing == null) sortieRing = GetComponent<FighterRingOut>();
+        if ((sortieRing != null && sortieRing.EstSortiDuRing) ||
+            (combat != null && combat.AttaqueEnCours) || (reaction != null && !reaction.PeutAgir))
+        {
+            directionMaintenue = false;
+            return;
+        }
+
+        // Bas + G devient une posture, tout en gardant l'orientation vers l'adversaire.
+        Move(garde != null && garde.EstAccroupi ? Vector2.zero : commandes.Deplacement, Time.deltaTime);
+    }
+
+    public void AppliquerRecul(Vector3 origine, float distance, bool autoriseEjection = false)
+    {
+        // Le recul reste possible quand le déplacement volontaire est bloqué.
+        if (sortieRing == null) sortieRing = GetComponent<FighterRingOut>();
+        if (sortieRing != null && sortieRing.EstSortiDuRing) return;
+        Vector3 direction = transform.position - origine;
+        direction.y = 0f;
+        Vector3 position = transform.position + direction.normalized * Mathf.Max(0f, distance);
+        transform.position = sortieRing != null ? sortieRing.LimiterDeplacement(position, autoriseEjection) : position;
+        sortieRing?.VerifierEjection(autoriseEjection);
+    }
+
+    public void RamenerDansRing()
+    {
+        if (sortieRing == null) sortieRing = GetComponent<FighterRingOut>();
+        if (sortieRing != null && !sortieRing.EstSortiDuRing)
+            transform.position = sortieRing.LimiterDeplacement(transform.position);
+    }
+
+    public void AppliquerChute(float distance, float hauteurMinimale)
+    {
+        // La chute continue pendant l'annonce du résultat, même si les commandes sont désactivées.
+        if (sortieRing == null) sortieRing = GetComponent<FighterRingOut>();
+        if (sortieRing == null || !sortieRing.EstSortiDuRing) return;
+        Vector3 position = transform.position;
+        position.y = Mathf.Max(hauteurMinimale, position.y - Mathf.Max(0f, distance));
+        transform.position = position;
     }
 
     private void Move(Vector2 entree, float tempsEcoule)
@@ -72,7 +121,22 @@ public class FighterMovement : MonoBehaviour
 
             Vector3 position = adversaire.position + directionExterieure * rayon;
             position.y = transform.position.y;
+            if (sortieRing != null)
+            {
+                position = sortieRing.LimiterDeplacement(position);
+                Vector3 ecartLimite = position - adversaire.position;
+                ecartLimite.y = 0f;
+                // Au bord, refuse le pas si le cadrage dans le ring ferait chevaucher les capsules.
+                if (ecartLimite.sqrMagnitude < distanceMinimale * distanceMinimale - 0.0001f)
+                    position = transform.position;
+            }
             transform.position = position;
+            if (sortieRing != null)
+            {
+                Vector3 ecartFinal = position - adversaire.position;
+                ecartFinal.y = 0f;
+                if (ecartFinal.sqrMagnitude > 0.0001f) directionExterieure = ecartFinal.normalized;
+            }
         }
 
         transform.rotation = Quaternion.LookRotation(-directionExterieure, Vector3.up);

@@ -33,6 +33,8 @@ public class BattleManager : MonoBehaviour
     private Quaternion rotationRouge;
     private Behaviour[] commandes;
     private bool[] commandesInitiales;
+    private FighterRingOut sortieBleue;
+    private FighterRingOut sortieRouge;
 
     private IEnumerator Start()
     {
@@ -46,6 +48,8 @@ public class BattleManager : MonoBehaviour
         positionRouge = combattantRouge.transform.position;
         rotationBleue = combattantBleu.transform.rotation;
         rotationRouge = combattantRouge.transform.rotation;
+        sortieBleue = combattantBleu.GetComponent<FighterRingOut>();
+        sortieRouge = combattantRouge.GetComponent<FighterRingOut>();
         commandes = new Behaviour[]
         {
             combattantBleu.GetComponent<FighterInput>(),
@@ -65,13 +69,21 @@ public class BattleManager : MonoBehaviour
 
         if (GameModeSelection.ModeChoisi == GameMode.Training)
         {
-            ReinitialiserRound();
-            messageRound = "ENTRAÎNEMENT";
-            combatActif = true;
-            ActiverCommandes(true);
-            EtatModifie?.Invoke();
-            // Pas de décompte, de résultat ni de round suivant en Training.
-            yield break;
+            while (true)
+            {
+                ReinitialiserRound();
+                messageRound = "ENTRAÎNEMENT";
+                combatActif = true;
+                ActiverCommandes(true);
+                EtatModifie?.Invoke();
+                // Le Training reste sans score ni décompte. Une sortie replace les deux combattants.
+                while (!RingOutSurvenu()) yield return null;
+                ActiverCommandes(false);
+                combatActif = false;
+                messageRound = "RING OUT";
+                EtatModifie?.Invoke();
+                yield return new WaitForSeconds(pauseFin);
+            }
         }
 
         while (true)
@@ -87,8 +99,9 @@ public class BattleManager : MonoBehaviour
             ActiverCommandes(true);
             EtatModifie?.Invoke();
 
-            // Attend un KO ou la fin du temps. Le manager est seul à décrémenter le timer.
-            while (combattantBleu.PointsVie > 0 && combattantRouge.PointsVie > 0 && tempsRestant > 0f)
+            // Attend un KO, un ring out ou la fin du temps. Le manager possède le résultat du round.
+            while (combattantBleu.PointsVie > 0 && combattantRouge.PointsVie > 0 &&
+                !RingOutSurvenu() && tempsRestant > 0f)
             {
                 yield return null;
                 tempsRestant = Mathf.Max(0f, tempsRestant - Time.deltaTime);
@@ -114,6 +127,8 @@ public class BattleManager : MonoBehaviour
 
     private void ReinitialiserRound()
     {
+        sortieBleue?.Reinitialiser();
+        sortieRouge?.Reinitialiser();
         combattantBleu.RestaurerVie();
         combattantRouge.RestaurerVie();
         combattantBleu.transform.SetPositionAndRotation(positionBleue, rotationBleue);
@@ -124,20 +139,31 @@ public class BattleManager : MonoBehaviour
 
     private void AttribuerVictoire()
     {
-        if (combattantBleu.PointsVie > combattantRouge.PointsVie)
+        bool bleuElimine = !combattantBleu.EstVivant || (sortieBleue != null && sortieBleue.EstSortiDuRing);
+        bool rougeElimine = !combattantRouge.EstVivant || (sortieRouge != null && sortieRouge.EstSortiDuRing);
+        bool victoireBleue = !bleuElimine && (rougeElimine || combattantBleu.PointsVie > combattantRouge.PointsVie);
+        bool victoireRouge = !rougeElimine && (bleuElimine || combattantRouge.PointsVie > combattantBleu.PointsVie);
+        if (victoireBleue)
         {
             victoiresBleues++;
-            messageRound = "POINT BLEU";
+            messageRound = RingOutSurvenu() ? "RING OUT : POINT BLEU" : "POINT BLEU";
         }
-        else if (combattantRouge.PointsVie > combattantBleu.PointsVie)
+        else if (victoireRouge)
         {
             victoiresRouges++;
-            messageRound = "POINT ROUGE";
+            messageRound = RingOutSurvenu() ? "RING OUT : POINT ROUGE" : "POINT ROUGE";
         }
         else
         {
+            // Conserve l'égalité du prototype ; points simultanés / sudden death SCII restent à traiter.
             messageRound = "ÉGALITÉ";
         }
+    }
+
+    private bool RingOutSurvenu()
+    {
+        return (sortieBleue != null && sortieBleue.EstSortiDuRing) ||
+            (sortieRouge != null && sortieRouge.EstSortiDuRing);
     }
 
     private void ActiverCommandes(bool actives)

@@ -14,6 +14,7 @@ public class FighterInput : MonoBehaviour
 {
     [SerializeField] private InputActionAsset actionsEntree;
     [SerializeField] private bool clavierRouge;
+    [SerializeField, Range(0.1f, 1f)] private float seuilAccroupissement = 0.5f;
     private InputActionMap actionsCombat;
     private InputAction actionDeplacement;
     private InputAction actionHorizontal;
@@ -24,6 +25,7 @@ public class FighterInput : MonoBehaviour
 
     public Vector2 Deplacement { get; private set; }
     public bool Guard { get; private set; }
+    public bool AccroupissementDemande { get; private set; }
     public event Action<CombatAction> AttaqueDemandee;
 
     private void Awake()
@@ -50,6 +52,7 @@ public class FighterInput : MonoBehaviour
         actionsCombat?.Disable();
         Deplacement = Vector2.zero;
         Guard = false;
+        AccroupissementDemande = false;
     }
 
     private void OnDestroy() => actionsCombat?.Dispose();
@@ -59,11 +62,14 @@ public class FighterInput : MonoBehaviour
         commandesMannequin = actives;
         Deplacement = Vector2.zero;
         Guard = false;
+        AccroupissementDemande = false;
     }
 
-    public void DefinirGardeMannequin(bool enGarde)
+    public void DefinirGardeMannequin(bool enGarde, bool accroupi = false)
     {
-        if (commandesMannequin) Guard = enGarde;
+        if (!commandesMannequin) return;
+        Guard = enGarde;
+        AccroupissementDemande = enGarde && accroupi;
     }
 
     public void DemanderAttaqueMannequin(CombatAction action)
@@ -82,6 +88,8 @@ public class FighterInput : MonoBehaviour
         if (commandesMannequin) return;
         Deplacement = Vector2.ClampMagnitude(actionDeplacement.ReadValue<Vector2>(), 1f);
         Guard = actionGarde.IsPressed();
+        // Bas + G, diagonales basses incluses, avec les bindings Move/Guard existants.
+        AccroupissementDemande = Guard && Deplacement.y <= -seuilAccroupissement;
         if (actionHorizontal.WasPressedThisFrame())
             AttaqueDemandee?.Invoke(CombatAction.Horizontal);
         else if (actionVertical.WasPressedThisFrame())

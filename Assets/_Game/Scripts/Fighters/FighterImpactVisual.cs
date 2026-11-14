@@ -12,6 +12,15 @@ public class FighterImpactVisual : MonoBehaviour
     private float finFlashBouclier;
     private bool corpsAllume;
     private bool bouclierAllume;
+    private FighterImpactResolver impacts;
+
+    private void OnEnable()
+    {
+        impacts = GetComponent<FighterImpactResolver>();
+        if (impacts == null) return;
+        impacts.DegatsRecus += AfficherDegats;
+        impacts.CoupBloque += AfficherBlocage;
+    }
 
     public void AfficherDegats()
     {
@@ -48,6 +57,12 @@ public class FighterImpactVisual : MonoBehaviour
 
     private void OnDisable()
     {
+        if (impacts != null)
+        {
+            impacts.DegatsRecus -= AfficherDegats;
+            impacts.CoupBloque -= AfficherBlocage;
+        }
+
         if (corpsAllume) RestaurerCouleur(corps, "_BaseColor");
         if (bouclierAllume) RestaurerCouleur(bouclier, "_Color");
         corpsAllume = false;

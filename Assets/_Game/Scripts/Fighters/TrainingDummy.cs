@@ -13,6 +13,8 @@ public class TrainingDummy : MonoBehaviour
 {
     [SerializeField] private TrainingBehavior comportement = TrainingBehavior.Idle;
     [SerializeField, Min(0.1f)] private float intervalleAttaque = 1.5f;
+    [SerializeField] private bool gardeAccroupie;
+    [SerializeField] private CombatAction attaque = CombatAction.Horizontal;
 
     private FighterInput commandes;
     private float tempsAvantAttaque;
@@ -33,14 +35,14 @@ public class TrainingDummy : MonoBehaviour
 
         commandes = GetComponent<FighterInput>();
         commandes.ActiverCommandesMannequin(true);
-        commandes.DefinirGardeMannequin(comportement == TrainingBehavior.Guard);
+        commandes.DefinirGardeMannequin(comportement == TrainingBehavior.Guard, gardeAccroupie);
         tempsAvantAttaque = intervalleAttaque;
     }
 
     private void Update()
     {
         if (!commandes.isActiveAndEnabled || Time.timeScale == 0f) return;
-        commandes.DefinirGardeMannequin(comportement == TrainingBehavior.Guard);
+        commandes.DefinirGardeMannequin(comportement == TrainingBehavior.Guard, gardeAccroupie);
 
         if (comportement != TrainingBehavior.Attack)
         {
@@ -51,7 +53,7 @@ public class TrainingDummy : MonoBehaviour
         tempsAvantAttaque -= Time.deltaTime;
         if (tempsAvantAttaque <= 0f)
         {
-            commandes.DemanderAttaqueMannequin(CombatAction.Horizontal);
+            commandes.DemanderAttaqueMannequin(attaque);
             tempsAvantAttaque = intervalleAttaque;
         }
     }
