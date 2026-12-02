@@ -1,0 +1,689 @@
+{
+  "mitsurugi_materials": [
+    {
+      "name": "Mitsurugi_M000",
+      "source_material": "Mitsurugi_corps_A_character_05b68d8a40fc_Material_00",
+      "texture": "Mitsurugi_T000.png",
+      "transparent": false,
+      "rendering": "primary texture, opaque, approximate original shader"
+    },
+    {
+      "name": "Mitsurugi_M001",
+      "source_material": "Mitsurugi_corps_A_character_05b68d8a40fc_Material_01",
+      "texture": "Mitsurugi_T001.png",
+      "transparent": false,
+      "rendering": "primary texture, opaque, approximate original shader"
+    },
+    {
+      "name": "Mitsurugi_M002",
+      "source_material": "Mitsurugi_corps_A_character_05b68d8a40fc_Material_02",
+      "texture": "Mitsurugi_T002.png",
+      "transparent": false,
+      "rendering": "primary texture, opaque, approximate original shader"
+    },
+    {
+      "name": "Mitsurugi_M003",
+      "source_material": "Mitsurugi_corps_A_character_05b68d8a40fc_Material_03",
+      "texture": "Mitsurugi_T003.png",
+      "transparent": false,
+      "rendering": "primary texture, opaque, approximate original shader"
+    },
+    {
+      "name": "Mitsurugi_M004",
+      "source_material": "Mitsurugi_corps_A_character_05b68d8a40fc_Material_04",
+      "texture": "Mitsurugi_T004.png",
+      "transparent": false,
+      "rendering": "primary texture, opaque, approximate original shader"
+    },
+    {
+      "name": "Mitsurugi_M005",
+      "source_material": "Mitsurugi_corps_A_character_05b68d8a40fc_Material_05",
+      "texture": "Mitsurugi_T005.png",
+      "transparent": false,
+      "rendering": "primary texture, opaque, approximate original shader"
+    },
+    {
+      "name": "Mitsurugi_M006",
+      "source_material": "Mitsurugi_corps_A_character_05b68d8a40fc_Material_06",
+      "texture": "Mitsurugi_T006.png",
+      "transparent": false,
+      "rendering": "primary texture, opaque, approximate original shader"
+    },
+    {
+      "name": "Mitsurugi_M007",
+      "source_material": "Mitsurugi_corps_A_character_05b68d8a40fc_Material_07",
+      "texture": "Mitsurugi_T007.png",
+      "transparent": false,
+      "rendering": "primary texture, opaque, approximate original shader"
+    },
+    {
+      "name": "Mitsurugi_M008",
+      "source_material": "Mitsurugi_corps_A_character_05b68d8a40fc_Material_08",
+      "texture": null,
+      "transparent": false,
+      "rendering": "primary texture, opaque, approximate original shader"
+    },
+    {
+      "name": "Mitsurugi_M009",
+      "source_material": "Mitsurugi_corps_A_character_05b68d8a40fc_Material_09",
+      "texture": "Mitsurugi_T008.png",
+      "transparent": false,
+      "rendering": "primary texture, opaque, approximate original shader"
+    },
+    {
+      "name": "Mitsurugi_M010",
+      "source_material": "Mitsurugi_corps_A_character_05b68d8a40fc_Material_10",
+      "texture": "Mitsurugi_T009.png",
+      "transparent": false,
+      "rendering": "primary texture, opaque, approximate original shader"
+    },
+    {
+      "name": "Mitsurugi_M011",
+      "source_material": "Mitsurugi_corps_A_character_05b68d8a40fc_Material_11",
+      "texture": "Mitsurugi_T010.png",
+      "transparent": false,
+      "rendering": "primary texture, opaque, approximate original shader"
+    },
+    {
+      "name": "Mitsurugi_M012",
+      "source_material": "Mitsurugi_corps_A_character_05b68d8a40fc_Material_12",
+      "texture": "Mitsurugi_T011.png",
+      "transparent": false,
+      "rendering": "primary texture, opaque, approximate original shader"
+    },
+    {
+      "name": "Mitsurugi_M013",
+      "source_material": "Mitsurugi_corps_A_character_05b68d8a40fc_Material_13",
+      "texture": "Mitsurugi_T012.png",
+      "transparent": false,
+      "rendering": "primary texture, opaque, approximate original shader"
+    },
+    {
+      "name": "Mitsurugi_M014",
+      "source_material": "Mitsurugi_corps_A_character_05b68d8a40fc_Material_14",
+      "texture": "Mitsurugi_T013.png",
+      "transparent": false,
+      "rendering": "primary texture, opaque, approximate original shader"
+    },
+    {
+      "name": "Mitsurugi_M015",
+      "source_material": "Mitsurugi_corps_A_character_05b68d8a40fc_Material_15",
+      "texture": "Mitsurugi_T014.png",
+      "transparent": false,
+      "rendering": "primary texture, opaque, approximate original shader"
+    },
+    {
+      "name": "Mitsurugi_M016",
+      "source_material": "Mitsurugi_corps_A_character_05b68d8a40fc_Material_16",
+      "texture": "Mitsurugi_T015.png",
+      "transparent": false,
+      "rendering": "primary texture, opaque, approximate original shader"
+    },
+    {
+      "name": "Mitsurugi_M017",
+      "source_material": "Mitsurugi_corps_A_character_05b68d8a40fc_Material_17",
+      "texture": "Mitsurugi_T016.png",
+      "transparent": false,
+      "rendering": "primary texture, opaque, approximate original shader"
+    },
+    {
+      "name": "Mitsurugi_M018",
+      "source_material": "Mitsurugi_corps_A_character_05b68d8a40fc_Material_18",
+      "texture": "Mitsurugi_T017.png",
+      "transparent": false,
+      "rendering": "primary texture, opaque, approximate original shader"
+    },
+    {
+      "name": "Mitsurugi_M019",
+      "source_material": "Mitsurugi_corps_A_character_05b68d8a40fc_Material_19",
+      "texture": "Mitsurugi_T018.png",
+      "transparent": false,
+      "rendering": "primary texture, opaque, approximate original shader"
+    },
+    {
+      "name": "Mitsurugi_M020",
+      "source_material": "Mitsurugi_corps_A_character_05b68d8a40fc_Material_20",
+      "texture": "Mitsurugi_T019.png",
+      "transparent": false,
+      "rendering": "primary texture, opaque, approximate original shader"
+    },
+    {
+      "name": "Mitsurugi_M021",
+      "source_material": "Mitsurugi_corps_A_character_05b68d8a40fc_Material_21",
+      "texture": "Mitsurugi_T020.png",
+      "transparent": false,
+      "rendering": "primary texture, opaque, approximate original shader"
+    },
+    {
+      "name": "Mitsurugi_M022",
+      "source_material": "Mitsurugi_corps_A_character_05b68d8a40fc_Material_22",
+      "texture": "Mitsurugi_T021.png",
+      "transparent": false,
+      "rendering": "primary texture, opaque, approximate original shader"
+    },
+    {
+      "name": "Mitsurugi_M023",
+      "source_material": "Mitsurugi_corps_A_character_05b68d8a40fc_Material_23",
+      "texture": "Mitsurugi_T022.png",
+      "transparent": false,
+      "rendering": "primary texture, opaque, approximate original shader"
+    },
+    {
+      "name": "Mitsurugi_M024",
+      "source_material": "Mitsurugi_corps_A_character_05b68d8a40fc_Material_24",
+      "texture": "Mitsurugi_T023.png",
+      "transparent": false,
+      "rendering": "primary texture, opaque, approximate original shader"
+    },
+    {
+      "name": "Mitsurugi_M025",
+      "source_material": "Mitsurugi_corps_A_character_05b68d8a40fc_Material_25",
+      "texture": "Mitsurugi_T024.png",
+      "transparent": false,
+      "rendering": "primary texture, opaque, approximate original shader"
+    },
+    {
+      "name": "Mitsurugi_M026",
+      "source_material": "Mitsurugi_corps_A_character_05b68d8a40fc_Material_26",
+      "texture": "Mitsurugi_T025.png",
+      "transparent": false,
+      "rendering": "primary texture, opaque, approximate original shader"
+    },
+    {
+      "name": "Mitsurugi_M027",
+      "source_material": "Mitsurugi_corps_A_character_05b68d8a40fc_Material_27",
+      "texture": "Mitsurugi_T026.png",
+      "transparent": false,
+      "rendering": "primary texture, opaque, approximate original shader"
+    },
+    {
+      "name": "Mitsurugi_M028",
+      "source_material": "Mitsurugi_katana_fourreau_weapon_cb244f4f2334_Material_00",
+      "texture": "Mitsurugi_T027.png",
+      "transparent": false,
+      "rendering": "primary texture, opaque, approximate original shader"
+    },
+    {
+      "name": "Mitsurugi_M029",
+      "source_material": "Mitsurugi_katana_fourreau_weapon_cb244f4f2334_Material_01",
+      "texture": "Mitsurugi_T028.png",
+      "transparent": false,
+      "rendering": "primary texture, opaque, approximate original shader"
+    },
+    {
+      "name": "Mitsurugi_M030",
+      "source_material": "Mitsurugi_katana_fourreau_weapon_cb244f4f2334_Material_02",
+      "texture": "Mitsurugi_T029.png",
+      "transparent": false,
+      "rendering": "primary texture, opaque, approximate original shader"
+    },
+    {
+      "name": "Mitsurugi_M031",
+      "source_material": "Mitsurugi_katana_fourreau_weapon_cb244f4f2334_Material_03",
+      "texture": "Mitsurugi_T030.png",
+      "transparent": false,
+      "rendering": "primary texture, opaque, approximate original shader"
+    },
+    {
+      "name": "Mitsurugi_M032",
+      "source_material": "Mitsurugi_katana_fourreau_weapon_cb244f4f2334_Material_04",
+      "texture": "Mitsurugi_T031.png",
+      "transparent": false,
+      "rendering": "primary texture, opaque, approximate original shader"
+    },
+    {
+      "name": "Mitsurugi_M033",
+      "source_material": "Mitsurugi_katana_fourreau_weapon_cb244f4f2334_Material_05",
+      "texture": "Mitsurugi_T032.png",
+      "transparent": false,
+      "rendering": "primary texture, opaque, approximate original shader"
+    },
+    {
+      "name": "Mitsurugi_M034",
+      "source_material": "Mitsurugi_katana_fourreau_weapon_cb244f4f2334_Material_06",
+      "texture": "Mitsurugi_T033.png",
+      "transparent": false,
+      "rendering": "primary texture, opaque, approximate original shader"
+    }
+  ],
+  "stage_materials": [
+    {
+      "name": "Kaminoi_M000",
+      "texture": "Kaminoi_T000_S0.png",
+      "transparent": true,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M001",
+      "texture": "Kaminoi_T001_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M002",
+      "texture": "Kaminoi_T002_S0.png",
+      "transparent": true,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M003",
+      "texture": "Kaminoi_T003_S0.png",
+      "transparent": true,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M004",
+      "texture": "Kaminoi_T004_S0.png",
+      "transparent": true,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M005",
+      "texture": "Kaminoi_T005_S0.png",
+      "transparent": true,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M006",
+      "texture": "Kaminoi_T006_S0.png",
+      "transparent": true,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M007",
+      "texture": "Kaminoi_T007_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M008",
+      "texture": "Kaminoi_T008_S0.png",
+      "transparent": true,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M009",
+      "texture": null,
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M010",
+      "texture": "Kaminoi_T009_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M011",
+      "texture": "Kaminoi_T010_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M012",
+      "texture": "Kaminoi_T011_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M013",
+      "texture": "Kaminoi_T012_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M014",
+      "texture": "Kaminoi_T013_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M015",
+      "texture": "Kaminoi_T014_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M016",
+      "texture": "Kaminoi_T015_S0.png",
+      "transparent": true,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M017",
+      "texture": "Kaminoi_T016_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M018",
+      "texture": "Kaminoi_T017_S0.png",
+      "transparent": true,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M019",
+      "texture": "Kaminoi_T018_S0.png",
+      "transparent": true,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M020",
+      "texture": null,
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M021",
+      "texture": "Kaminoi_T019_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M022",
+      "texture": "Kaminoi_T020_S0.png",
+      "transparent": true,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M023",
+      "texture": "Kaminoi_T021_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M024",
+      "texture": "Kaminoi_T022_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M025",
+      "texture": "Kaminoi_T023_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M026",
+      "texture": "Kaminoi_T024_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M027",
+      "texture": "Kaminoi_T025_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M028",
+      "texture": "Kaminoi_T026_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M029",
+      "texture": "Kaminoi_T027_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M030",
+      "texture": "Kaminoi_T028_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M031",
+      "texture": "Kaminoi_T029_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M032",
+      "texture": "Kaminoi_T030_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M033",
+      "texture": "Kaminoi_T031_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M034",
+      "texture": "Kaminoi_T032_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M035",
+      "texture": "Kaminoi_T033_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M036",
+      "texture": "Kaminoi_T034_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M037",
+      "texture": "Kaminoi_T035_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M038",
+      "texture": "Kaminoi_T036_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M039",
+      "texture": "Kaminoi_T037_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M040",
+      "texture": "Kaminoi_T038_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M041",
+      "texture": "Kaminoi_T039_S0.png",
+      "transparent": true,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M042",
+      "texture": "Kaminoi_T040_S0.png",
+      "transparent": true,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M043",
+      "texture": "Kaminoi_T041_S0.png",
+      "transparent": true,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M044",
+      "texture": "Kaminoi_T042_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M045",
+      "texture": "Kaminoi_T043_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M046",
+      "texture": "Kaminoi_T044_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M047",
+      "texture": "Kaminoi_T045_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M048",
+      "texture": "Kaminoi_T046_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M049",
+      "texture": "Kaminoi_T048_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M050",
+      "texture": "Kaminoi_T049_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M051",
+      "texture": "Kaminoi_T050_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M052",
+      "texture": "Kaminoi_T051_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M053",
+      "texture": "Kaminoi_T052_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M054",
+      "texture": "Kaminoi_T053_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M055",
+      "texture": "Kaminoi_T054_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M056",
+      "texture": "Kaminoi_T055_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M057",
+      "texture": "Kaminoi_T056_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M058",
+      "texture": "Kaminoi_T057_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M059",
+      "texture": "Kaminoi_T058_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M060",
+      "texture": "Kaminoi_T059_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M061",
+      "texture": "Kaminoi_T060_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M062",
+      "texture": "Kaminoi_T062_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M063",
+      "texture": "Kaminoi_T063_S0.png",
+      "transparent": true,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M064",
+      "texture": "Kaminoi_T064_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M065",
+      "texture": "Kaminoi_T065_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M066",
+      "texture": "Kaminoi_T066_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M067",
+      "texture": "Kaminoi_T068_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M068",
+      "texture": "Kaminoi_T069_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M069",
+      "texture": "Kaminoi_T070_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M070",
+      "texture": "Kaminoi_T071_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M071",
+      "texture": "Kaminoi_T072_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    },
+    {
+      "name": "Kaminoi_M072",
+      "texture": "Kaminoi_T073_S0.png",
+      "transparent": false,
+      "rendering": "primary texture, approximate unlit preview"
+    }
+  ]
+}
