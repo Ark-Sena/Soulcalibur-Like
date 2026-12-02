@@ -155,7 +155,7 @@ public class FighterCombat : MonoBehaviour
         }
 
         if (Time.timeScale == 0f) return;
-        if (action != CombatAction.Horizontal && action != CombatAction.Vertical && action != CombatAction.Kick) return;
+        if (!System.Enum.IsDefined(typeof(CombatAction), action)) return;
 
         if (AttaqueEnCours)
         {

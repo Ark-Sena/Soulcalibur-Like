@@ -77,6 +77,7 @@ MonoBehaviour:
     reculTouche: 0.83157045
     reculBlocage: 0.810953
     angleRecul: 30
+    blocageDansAxe: 0
     reculRadial: 0
     peutEjecter: 0
   vertical:
@@ -99,6 +100,7 @@ MonoBehaviour:
     reculTouche: 0.797208
     reculBlocage: 0.6322685
     angleRecul: -10
+    blocageDansAxe: 0
     reculRadial: 0
     peutEjecter: 0
   kick:
@@ -121,6 +123,111 @@ MonoBehaviour:
     reculTouche: 0.797208
     reculBlocage: 0.810953
     angleRecul: 30
+    blocageDansAxe: 0
+    reculRadial: 0
+    peutEjecter: 0
+  piedBas:
+    hauteur: 2
+    portee: 1.75
+    allongeSurGarde: 0
+    ouverture: 70
+    avance:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 1.9166667
+        outSlope: 1.9166667
+        tangentMode: 69
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.12
+        value: 0.23
+        inSlope: 1.9166667
+        outSlope: 1.4000002
+        tangentMode: 69
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.16
+        value: 0.286
+        inSlope: 1.4000002
+        outSlope: 1.8749998
+        tangentMode: 69
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.24
+        value: 0.436
+        inSlope: 1.8749998
+        outSlope: 0.6250002
+        tangentMode: 69
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.32
+        value: 0.486
+        inSlope: 0.6250002
+        outSlope: -0.016666451
+        tangentMode: 69
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.38
+        value: 0.485
+        inSlope: -0.016666451
+        outSlope: -0.71250004
+        tangentMode: 69
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.46
+        value: 0.428
+        inSlope: -0.71250004
+        outSlope: -1.2999998
+        tangentMode: 69
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.6
+        value: 0.246
+        inSlope: -1.2999998
+        outSlope: -0.90000033
+        tangentMode: 69
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.68
+        value: 0.174
+        inSlope: -0.90000033
+        outSlope: -0.90000033
+        tangentMode: 69
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    degats: 14
+    startup: 0.2
+    active: 0.06
+    recovery: 0.44
+    hitstun: 0.52
+    blockstun: 0.34
+    reculTouche: 0.8
+    reculBlocage: 0.95
+    angleRecul: 40
+    blocageDansAxe: 1
     reculRadial: 0
     peutEjecter: 0
   deuxiemeHorizontale:
@@ -206,6 +313,7 @@ MonoBehaviour:
     reculTouche: 0.86593
     reculBlocage: 0.9484
     angleRecul: -40
+    blocageDansAxe: 0
     reculRadial: 0
     peutEjecter: 0
   fenetreAppuiAA: {x: 2, y: 10}

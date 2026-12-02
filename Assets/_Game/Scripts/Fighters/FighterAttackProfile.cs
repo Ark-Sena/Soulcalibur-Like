@@ -30,6 +30,8 @@ public sealed class FighterAttackProfile : ScriptableObject
         [Min(0f)] public float reculBlocage;
         [Tooltip("Angle de poussée en degrés Unity par rapport à l'avant de l'attaquant.")]
         [Range(-180f, 180f)] public float angleRecul;
+        [Tooltip("Garde un angle de poussée de zéro quand le coup est bloqué.")]
+        public bool blocageDansAxe;
         [Tooltip("Oriente la poussée depuis l'attaquant vers la cible. Sinon, utilise l'avant de l'attaquant.")]
         public bool reculRadial;
         [Tooltip("Autorise une sortie du ring sur une touche. Les blocages restent dans le ring.")]
@@ -40,6 +42,8 @@ public sealed class FighterAttackProfile : ScriptableObject
     [SerializeField] private Attaque horizontal = new Attaque { portee = 1.6f, ouverture = 180f };
     [SerializeField] private Attaque vertical = new Attaque { portee = 1.6f, ouverture = 30f };
     [SerializeField] private Attaque kick = new Attaque { portee = 1.6f, ouverture = 180f };
+    [Tooltip("1K : diagonale bas-arrière et pied.")]
+    [SerializeField] private Attaque piedBas;
 
     [Header("Deuxième horizontale (A,A)")]
     [SerializeField] private Attaque deuxiemeHorizontale;
@@ -63,6 +67,7 @@ public sealed class FighterAttackProfile : ScriptableObject
             case CombatAction.Horizontal: return horizontal;
             case CombatAction.Vertical: return vertical;
             case CombatAction.Kick: return kick;
+            case CombatAction.PiedBas: return piedBas;
             default: throw new ArgumentOutOfRangeException(nameof(action));
         }
     }

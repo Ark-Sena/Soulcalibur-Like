@@ -6,7 +6,9 @@ public enum CombatAction
 {
     Horizontal,
     Vertical,
-    Kick
+    Kick,
+    // Dans l'Animator, 3 désigne le deuxième coup de A,A.
+    PiedBas = 4
 }
 
 [DefaultExecutionOrder(-100)]
@@ -23,6 +25,7 @@ public class FighterInput : MonoBehaviour
     private InputAction actionVertical;
     private InputAction actionKick;
     private InputAction actionGarde;
+    private FighterMovement mouvement;
     private bool commandesMannequin;
 
     public Vector2 Deplacement { get; private set; }
@@ -32,6 +35,7 @@ public class FighterInput : MonoBehaviour
 
     private void Awake()
     {
+        mouvement = GetComponent<FighterMovement>();
         if (actionsEntree == null)
         {
             Debug.LogError("FighterInput : renseigner les actions d’entrée.", this);
@@ -97,7 +101,10 @@ public class FighterInput : MonoBehaviour
         else if (actionVertical.WasPressedThisFrame())
             AttaqueDemandee?.Invoke(CombatAction.Vertical);
         else if (actionKick.WasPressedThisFrame())
-            AttaqueDemandee?.Invoke(CombatAction.Kick);
+        {
+            bool basArriere = Deplacement.y < 0f && mouvement != null && mouvement.EstVersArriere(Deplacement.x);
+            AttaqueDemandee?.Invoke(basArriere ? CombatAction.PiedBas : CombatAction.Kick);
+        }
     }
 
     private Vector2 LireDirection(Vector2 entree)

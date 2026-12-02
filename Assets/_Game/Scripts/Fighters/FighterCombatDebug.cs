@@ -28,6 +28,7 @@ public class FighterCombatDebug : MonoBehaviour
             DessinerZone(zone, combat, CombatAction.Horizontal, kickIdentique ? "Horizontal / Kick" : "Horizontal");
             DessinerZone(zone, combat, CombatAction.Vertical, "Vertical");
             if (!kickIdentique) DessinerZone(zone, combat, CombatAction.Kick, "Kick");
+            DessinerZone(zone, combat, CombatAction.PiedBas, "Pied bas (1K)");
         }
         else
         {

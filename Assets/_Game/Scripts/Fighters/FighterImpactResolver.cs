@@ -43,7 +43,7 @@ public class FighterImpactResolver : MonoBehaviour
         if (FighterGuard.PeutBloquer(posture, coup.hauteur))
         {
             reaction.BloquerCoup(action, coup.hauteur, accroupi, coup.blockstun);
-            Vector3 poussee = Poussee(attaquant, coup.reculBlocage, coup);
+            Vector3 poussee = Poussee(attaquant, coup.reculBlocage, coup, blocage: true);
             deplacement.AppliquerPoussee(poussee * 0.75f);
             if (attaquant.TryGetComponent(out FighterMovement mouvementAttaquant))
                 mouvementAttaquant.AppliquerPoussee(poussee * -0.25f);
@@ -61,10 +61,11 @@ public class FighterImpactResolver : MonoBehaviour
         return true;
     }
 
-    private Vector3 Poussee(Transform attaquant, float distance, FighterAttackProfile.Attaque coup)
+    private Vector3 Poussee(Transform attaquant, float distance, FighterAttackProfile.Attaque coup, bool blocage = false)
     {
         Vector3 direction = coup.reculRadial ? transform.position - attaquant.position : attaquant.forward;
         direction.y = 0f;
-        return Quaternion.AngleAxis(coup.angleRecul, Vector3.up) * direction.normalized * Mathf.Max(0f, distance);
+        float angle = blocage && coup.blocageDansAxe ? 0f : coup.angleRecul;
+        return Quaternion.AngleAxis(angle, Vector3.up) * direction.normalized * Mathf.Max(0f, distance);
     }
 }

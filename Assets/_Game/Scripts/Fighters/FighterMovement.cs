@@ -100,7 +100,7 @@ public class FighterMovement : MonoBehaviour
         Vector3 directionExterieure = distance > 0.001f ? ecart / distance : Vector3.back;
 
         if (entree != Vector2.zero && entree != derniereDirection)
-            ActualiserCoteAdversaire(-directionExterieure);
+            coteAdversaire = LireCoteAdversaire(-directionExterieure);
         derniereDirection = entree;
 
         // Direction locale : X vers la droite du combattant, Y vers son adversaire.
@@ -150,7 +150,15 @@ public class FighterMovement : MonoBehaviour
         VitesseLocale = new Vector2(vitesse.x, vitesse.z);
     }
 
-    private void ActualiserCoteAdversaire(Vector3 directionVersAdversaire)
+    public bool EstVersArriere(float axeHorizontal)
+    {
+        if (axeHorizontal == 0f || adversaire == null) return false;
+        Vector3 versAdversaire = adversaire.position - transform.position;
+        versAdversaire.y = 0f;
+        return axeHorizontal * LireCoteAdversaire(versAdversaire.normalized) < 0f;
+    }
+
+    private float LireCoteAdversaire(Vector3 directionVersAdversaire)
     {
         // Une nouvelle direction reprend le côté actuel, même après un changement sans retour au neutre.
         Vector3 droiteCamera = cameraDeplacement != null ? cameraDeplacement.right : Vector3.right;
@@ -158,7 +166,6 @@ public class FighterMovement : MonoBehaviour
         float cote = Vector3.Dot(directionVersAdversaire, droiteCamera.normalized);
 
         // Si les combattants sont alignés en profondeur, garde le côté précédent.
-        if (Mathf.Abs(cote) > 0.05f)
-            coteAdversaire = Mathf.Sign(cote);
+        return Mathf.Abs(cote) > 0.05f ? Mathf.Sign(cote) : coteAdversaire;
     }
 }
