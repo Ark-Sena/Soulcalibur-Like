@@ -1,4 +1,4 @@
-Shader "Game/GuardShield"
+Shader "Game/Combat/GuardShield"
 {
     Properties
     {
