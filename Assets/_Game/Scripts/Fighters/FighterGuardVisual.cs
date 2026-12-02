@@ -2,15 +2,11 @@ using UnityEngine;
 
 public class FighterGuardVisual : MonoBehaviour
 {
-    [SerializeField] private FighterInput commandes;
+    [SerializeField] private FighterGuard garde;
     [SerializeField] private Renderer bouclier;
-    private FighterGuard garde;
 
-    private void OnEnable()
-    {
-        garde = commandes != null ? commandes.GetComponent<FighterGuard>() : null;
-        ActualiserBouclier();
-    }
+    private void OnEnable() => ActualiserBouclier();
+
     private void LateUpdate() => ActualiserBouclier();
 
     private void OnDisable()

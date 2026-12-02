@@ -1,0 +1,212 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37ebad61b3e557d49a77e7c63a712f3f, type: 3}
+  m_Name: Mitsurugi_Attaques
+  m_EditorClassIdentifier: Assembly-CSharp::FighterAttackProfile
+  horizontal:
+    hauteur: 0
+    portee: 1.72
+    allongeSurGarde: 0.22
+    ouverture: 180
+    avance:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 137
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.16
+        value: 0.23
+        inSlope: 0.7500001
+        outSlope: 0.7500001
+        tangentMode: 137
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.24
+        value: 0.275
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 137
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.38
+        value: 0.25
+        inSlope: -0.22727278
+        outSlope: -0.22727278
+        tangentMode: 137
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.68
+        value: 0.12
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 137
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    degats: 13
+    startup: 0.15
+    active: 0.05
+    recovery: 0.5833333
+    hitstun: 0.48
+    blockstun: 0.32
+    reculTouche: 0.83157045
+    reculBlocage: 0.810953
+    angleRecul: 30
+    reculRadial: 0
+    peutEjecter: 0
+  vertical:
+    hauteur: 1
+    portee: 1.6
+    allongeSurGarde: 0
+    ouverture: 30
+    avance:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    degats: 17
+    startup: 0.2
+    active: 0.05
+    recovery: 0.5833333
+    hitstun: 0.38
+    blockstun: 0.32
+    reculTouche: 0.797208
+    reculBlocage: 0.6322685
+    angleRecul: -10
+    reculRadial: 0
+    peutEjecter: 0
+  kick:
+    hauteur: 0
+    portee: 1.6
+    allongeSurGarde: 0
+    ouverture: 180
+    avance:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    degats: 14
+    startup: 0.18333334
+    active: 0.033333335
+    recovery: 0.55
+    hitstun: 0.46
+    blockstun: 0.34
+    reculTouche: 0.797208
+    reculBlocage: 0.810953
+    angleRecul: 30
+    reculRadial: 0
+    peutEjecter: 0
+  deuxiemeHorizontale:
+    hauteur: 0
+    portee: 1.69
+    allongeSurGarde: 0.16
+    ouverture: 180
+    avance:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 137
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.08
+        value: 0.086
+        inSlope: 1.72
+        outSlope: 1.72
+        tangentMode: 137
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.2
+        value: 0.456
+        inSlope: 1.2571427
+        outSlope: 1.2571427
+        tangentMode: 137
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.22
+        value: 0.5
+        inSlope: 0.94000006
+        outSlope: 0.94000006
+        tangentMode: 137
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.3
+        value: 0.55
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 137
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.6
+        value: 0.33
+        inSlope: -0.19047628
+        outSlope: -0.19047628
+        tangentMode: 137
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.72
+        value: 0.31
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 137
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    degats: 16
+    startup: 0.22
+    active: 0.06
+    recovery: 0.59999996
+    hitstun: 0.48
+    blockstun: 0.32
+    reculTouche: 0.86593
+    reculBlocage: 0.9484
+    angleRecul: -40
+    reculRadial: 0
+    peutEjecter: 0
+  fenetreAppuiAA: {x: 2, y: 10}
+  departAA: 10

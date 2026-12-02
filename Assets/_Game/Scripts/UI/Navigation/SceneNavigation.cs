@@ -14,7 +14,7 @@ public class SceneNavigation : MonoBehaviour
     {
         GameModeSelection.ModeChoisi = mode;
         GameModeSelection.ComportementChoisi = comportement;
-        LoadScene("Battle");
+        LoadScene("ArenaSelection");
     }
 
     public void LoadScene(string sceneName)

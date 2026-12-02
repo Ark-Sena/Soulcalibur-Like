@@ -10,14 +10,14 @@ public class BattlePauseMenu : MonoBehaviour
     [SerializeField] private GameObject panneauPause;
     [SerializeField] private Button boutonReprendre;
     [SerializeField] private EventSystem systemeEvenements;
+    [SerializeField] private InputActionReference actionPause;
 
     private bool enPause;
     private float vitesseAvantPause = 1f;
 
     private void Update()
     {
-        if (Keyboard.current?.escapeKey.wasPressedThisFrame == true ||
-            Gamepad.current?.startButton.wasPressedThisFrame == true)
+        if (actionPause.action.WasPerformedThisFrame())
         {
             if (enPause) Reprendre();
             else OuvrirPause();

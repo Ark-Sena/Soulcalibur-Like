@@ -1,5 +1,12 @@
 using UnityEngine;
 
+public enum PostureGarde
+{
+    Aucune,
+    Haute,
+    Basse
+}
+
 [DisallowMultipleComponent]
 [RequireComponent(typeof(FighterHealth), typeof(FighterReaction))]
 public class FighterGuard : MonoBehaviour
@@ -8,6 +15,7 @@ public class FighterGuard : MonoBehaviour
     private FighterCombat combat;
     private FighterHealth sante;
     private FighterReaction reaction;
+    private FighterMovement mouvement;
     private FighterRingOut sortieRing;
 
     public bool GardeActive
@@ -21,26 +29,31 @@ public class FighterGuard : MonoBehaviour
                 (sortieRing == null || !sortieRing.EstSortiDuRing) &&
                 commandes != null && commandes.isActiveAndEnabled && commandes.Guard &&
                 combat != null && combat.isActiveAndEnabled && !combat.AttaqueEnCours &&
-                reaction != null && reaction.PeutGarder;
+                reaction != null && reaction.PeutGarder && (mouvement == null || mouvement.PasAccepteGarde);
         }
     }
 
-    public bool EstAccroupi => GardeActive && commandes.AccroupissementDemande;
+    public PostureGarde Posture
+    {
+        get
+        {
+            if (!GardeActive) return PostureGarde.Aucune;
+            return commandes.AccroupissementDemande ? PostureGarde.Basse : PostureGarde.Haute;
+        }
+    }
 
     private void Awake() => TrouverReferences();
 
-    public bool Esquive(AttackHeight hauteur)
+    public static bool Esquive(PostureGarde posture, AttackHeight hauteur)
     {
         // Une garde accroupie laisse passer les High sans blocage ni blockstun.
-        return hauteur == AttackHeight.High && EstAccroupi;
+        return posture == PostureGarde.Basse && hauteur == AttackHeight.High;
     }
 
-    public bool PeutBloquer(AttackHeight hauteur)
+    public static bool PeutBloquer(PostureGarde posture, AttackHeight hauteur)
     {
-        if (!GardeActive) return false;
-        return EstAccroupi
-            ? hauteur == AttackHeight.Low
-            : hauteur == AttackHeight.High || hauteur == AttackHeight.Mid;
+        if (posture == PostureGarde.Basse) return hauteur == AttackHeight.Low;
+        return posture == PostureGarde.Haute && (hauteur == AttackHeight.High || hauteur == AttackHeight.Mid);
     }
 
     private void TrouverReferences()
@@ -49,6 +62,7 @@ public class FighterGuard : MonoBehaviour
         combat = GetComponent<FighterCombat>();
         sante = GetComponent<FighterHealth>();
         reaction = GetComponent<FighterReaction>();
+        mouvement = GetComponent<FighterMovement>();
         sortieRing = GetComponent<FighterRingOut>();
     }
 }

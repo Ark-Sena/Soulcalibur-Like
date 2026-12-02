@@ -14,6 +14,8 @@ public class FighterInput : MonoBehaviour
 {
     [SerializeField] private InputActionAsset actionsEntree;
     [SerializeField] private bool clavierRouge;
+    [Tooltip("Seuil d’engagement du stick après la zone morte. Le retour au neutre se fait à la moitié de ce seuil.")]
+    [SerializeField, Range(0.05f, 0.9f)] private float seuilDirection = 0.3f;
     [SerializeField, Range(0.1f, 1f)] private float seuilAccroupissement = 0.5f;
     private InputActionMap actionsCombat;
     private InputAction actionDeplacement;
@@ -86,7 +88,7 @@ public class FighterInput : MonoBehaviour
             return;
         }
         if (commandesMannequin) return;
-        Deplacement = Vector2.ClampMagnitude(actionDeplacement.ReadValue<Vector2>(), 1f);
+        Deplacement = LireDirection(actionDeplacement.ReadValue<Vector2>());
         Guard = actionGarde.IsPressed();
         // Bas + G, diagonales basses incluses, avec les bindings Move/Guard existants.
         AccroupissementDemande = Guard && Deplacement.y <= -seuilAccroupissement;
@@ -96,5 +98,18 @@ public class FighterInput : MonoBehaviour
             AttaqueDemandee?.Invoke(CombatAction.Vertical);
         else if (actionKick.WasPressedThisFrame())
             AttaqueDemandee?.Invoke(CombatAction.Kick);
+    }
+
+    private Vector2 LireDirection(Vector2 entree)
+    {
+        float seuil = Deplacement == Vector2.zero ? seuilDirection : seuilDirection * 0.5f;
+        if (entree.sqrMagnitude < seuil * seuil) return Vector2.zero;
+        // Huit secteurs de 45°. Le stick et la croix donnent la même direction de combat.
+        const float tangenteDemiSecteur = 0.41421356f;
+        float x = Mathf.Abs(entree.x);
+        float y = Mathf.Abs(entree.y);
+        if (y < x * tangenteDemiSecteur) return new Vector2(Mathf.Sign(entree.x), 0f);
+        if (x < y * tangenteDemiSecteur) return new Vector2(0f, Mathf.Sign(entree.y));
+        return new Vector2(Mathf.Sign(entree.x), Mathf.Sign(entree.y)).normalized;
     }
 }

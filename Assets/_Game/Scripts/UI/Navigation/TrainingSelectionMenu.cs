@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 
 public class TrainingSelectionMenu : MonoBehaviour
 {
@@ -8,6 +9,13 @@ public class TrainingSelectionMenu : MonoBehaviour
     [SerializeField] private GameObject boutonTraining;
     [SerializeField] private GameObject boutonIdle;
     [SerializeField] private SceneNavigation navigation;
+    [SerializeField] private InputActionReference actionRetour;
+
+    private void Update()
+    {
+        if (choixTraining.activeInHierarchy && actionRetour.action.WasPerformedThisFrame())
+            RetourModes();
+    }
 
     public void AfficherTraining() => AfficherChoix(true);
 
@@ -20,12 +28,7 @@ public class TrainingSelectionMenu : MonoBehaviour
         EventSystem.current?.SetSelectedGameObject(entrainement ? boutonIdle : boutonTraining);
     }
 
-    public void LancerIdle() => Lancer(TrainingBehavior.Idle);
-    public void LancerGuard() => Lancer(TrainingBehavior.Guard);
-    public void LancerAttack() => Lancer(TrainingBehavior.Attack);
-
-    private void Lancer(TrainingBehavior comportement)
-    {
-        navigation.LancerTraining(comportement);
-    }
+    public void LancerIdle() => navigation.LancerTraining(TrainingBehavior.Idle);
+    public void LancerGuard() => navigation.LancerTraining(TrainingBehavior.Guard);
+    public void LancerAttack() => navigation.LancerTraining(TrainingBehavior.Attack);
 }

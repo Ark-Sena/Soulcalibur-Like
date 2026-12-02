@@ -4,13 +4,10 @@ using UnityEngine;
 public class TrainingHealthRegeneration : MonoBehaviour
 {
     [SerializeField, Min(0f)] private float delaiSansDegats = 2f;
-    [SerializeField, Min(1f)] private float pointsParSeconde = 25f;
-    [SerializeField] private bool restaurationComplete;
 
     private FighterHealth sante;
     private int viePrecedente;
-    private float debutRegeneration;
-    private float pointsAccumules;
+    private float prochainSoin;
 
     private void OnEnable()
     {
@@ -22,44 +19,23 @@ public class TrainingHealthRegeneration : MonoBehaviour
 
         sante = GetComponent<FighterHealth>();
         viePrecedente = sante.PointsVie;
-        debutRegeneration = Time.time + delaiSansDegats;
-        pointsAccumules = 0f;
+        prochainSoin = Time.time + delaiSansDegats;
         sante.VieModifiee += ObserverVie;
     }
 
     private void ObserverVie()
     {
         if (sante.PointsVie < viePrecedente)
-        {
-            debutRegeneration = Time.time + delaiSansDegats;
-            pointsAccumules = 0f;
-        }
+            prochainSoin = Time.time + delaiSansDegats;
         viePrecedente = sante.PointsVie;
     }
 
     private void LateUpdate()
     {
-        if (Time.timeScale == 0f) return;
-        // Attend la fin des attaques de cette image pour préserver leurs effets d'impact.
-        if (!sante.EstVivant)
-        {
+        if (Time.timeScale == 0f || sante.PointsVie == sante.PointsVieMaximum) return;
+        // Laisse les effets d'impact se jouer avant de rendre ses PV au mannequin.
+        if (!sante.EstVivant || Time.time >= prochainSoin)
             sante.RestaurerVie();
-            pointsAccumules = 0f;
-            return;
-        }
-        if (sante.PointsVie == sante.PointsVieMaximum || Time.time < debutRegeneration) return;
-
-        if (restaurationComplete)
-        {
-            sante.RestaurerVie();
-            return;
-        }
-
-        pointsAccumules += pointsParSeconde * Time.deltaTime;
-        int points = Mathf.FloorToInt(pointsAccumules);
-        if (points == 0) return;
-        pointsAccumules -= points;
-        sante.DefinirPointsVie(sante.PointsVie + points);
     }
 
     private void OnDisable()

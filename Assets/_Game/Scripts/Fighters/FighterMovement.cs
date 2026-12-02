@@ -1,99 +1,96 @@
 using UnityEngine;
 using UnityEngine.Serialization;
 
+[RequireComponent(typeof(FighterMotor))]
 public class FighterMovement : MonoBehaviour
 {
     [Header("Références")]
     [SerializeField] private FighterInput commandes;
+    [SerializeField] private FighterModel modele;
     [FormerlySerializedAs("opponent")]
     [SerializeField] private Transform adversaire;
 
     [Header("Déplacement")]
-    [FormerlySerializedAs("movementSpeed")]
-    [SerializeField, Min(0f)] private float vitesseDeplacement = 3f;
     [FormerlySerializedAs("minimumDistance")]
     [SerializeField, Min(0.01f)] private float distanceMinimale = 1f;
+    [Tooltip("Délai entre deux appuis avant ou arrière pour lancer la course (réglage du prototype, en secondes).")]
+    [SerializeField, Range(0.1f, 0.5f)] private float delaiDoubleAppui = 0.25f;
 
     private Transform cameraDeplacement;
-    private bool directionMaintenue;
+    private FighterMotor moteur;
+    private Vector2 derniereDirection;
+    private FighterFootwork pas;
     private float coteAdversaire = 1f;
     private FighterCombat combat;
     private FighterReaction reaction;
     private FighterGuard garde;
     private FighterRingOut sortieRing;
 
+    // Vitesse après collision, exprimée dans le repère du combattant (droite, avant).
+    public Vector2 VitesseLocale { get; private set; }
+    public PasCombat PasActuel => pas?.Pas ?? PasCombat.Marche;
+    public bool PasAccepteGarde => pas == null || pas.AccepteGarde;
+    public Vector2 VitesseAnimation => new Vector2(
+        VitesseLocale.x / Mathf.Max(0.01f, modele.VitesseLaterale),
+        VitesseLocale.y / Mathf.Max(0.01f, VitesseLongitudinale(VitesseLocale.y)));
+
+    private float VitesseLongitudinale(float direction) =>
+        direction < 0f ? modele.VitesseArriere : modele.VitesseAvant;
+
     private void Awake()
     {
-        if (commandes == null || adversaire == null)
-        {
-            Debug.LogError("FighterMovement : renseigner les actions et l’adversaire.", this);
-            enabled = false;
-            return;
-        }
-
-        Camera cameraPrincipale = Camera.main;
-        cameraDeplacement = cameraPrincipale != null ? cameraPrincipale.transform : null;
+        moteur = GetComponent<FighterMotor>();
         combat = GetComponent<FighterCombat>();
         reaction = GetComponent<FighterReaction>();
         garde = GetComponent<FighterGuard>();
         sortieRing = GetComponent<FighterRingOut>();
+        if (commandes == null || adversaire == null || modele == null)
+        {
+            Debug.LogError("FighterMovement : renseigner les commandes, l’adversaire et le modèle.", this);
+            enabled = false;
+            return;
+        }
+
+        pas = new FighterFootwork(modele, delaiDoubleAppui);
+        Camera cameraPrincipale = Camera.main;
+        cameraDeplacement = cameraPrincipale != null ? cameraPrincipale.transform : null;
     }
 
     private void OnDisable()
     {
-        directionMaintenue = false;
+        derniereDirection = Vector2.zero;
+        pas?.Reinitialiser();
+        VitesseLocale = Vector2.zero;
+        if (moteur != null) moteur.ArreterRecul();
     }
 
     private void Update()
     {
-        if (commandes == null || adversaire == null) return;
+        if (commandes == null || adversaire == null || Time.deltaTime <= 0f) return;
+        VitesseLocale = Vector2.zero;
 
-        if (combat == null) combat = GetComponent<FighterCombat>();
-        if (reaction == null) reaction = GetComponent<FighterReaction>();
-        if (garde == null) garde = GetComponent<FighterGuard>();
-        if (sortieRing == null) sortieRing = GetComponent<FighterRingOut>();
         if ((sortieRing != null && sortieRing.EstSortiDuRing) ||
             (combat != null && combat.AttaqueEnCours) || (reaction != null && !reaction.PeutAgir))
         {
-            directionMaintenue = false;
+            derniereDirection = Vector2.zero;
+            pas?.Reinitialiser();
             return;
         }
 
-        // Bas + G devient une posture, tout en gardant l'orientation vers l'adversaire.
-        Move(garde != null && garde.EstAccroupi ? Vector2.zero : commandes.Deplacement, Time.deltaTime);
+        // G reste prioritaire sur une nouvelle direction pendant la fin d'un pas bref.
+        bool demandeGarde = garde != null && garde.isActiveAndEnabled && commandes.Guard;
+        DeplacerAutourAdversaire(demandeGarde ? Vector2.zero : commandes.Deplacement, Time.deltaTime);
     }
 
-    public void AppliquerRecul(Vector3 origine, float distance, bool autoriseEjection = false)
+    public void AppliquerPoussee(Vector3 trajet, bool autoriseEjection = false)
     {
-        // Le recul reste possible quand le déplacement volontaire est bloqué.
-        if (sortieRing == null) sortieRing = GetComponent<FighterRingOut>();
-        if (sortieRing != null && sortieRing.EstSortiDuRing) return;
-        Vector3 direction = transform.position - origine;
-        direction.y = 0f;
-        Vector3 position = transform.position + direction.normalized * Mathf.Max(0f, distance);
-        transform.position = sortieRing != null ? sortieRing.LimiterDeplacement(position, autoriseEjection) : position;
-        sortieRing?.VerifierEjection(autoriseEjection);
+        if (!isActiveAndEnabled || (sortieRing != null && sortieRing.EstSortiDuRing)) return;
+        moteur.Reculer(trajet, autoriseEjection);
     }
 
-    public void RamenerDansRing()
+    private void DeplacerAutourAdversaire(Vector2 entree, float tempsEcoule)
     {
-        if (sortieRing == null) sortieRing = GetComponent<FighterRingOut>();
-        if (sortieRing != null && !sortieRing.EstSortiDuRing)
-            transform.position = sortieRing.LimiterDeplacement(transform.position);
-    }
-
-    public void AppliquerChute(float distance, float hauteurMinimale)
-    {
-        // La chute continue pendant l'annonce du résultat, même si les commandes sont désactivées.
-        if (sortieRing == null) sortieRing = GetComponent<FighterRingOut>();
-        if (sortieRing == null || !sortieRing.EstSortiDuRing) return;
-        Vector3 position = transform.position;
-        position.y = Mathf.Max(hauteurMinimale, position.y - Mathf.Max(0f, distance));
-        transform.position = position;
-    }
-
-    private void Move(Vector2 entree, float tempsEcoule)
-    {
+        Vector3 positionAvant = transform.position;
         entree = Vector2.ClampMagnitude(entree, 1f);
 
         // Direction horizontale allant de l’adversaire vers ce combattant.
@@ -102,49 +99,60 @@ public class FighterMovement : MonoBehaviour
         float distance = ecart.magnitude;
         Vector3 directionExterieure = distance > 0.001f ? ecart / distance : Vector3.back;
 
-        bool entreeActive = entree.sqrMagnitude > 0.0001f;
-        if (entreeActive && !directionMaintenue)
-            UpdateOpponentSide(-directionExterieure);
-        directionMaintenue = entreeActive;
+        if (entree != Vector2.zero && entree != derniereDirection)
+            ActualiserCoteAdversaire(-directionExterieure);
+        derniereDirection = entree;
 
-        if (entreeActive)
+        // Direction locale : X vers la droite du combattant, Y vers son adversaire.
+        Vector2 locale = new Vector2(-entree.y, entree.x) * coteAdversaire;
+        Vector2 vitesseMarche = new Vector2(locale.x * modele.VitesseLaterale, locale.y * VitesseLongitudinale(locale.y));
+        Vector2 trajet = Vector2.zero;
+        if (garde != null && garde.GardeActive) pas.Reinitialiser();
+        else trajet = pas.Avancer(locale, vitesseMarche, tempsEcoule);
+
+        if (trajet.sqrMagnitude > 0f)
         {
-            // A/D approche ou recule ; W/S décrit un cercle autour de l’adversaire.
-            float distanceParcourue = vitesseDeplacement * tempsEcoule;
-            float approche = entree.x * coteAdversaire * distanceParcourue;
-            float deplacementLateral = entree.y * coteAdversaire * distanceParcourue;
-            float rayon = Mathf.Max(distanceMinimale, distance - approche);
-
-            // Une longueur parcourue sur un cercle devient un angle (en degrés).
-            float angleRotation = deplacementLateral / Mathf.Max(distance, distanceMinimale) * Mathf.Rad2Deg;
-            directionExterieure = Quaternion.AngleAxis(angleRotation, Vector3.up) * directionExterieure;
-
-            Vector3 position = adversaire.position + directionExterieure * rayon;
-            position.y = transform.position.y;
-            if (sortieRing != null)
+            Vector3 destination = CalculerDestination(trajet, distance, directionExterieure);
+            moteur.Deplacer(destination - positionAvant);
+            // Un obstacle termine le pas. Une pose presque immobile du clip peut continuer.
+            if (PasActuel != PasCombat.Marche && trajet.magnitude > 0.05f * tempsEcoule)
             {
-                position = sortieRing.LimiterDeplacement(position);
-                Vector3 ecartLimite = position - adversaire.position;
-                ecartLimite.y = 0f;
-                // Au bord, refuse le pas si le cadrage dans le ring ferait chevaucher les capsules.
-                if (ecartLimite.sqrMagnitude < distanceMinimale * distanceMinimale - 0.0001f)
-                    position = transform.position;
-            }
-            transform.position = position;
-            if (sortieRing != null)
-            {
-                Vector3 ecartFinal = position - adversaire.position;
-                ecartFinal.y = 0f;
-                if (ecartFinal.sqrMagnitude > 0.0001f) directionExterieure = ecartFinal.normalized;
+                Vector3 pasEffectue = transform.position - positionAvant;
+                pasEffectue.y = 0f;
+                if (pasEffectue.sqrMagnitude < trajet.sqrMagnitude * 0.01f)
+                    pas.Reinitialiser(locale);
             }
         }
 
-        transform.rotation = Quaternion.LookRotation(-directionExterieure, Vector3.up);
+        OrienterEtMesurerVitesse(positionAvant, tempsEcoule);
     }
 
-    private void UpdateOpponentSide(Vector3 directionVersAdversaire)
+    private Vector3 CalculerDestination(Vector2 trajet, float distance, Vector3 directionExterieure)
     {
-        // Le côté est choisi au début de l’appui et conservé jusqu’au relâchement.
+        float rayon = Mathf.Max(distanceMinimale, distance - trajet.y);
+        // Une longueur parcourue sur un cercle devient un angle en degrés.
+        float angle = -trajet.x / Mathf.Max(distance, distanceMinimale) * Mathf.Rad2Deg;
+        Vector3 direction = Quaternion.AngleAxis(angle, Vector3.up) * directionExterieure;
+        Vector3 destination = adversaire.position + direction * rayon;
+        destination.y = transform.position.y;
+        return destination;
+    }
+
+    private void OrienterEtMesurerVitesse(Vector3 positionAvant, float tempsEcoule)
+    {
+        Vector3 directionAdversaire = adversaire.position - transform.position;
+        directionAdversaire.y = 0f;
+        if (directionAdversaire.sqrMagnitude > 0.000001f)
+            transform.rotation = Quaternion.LookRotation(directionAdversaire, Vector3.up);
+
+        // La vitesse affichée tient compte du trajet réellement parcouru après les collisions.
+        Vector3 vitesse = transform.InverseTransformDirection((transform.position - positionAvant) / tempsEcoule);
+        VitesseLocale = new Vector2(vitesse.x, vitesse.z);
+    }
+
+    private void ActualiserCoteAdversaire(Vector3 directionVersAdversaire)
+    {
+        // Une nouvelle direction reprend le côté actuel, même après un changement sans retour au neutre.
         Vector3 droiteCamera = cameraDeplacement != null ? cameraDeplacement.right : Vector3.right;
         droiteCamera.y = 0f;
         float cote = Vector3.Dot(directionVersAdversaire, droiteCamera.normalized);

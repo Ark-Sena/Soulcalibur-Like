@@ -11,6 +11,7 @@ public class FighterHealthBar : MonoBehaviour
     {
         barreVie = GetComponent<Slider>();
         if (sante == null) return;
+        barreVie.minValue = 0f;
         sante.VieModifiee += ActualiserBarre;
         ActualiserBarre();
     }
@@ -22,7 +23,12 @@ public class FighterHealthBar : MonoBehaviour
 
     private void ActualiserBarre()
     {
-        float proportion = (float)sante.PointsVie / sante.PointsVieMaximum;
-        barreVie.SetValueWithoutNotify(Mathf.Lerp(barreVie.minValue, barreVie.maxValue, proportion));
+        if (barreVie.maxValue != sante.PointsVieMaximum)
+        {
+            // Un nouveau maximum peut borner la valeur et déclencher onValueChanged.
+            barreVie.SetValueWithoutNotify(0f);
+            barreVie.maxValue = sante.PointsVieMaximum;
+        }
+        barreVie.SetValueWithoutNotify(sante.PointsVie);
     }
 }

@@ -26,8 +26,8 @@ public class InterfaceCombat : MonoBehaviour
     }
     private void ActualiserAffichage()
     {
-        if (texteTemps != null) texteTemps.text = Mathf.CeilToInt(Mathf.Max(0f, gestionnaire.TempsRestant)).ToString("00");
-        if (texteRound != null) texteRound.text = string.IsNullOrEmpty(gestionnaire.MessageRound) ? "ROUND " + gestionnaire.NumeroRound : gestionnaire.MessageRound;
+        if (texteTemps != null) texteTemps.text = gestionnaire.SecondesRestantes.ToString("00");
+        if (texteRound != null) texteRound.text = gestionnaire.MessageRound;
         ActualiserMarqueurs(marqueursBleus, gestionnaire.VictoiresBleues);
         ActualiserMarqueurs(marqueursRouges, gestionnaire.VictoiresRouges);
     }

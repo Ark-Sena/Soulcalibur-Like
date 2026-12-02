@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class FighterImpactVisual : MonoBehaviour
@@ -7,16 +8,19 @@ public class FighterImpactVisual : MonoBehaviour
     [SerializeField, Min(0f)] private float dureeFlash = 0.1f;
     [SerializeField, Min(1f)] private float intensiteBlocage = 3f;
 
-    private MaterialPropertyBlock proprietes;
-    private float finFlashCorps;
-    private float finFlashBouclier;
-    private bool corpsAllume;
-    private bool bouclierAllume;
     private FighterImpactResolver impacts;
+    private MaterialPropertyBlock proprietes;
+    private Coroutine flashCorps;
+    private Coroutine flashBouclier;
+
+    private void Awake()
+    {
+        impacts = GetComponent<FighterImpactResolver>();
+        proprietes = new MaterialPropertyBlock();
+    }
 
     private void OnEnable()
     {
-        impacts = GetComponent<FighterImpactResolver>();
         if (impacts == null) return;
         impacts.DegatsRecus += AfficherDegats;
         impacts.CoupBloque += AfficherBlocage;
@@ -25,9 +29,8 @@ public class FighterImpactVisual : MonoBehaviour
     public void AfficherDegats()
     {
         if (!isActiveAndEnabled || corps == null) return;
-        AppliquerCouleur(corps, "_BaseColor", Color.white);
-        finFlashCorps = Time.time + dureeFlash;
-        corpsAllume = true;
+        if (flashCorps != null) StopCoroutine(flashCorps);
+        flashCorps = StartCoroutine(AfficherFlash(corps, "_BaseColor", new Color(2f, 2f, 2f, 1f)));
     }
 
     public void AfficherBlocage()
@@ -36,23 +39,19 @@ public class FighterImpactVisual : MonoBehaviour
         Color couleur = bouclier.sharedMaterial.GetColor("_Color");
         Color couleurIntense = couleur * intensiteBlocage;
         couleurIntense.a = couleur.a;
-        AppliquerCouleur(bouclier, "_Color", couleurIntense);
-        finFlashBouclier = Time.time + dureeFlash;
-        bouclierAllume = true;
+        if (flashBouclier != null) StopCoroutine(flashBouclier);
+        flashBouclier = StartCoroutine(AfficherFlash(bouclier, "_Color", couleurIntense));
     }
 
-    private void Update()
+    private IEnumerator AfficherFlash(Renderer cible, string propriete, Color couleur)
     {
-        if (corpsAllume && Time.time >= finFlashCorps)
-        {
-            RestaurerCouleur(corps, "_BaseColor");
-            corpsAllume = false;
-        }
-        if (bouclierAllume && Time.time >= finFlashBouclier)
-        {
-            RestaurerCouleur(bouclier, "_Color");
-            bouclierAllume = false;
-        }
+        proprietes.Clear();
+        proprietes.SetColor(propriete, couleur);
+        cible.SetPropertyBlock(proprietes);
+        // L'échéance part de l'impact et suit le temps du jeu, y compris pendant la pause.
+        float fin = Time.time + dureeFlash;
+        yield return new WaitUntil(() => Time.time >= fin);
+        if (cible != null) cible.SetPropertyBlock(null);
     }
 
     private void OnDisable()
@@ -63,23 +62,10 @@ public class FighterImpactVisual : MonoBehaviour
             impacts.CoupBloque -= AfficherBlocage;
         }
 
-        if (corpsAllume) RestaurerCouleur(corps, "_BaseColor");
-        if (bouclierAllume) RestaurerCouleur(bouclier, "_Color");
-        corpsAllume = false;
-        bouclierAllume = false;
-    }
-
-    private void RestaurerCouleur(Renderer cible, string propriete)
-    {
-        if (cible != null) AppliquerCouleur(cible, propriete, cible.sharedMaterial.GetColor(propriete));
-    }
-
-    private void AppliquerCouleur(Renderer cible, string propriete, Color couleur)
-    {
-        // Modifie uniquement ce renderer, sans toucher au matériau partagé.
-        if (proprietes == null) proprietes = new MaterialPropertyBlock();
-        cible.GetPropertyBlock(proprietes);
-        proprietes.SetColor(propriete, couleur);
-        cible.SetPropertyBlock(proprietes);
+        StopAllCoroutines();
+        flashCorps = null;
+        flashBouclier = null;
+        if (corps != null) corps.SetPropertyBlock(null);
+        if (bouclier != null) bouclier.SetPropertyBlock(null);
     }
 }

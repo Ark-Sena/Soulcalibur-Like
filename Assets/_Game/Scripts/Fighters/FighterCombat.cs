@@ -1,92 +1,48 @@
 using UnityEngine;
-using UnityEngine.Serialization;
 
 [RequireComponent(typeof(FighterReaction), typeof(FighterImpactResolver), typeof(FighterAttackZone))]
-[RequireComponent(typeof(FighterGuard))]
+[RequireComponent(typeof(FighterMotor))]
 public class FighterCombat : MonoBehaviour
 {
     [Header("Références")]
     [SerializeField] private FighterInput commandes;
     [SerializeField] private FighterHealth sante;
     [SerializeField] private FighterHealth adversaire;
-    [SerializeField, Min(0f)] private float portee = 1.6f;
+    [SerializeField] private FighterAttackProfile profilAttaques;
 
-    [Header("Hauteurs provisoires (indépendantes de Horizontal / Vertical / Kick)")]
-    [Tooltip("Configuration de prototype pour tester High / Mid / Low, pas une movelist SCII vérifiée.")]
-    [SerializeField] private AttackHeight hauteurHorizontal = AttackHeight.High;
-    [SerializeField] private AttackHeight hauteurVertical = AttackHeight.Mid;
-    [SerializeField] private AttackHeight hauteurKick = AttackHeight.Low;
-
-    [Header("Éjection provisoire : uniquement les coups choisis explicitement")]
-    [Tooltip("Autorise le ring out sur un impact non bloqué qui pousse la cible hors du ring. Désactivé en attendant une movelist vérifiée.")]
-    [SerializeField] private bool horizontalPeutEjecter;
-    [SerializeField] private bool verticalPeutEjecter;
-    [SerializeField] private bool kickPeutEjecter;
-
-    [Header("Dégâts Horizontal / Vertical / Kick")]
-    [FormerlySerializedAs("degatsX")]
-    [SerializeField, Min(0)] private int degatsHorizontal = 10;
-
-    [FormerlySerializedAs("degatsY")]
-    [SerializeField, Min(0)] private int degatsVertical = 15;
-
-    [FormerlySerializedAs("degatsB")]
-    [SerializeField, Min(0)] private int degatsKick = 20;
-
-    [Header("Horizontal : Startup / Active / Recovery (secondes)")]
-    [SerializeField, Min(0f)] private float startupHorizontal = 0.10f;
-    [SerializeField, Min(0f)] private float activeHorizontal = 0.08f;
-    [SerializeField, Min(0f)] private float recoveryHorizontal = 0.17f;
-
-    [Header("Vertical : Startup / Active / Recovery (secondes)")]
-    [SerializeField, Min(0f)] private float startupVertical = 0.18f;
-    [SerializeField, Min(0f)] private float activeVertical = 0.10f;
-    [SerializeField, Min(0f)] private float recoveryVertical = 0.22f;
-
-    [Header("Kick : Startup / Active / Recovery (secondes)")]
-    [SerializeField, Min(0f)] private float startupKick = 0.07f;
-    [SerializeField, Min(0f)] private float activeKick = 0.07f;
-    [SerializeField, Min(0f)] private float recoveryKick = 0.16f;
-
-    [Header("Distance de recul")]
-    [SerializeField, Min(0f)] private float reculHorizontal = 0.2f;
-    [SerializeField, Min(0f)] private float reculVertical = 0.5f;
-    [SerializeField, Min(0f)] private float reculKick = 0.35f;
+    [Tooltip("Temps avant la fin de la récupération pendant lequel le prochain appui est mémorisé (secondes).")]
+    [SerializeField, Min(0f)] private float fenetreEnchainement = 0.08f;
 
     private float prochaineAttaqueAutorisee;
     private float debutAttaque;
     private float debutActive;
     private float finActive;
     private bool impactEnAttente;
-    private int degatsAttaque;
-    private float reculAttaque;
+    private FighterAttackProfile.Attaque coup;
     private CombatAction actionAttaque;
-    private AttackHeight hauteurAttaque;
-    private bool ejectionAttaque;
     private CombatAction? attaqueMemorisee;
+    private int ticksDepuisAppui;
+    private bool suiteDemandee;
     private FighterReaction reaction;
+    private FighterMotor moteur;
     private FighterAttackZone zoneAttaque;
-    private FighterGuard garde;
     private FighterRingOut sortieRing;
 
-    private bool PeutAttaquer => isActiveAndEnabled && commandes != null && commandes.isActiveAndEnabled &&
+    private bool PeutAttaquer => isActiveAndEnabled && profilAttaques != null && commandes != null && commandes.isActiveAndEnabled &&
         sante != null && sante.EstVivant && adversaire != null && adversaire.EstVivant &&
         (sortieRing == null || !sortieRing.EstSortiDuRing);
 
-    public float Portee => portee;
+    private bool FenetreEnchainementOuverte => Time.time >= finActive &&
+        Time.time >= prochaineAttaqueAutorisee - fenetreEnchainement;
+
     public FighterHealth Adversaire => adversaire;
     public bool AttaqueEnCours => isActiveAndEnabled && Time.time < prochaineAttaqueAutorisee;
     public CombatAction AttaqueActuelle => actionAttaque;
-    public AttackHeight HauteurAttaqueActuelle => hauteurAttaque;
+    public bool DeuxiemeHorizontale { get; private set; }
+    // Chaque coup accepté a son numéro, même si le même bouton est répété.
+    public uint NumeroAttaque { get; private set; }
+    public float DureeAttaque => prochaineAttaqueAutorisee - debutAttaque;
     public bool FenetreActive => AttaqueEnCours && Time.time >= debutActive && Time.time < finActive;
-    public bool GardeActive
-    {
-        get
-        {
-            if (garde == null) garde = GetComponent<FighterGuard>();
-            return garde != null && garde.GardeActive;
-        }
-    }
     public float ProgressionRecuperation => AttaqueEnCours
         ? Mathf.Clamp01((Time.time - debutAttaque) / (prochaineAttaqueAutorisee - debutAttaque))
         : 1f;
@@ -95,8 +51,8 @@ public class FighterCombat : MonoBehaviour
     {
         InterrompreAttaque();
         reaction = GetComponent<FighterReaction>();
+        moteur = GetComponent<FighterMotor>();
         zoneAttaque = GetComponent<FighterAttackZone>();
-        garde = GetComponent<FighterGuard>();
         sortieRing = GetComponent<FighterRingOut>();
         if (sortieRing != null) sortieRing.SortieDuRing += InterrompreAttaque;
         if (reaction != null)
@@ -129,37 +85,65 @@ public class FighterCombat : MonoBehaviour
         if (!PeutAttaquer)
         {
             attaqueMemorisee = null;
+            suiteDemandee = false;
             impactEnAttente = false;
             return;
         }
 
-        if (commandes.Guard) attaqueMemorisee = null;
+        if (commandes.Guard)
+        {
+            attaqueMemorisee = null;
+            suiteDemandee = false;
+        }
         if (Time.timeScale == 0f) return;
         if (reaction != null && !reaction.PeutAgir) return;
 
-        if (!AttaqueEnCours && attaqueMemorisee.HasValue)
+        if (attaqueMemorisee.HasValue && !AttaqueEnCours)
         {
             CombatAction action = attaqueMemorisee.Value;
             attaqueMemorisee = null;
             Attaquer(action);
         }
+    }
 
-        if (!impactEnAttente)
-            return;
+    private void FixedUpdate()
+    {
+        if (!PeutAttaquer || (reaction != null && !reaction.PeutAgir)) return;
+        if (AttaqueEnCours)
+        {
+            ticksDepuisAppui++;
+            AvancerPendantAttaque();
+        }
 
-        if (Time.time >= finActive)
+        if (suiteDemandee && !commandes.Guard) EssayerDeuxiemeHorizontale();
+        if (!impactEnAttente) return;
+
+        float temps = Time.fixedTime;
+        if (temps < debutActive && !Mathf.Approximately(temps, debutActive)) return;
+
+        // Une fenêtre plus courte qu'un tick est testée au premier tick qui la traverse.
+        if (temps >= finActive && temps - Time.fixedDeltaTime >= debutActive)
         {
             impactEnAttente = false;
             return;
         }
 
-        if (Time.time < debutActive || !PeutToucher())
-            return;
+        FighterImpactResolver cible = CibleDansZone(coup);
+        if (cible == null) return;
 
-        // Un blocage consomme aussi l'unique impact de cette attaque.
+        // Consomme l'impact avant les événements de touche ou de blocage.
+        // Une cible qui esquive peut encore se relever pendant la fenêtre active.
         impactEnAttente = false;
-        FighterImpactResolver cible = adversaire.GetComponent<FighterImpactResolver>();
-        cible?.ResoudreImpact(transform, actionAttaque, hauteurAttaque, degatsAttaque, reculAttaque, ejectionAttaque);
+        if (!cible.ResoudreImpact(transform, actionAttaque, coup))
+            impactEnAttente = true;
+    }
+
+    private void AvancerPendantAttaque()
+    {
+        if (coup.avance == null || coup.avance.length == 0) return;
+        float temps = ticksDepuisAppui * Time.fixedDeltaTime;
+        float distance = coup.avance.Evaluate(temps) - coup.avance.Evaluate(temps - Time.fixedDeltaTime);
+        if (distance != 0f) moteur.Deplacer(transform.forward * distance);
     }
 
     private void Attaquer(CombatAction action)
@@ -175,58 +159,42 @@ public class FighterCombat : MonoBehaviour
 
         if (AttaqueEnCours)
         {
-            attaqueMemorisee = action;
+            if (action == CombatAction.Horizontal && actionAttaque == CombatAction.Horizontal &&
+                !DeuxiemeHorizontale && profilAttaques.AccepteDeuxiemeAppui(ticksDepuisAppui))
+            {
+                suiteDemandee = true;
+                EssayerDeuxiemeHorizontale();
+                return;
+            }
+            // Un appui en fin de récupération part dès la prochaine action autorisée.
+            if (FenetreEnchainementOuverte) attaqueMemorisee = action;
             return;
         }
 
+        LancerAttaque(action);
+    }
+
+    private void EssayerDeuxiemeHorizontale()
+    {
+        if (ticksDepuisAppui >= profilAttaques.DepartAA)
+            LancerAttaque(CombatAction.Horizontal, deuxiemeHorizontale: true);
+    }
+
+    private void LancerAttaque(CombatAction action, bool deuxiemeHorizontale = false)
+    {
+        suiteDemandee = false;
         attaqueMemorisee = null;
-        int degats;
-        float startup;
-        float active;
-        float recovery;
-        float recul;
-
-        switch (action)
-        {
-            case CombatAction.Horizontal:
-                degats = degatsHorizontal;
-                startup = startupHorizontal;
-                active = activeHorizontal;
-                recovery = recoveryHorizontal;
-                recul = reculHorizontal;
-                break;
-
-            case CombatAction.Vertical:
-                degats = degatsVertical;
-                startup = startupVertical;
-                active = activeVertical;
-                recovery = recoveryVertical;
-                recul = reculVertical;
-                break;
-
-            case CombatAction.Kick:
-                degats = degatsKick;
-                startup = startupKick;
-                active = activeKick;
-                recovery = recoveryKick;
-                recul = reculKick;
-                break;
-
-            default:
-                return;
-        }
-
-        debutAttaque = Time.time;
-        debutActive = Time.time + Mathf.Max(0f, startup);
-        finActive = debutActive + Mathf.Max(0f, active);
-        // Startup, Active et Recovery bloquent les nouvelles attaques, même à vide.
-        prochaineAttaqueAutorisee = finActive + Mathf.Max(0f, recovery);
-        degatsAttaque = degats;
-        reculAttaque = recul;
+        ticksDepuisAppui = 0;
+        DeuxiemeHorizontale = deuxiemeHorizontale;
+        coup = deuxiemeHorizontale ? profilAttaques.DeuxiemeHorizontale : profilAttaques.Pour(action);
         actionAttaque = action;
-        hauteurAttaque = Hauteur(action);
-        ejectionAttaque = PeutEjecter(action);
-        impactEnAttente = true;
+        // Le dernier appui autorisé peut arriver dans Update, après le tick de départ de la suite.
+        debutAttaque = deuxiemeHorizontale ? Time.fixedTime : Time.time;
+        debutActive = debutAttaque + Mathf.Max(0f, coup.startup);
+        finActive = debutActive + Mathf.Max(0f, coup.active);
+        prochaineAttaqueAutorisee = finActive + Mathf.Max(0f, coup.recovery);
+        impactEnAttente = coup.active > 0f;
+        NumeroAttaque++;
     }
 
     private void InterrompreAttaque()
@@ -234,51 +202,38 @@ public class FighterCombat : MonoBehaviour
         prochaineAttaqueAutorisee = 0f;
         impactEnAttente = false;
         attaqueMemorisee = null;
-    }
-
-    public bool PeutToucher()
-    {
-        return PeutToucher(AttaqueEnCours ? actionAttaque : CombatAction.Horizontal);
+        suiteDemandee = false;
+        DeuxiemeHorizontale = false;
     }
 
     public bool PeutToucher(CombatAction action)
     {
-        if (sante == null ||
-            !sante.EstVivant ||
-            adversaire == null ||
-            !adversaire.EstVivant)
-        {
-            return false;
-        }
+        FighterAttackProfile.Attaque attaque = LireAttaque(action);
+        FighterImpactResolver cible = CibleDansZone(attaque);
+        return cible != null && cible.PeutRecevoirImpact(attaque.hauteur);
+    }
+
+    private FighterImpactResolver CibleDansZone(FighterAttackProfile.Attaque attaque)
+    {
+        if (sante == null || !sante.EstVivant || adversaire == null) return null;
 
         // Les gizmos interrogent aussi la géométrie hors du Play Mode.
         if (zoneAttaque == null) zoneAttaque = GetComponent<FighterAttackZone>();
-        if (zoneAttaque == null || !zoneAttaque.Contient(action, adversaire.transform.position, portee)) return false;
-        FighterImpactResolver cible = adversaire.GetComponent<FighterImpactResolver>();
-        AttackHeight hauteur = AttaqueEnCours && action == actionAttaque ? hauteurAttaque : Hauteur(action);
-        // Une esquive ne consomme pas l'impact : la cible peut se relever pendant Active.
-        return cible != null && cible.PeutRecevoirImpact(hauteur);
+        if (zoneAttaque == null || !zoneAttaque.Contient(adversaire.transform.position, PorteeContreAdversaire(attaque), attaque.ouverture)) return null;
+        return adversaire.GetComponent<FighterImpactResolver>();
     }
 
-    public AttackHeight Hauteur(CombatAction action)
+    public float PorteeContreAdversaire(FighterAttackProfile.Attaque attaque)
     {
-        switch (action)
-        {
-            case CombatAction.Horizontal: return hauteurHorizontal;
-            case CombatAction.Vertical: return hauteurVertical;
-            case CombatAction.Kick: return hauteurKick;
-            default: return AttackHeight.Mid;
-        }
+        if (attaque.allongeSurGarde > 0f && adversaire != null && adversaire.TryGetComponent(out FighterGuard garde) &&
+            FighterGuard.PeutBloquer(garde.Posture, attaque.hauteur))
+            return attaque.portee + attaque.allongeSurGarde;
+        return attaque.portee;
     }
 
-    public bool PeutEjecter(CombatAction action)
+    public FighterAttackProfile.Attaque LireAttaque(CombatAction action)
     {
-        switch (action)
-        {
-            case CombatAction.Horizontal: return horizontalPeutEjecter;
-            case CombatAction.Vertical: return verticalPeutEjecter;
-            case CombatAction.Kick: return kickPeutEjecter;
-            default: return false;
-        }
+        if (AttaqueEnCours && action == actionAttaque) return coup;
+        return profilAttaques != null ? profilAttaques.Pour(action) : default;
     }
 }

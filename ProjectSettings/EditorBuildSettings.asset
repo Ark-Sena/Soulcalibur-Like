@@ -9,11 +9,14 @@ EditorBuildSettings:
     path: Assets/_Game/Scenes/MainMenu.unity
     guid: 022d4fbbe970a784cb39ab4bb82fa17c
   - enabled: 1
-    path: Assets/_Game/Scenes/Selection.unity
+    path: Assets/_Game/Scenes/ModeSelection.unity
     guid: 3bac17b64dcc8e34fa381284c559eb88
   - enabled: 1
     path: Assets/_Game/Scenes/Battle.unity
     guid: f73454497e6d99a44abbc2d90527ab13
+  - enabled: 1
+    path: Assets/_Game/Scenes/ArenaSelection.unity
+    guid: 1d38df19ff6d28e4692babc4f1122d71
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
