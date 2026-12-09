@@ -8,21 +8,6 @@ public class BattleManager : MonoBehaviour
     [Header("Références")]
     [SerializeField] private FighterHealth combattantBleu;
     [SerializeField] private FighterHealth combattantRouge;
-    private float tempsRestant = 60f;
-    private int numeroRound = 1;
-    private int victoiresBleues;
-    private int victoiresRouges;
-    private bool combatActif;
-    private string annonceRound;
-
-    public float TempsRestant => tempsRestant;
-    public int SecondesRestantes => Mathf.CeilToInt(tempsRestant);
-    public int NumeroRound => numeroRound;
-    public int VictoiresBleues => victoiresBleues;
-    public int VictoiresRouges => victoiresRouges;
-    public bool CombatActif => combatActif;
-    public string MessageRound => annonceRound ?? $"ROUND {numeroRound}";
-    public event Action EtatModifie;
 
     [Header("Rounds")]
     [SerializeField, Min(1f)] private float dureeRound = 60f;
@@ -32,14 +17,35 @@ public class BattleManager : MonoBehaviour
     [Header("Sorties d'arène")]
     [SerializeField, Min(0.1f)] private float profondeurChute = 3f;
 
+    private float tempsRestant = 60f;
+    private int numeroRound = 1;
+    private int victoiresBleues;
+    private int victoiresRouges;
+    private bool combatActif;
+    private string annonceRound;
+
     private Vector3 positionBleue;
     private Vector3 positionRouge;
     private Quaternion rotationBleue;
     private Quaternion rotationRouge;
-    private List<Behaviour> commandesActivesAuDepart;
+    private CharacterController controleurBleu;
+    private CharacterController controleurRouge;
+    private FighterMotor moteurBleu;
+    private FighterMotor moteurRouge;
     private FighterRingOut sortieBleue;
     private FighterRingOut sortieRouge;
+    private List<Behaviour> commandesActivesAuDepart;
     private Arena arene;
+
+    public float TempsRestant => tempsRestant;
+    public int SecondesRestantes => Mathf.CeilToInt(tempsRestant);
+    public int NumeroRound => numeroRound;
+    public int VictoiresBleues => victoiresBleues;
+    public int VictoiresRouges => victoiresRouges;
+    public bool CombatActif => combatActif;
+    public bool MatchTermine { get; private set; }
+    public string MessageRound => annonceRound ?? $"ROUND {numeroRound}";
+    public event Action EtatModifie;
 
     private void Start()
     {
@@ -57,18 +63,17 @@ public class BattleManager : MonoBehaviour
         positionRouge = combattantRouge.transform.position;
         rotationBleue = combattantBleu.transform.rotation;
         rotationRouge = combattantRouge.transform.rotation;
+
+        controleurBleu = combattantBleu.GetComponent<CharacterController>();
+        controleurRouge = combattantRouge.GetComponent<CharacterController>();
+        moteurBleu = combattantBleu.GetComponent<FighterMotor>();
+        moteurRouge = combattantRouge.GetComponent<FighterMotor>();
         sortieBleue = combattantBleu.GetComponent<FighterRingOut>();
         sortieRouge = combattantRouge.GetComponent<FighterRingOut>();
-        commandesActivesAuDepart = new List<Behaviour>
-        {
-            combattantBleu.GetComponent<FighterInput>(),
-            combattantBleu.GetComponent<FighterMovement>(),
-            combattantBleu.GetComponent<FighterCombat>(),
-            combattantRouge.GetComponent<FighterInput>(),
-            combattantRouge.GetComponent<FighterMovement>(),
-            combattantRouge.GetComponent<FighterCombat>()
-        };
-        commandesActivesAuDepart.RemoveAll(commande => commande == null || !commande.enabled);
+
+        commandesActivesAuDepart = new List<Behaviour>(8);
+        AjouterCommandesCombattant(combattantBleu);
+        AjouterCommandesCombattant(combattantRouge);
 
         numeroRound = 1;
         victoiresBleues = 0;
@@ -80,6 +85,20 @@ public class BattleManager : MonoBehaviour
             StartCoroutine(JouerVersus());
     }
 
+    private void AjouterCommandesCombattant(FighterHealth combattant)
+    {
+        AjouterSiActif(combattant.GetComponent<FighterInput>());
+        AjouterSiActif(combattant.GetComponent<FighterMovement>());
+        AjouterSiActif(combattant.GetComponent<FighterCombat>());
+        AjouterSiActif(combattant.GetComponent<FighterProjection>());
+    }
+
+    private void AjouterSiActif(Behaviour commande)
+    {
+        if (commande != null && commande.enabled)
+            commandesActivesAuDepart.Add(commande);
+    }
+
     private IEnumerator JouerTraining()
     {
         while (true)
@@ -89,8 +108,11 @@ public class BattleManager : MonoBehaviour
             combatActif = true;
             ActiverCommandes(true);
             EtatModifie?.Invoke();
+
             // Le mannequin rouge régénère ses PV sur place. Le K.-O. du joueur relance la séance.
-            while (combattantBleu.EstVivant && !RingOutSurvenu()) yield return null;
+            while (combattantBleu.EstVivant && !RingOutSurvenu())
+                yield return null;
+
             ActiverCommandes(false);
             combatActif = false;
             annonceRound = RingOutSurvenu() ? "RING OUT" : "K.-O.";
@@ -132,6 +154,7 @@ public class BattleManager : MonoBehaviour
 
             if (victoiresBleues >= 2 || victoiresRouges >= 2)
             {
+                MatchTermine = true;
                 annonceRound = victoiresBleues >= 2 ? "BLEU GAGNE" : "ROUGE GAGNE";
                 EtatModifie?.Invoke();
                 yield break;
@@ -144,15 +167,16 @@ public class BattleManager : MonoBehaviour
     private void Update()
     {
         if (!combatActif || Time.timeScale == 0f) return;
-        bool chuteBleue = EstEnChute(combattantBleu, positionBleue.y);
-        bool chuteRouge = EstEnChute(combattantRouge, positionRouge.y);
-        if (chuteBleue) sortieBleue?.SignalerChute();
-        if (chuteRouge) sortieRouge?.SignalerChute();
+
+        if (EstEnChute(combattantBleu, controleurBleu, positionBleue.y))
+            sortieBleue?.SignalerChute();
+
+        if (EstEnChute(combattantRouge, controleurRouge, positionRouge.y))
+            sortieRouge?.SignalerChute();
     }
 
-    private bool EstEnChute(FighterHealth combattant, float hauteurDepart)
+    private bool EstEnChute(FighterHealth combattant, CharacterController forme, float hauteurDepart)
     {
-        CharacterController forme = combattant.GetComponent<CharacterController>();
         Vector3 pointDeTest = forme != null ? forme.bounds.center : combattant.transform.position;
         return (arene != null && arene.DetecterChute(pointDeTest)) ||
             combattant.transform.position.y < hauteurDepart - profondeurChute;
@@ -164,16 +188,15 @@ public class BattleManager : MonoBehaviour
         sortieRouge?.Reinitialiser();
         combattantBleu.RestaurerVie();
         combattantRouge.RestaurerVie();
-        ReplacerCombattant(combattantBleu, positionBleue, rotationBleue);
-        ReplacerCombattant(combattantRouge, positionRouge, rotationRouge);
+        ReplacerCombattant(combattantBleu, moteurBleu, positionBleue, rotationBleue);
+        ReplacerCombattant(combattantRouge, moteurRouge, positionRouge, rotationRouge);
         Camera.main?.GetComponent<BattleCamera>()?.ReinitialiserCadrage();
         tempsRestant = dureeRound;
         combatActif = false;
     }
 
-    private static void ReplacerCombattant(FighterHealth combattant, Vector3 position, Quaternion rotation)
+    private static void ReplacerCombattant(FighterHealth combattant, FighterMotor moteur, Vector3 position, Quaternion rotation)
     {
-        FighterMotor moteur = combattant.GetComponent<FighterMotor>();
         if (moteur != null) moteur.Replacer(position, rotation);
         else combattant.transform.SetPositionAndRotation(position, rotation);
     }
@@ -184,6 +207,7 @@ public class BattleManager : MonoBehaviour
         bool rougeElimine = !combattantRouge.EstVivant || (sortieRouge != null && sortieRouge.EstSortiDuRing);
         bool victoireBleue = !bleuElimine && (rougeElimine || combattantBleu.PointsVie > combattantRouge.PointsVie);
         bool victoireRouge = !rougeElimine && (bleuElimine || combattantRouge.PointsVie > combattantBleu.PointsVie);
+
         if (victoireBleue)
         {
             victoiresBleues++;
@@ -210,8 +234,9 @@ public class BattleManager : MonoBehaviour
     private void ActiverCommandes(bool actives)
     {
         foreach (Behaviour commande in commandesActivesAuDepart)
+        {
             if (commande != null)
                 commande.enabled = actives;
+        }
     }
 }
-

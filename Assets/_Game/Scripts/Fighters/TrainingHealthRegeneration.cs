@@ -1,11 +1,12 @@
 using UnityEngine;
 
-[RequireComponent(typeof(FighterHealth))]
+[RequireComponent(typeof(FighterHealth), typeof(FighterImpactResolver))]
 public class TrainingHealthRegeneration : MonoBehaviour
 {
     [SerializeField, Min(0f)] private float delaiSansDegats = 2f;
 
     private FighterHealth sante;
+    private FighterImpactResolver impacts;
     private int viePrecedente;
     private float prochainSoin;
 
@@ -18,9 +19,12 @@ public class TrainingHealthRegeneration : MonoBehaviour
         }
 
         sante = GetComponent<FighterHealth>();
+        impacts = GetComponent<FighterImpactResolver>();
         viePrecedente = sante.PointsVie;
         prochainSoin = Time.time + delaiSansDegats;
         sante.VieModifiee += ObserverVie;
+        // Le coup a produit ses effets. À zéro PV, soigner le mannequin avant que la prise vérifie le KO.
+        impacts.DegatsRecus += SoignerSiNecessaire;
     }
 
     private void ObserverVie()
@@ -30,10 +34,11 @@ public class TrainingHealthRegeneration : MonoBehaviour
         viePrecedente = sante.PointsVie;
     }
 
-    private void LateUpdate()
+    private void LateUpdate() => SoignerSiNecessaire();
+
+    private void SoignerSiNecessaire()
     {
         if (Time.timeScale == 0f || sante.PointsVie == sante.PointsVieMaximum) return;
-        // Laisse les effets d'impact se jouer avant de rendre ses PV au mannequin.
         if (!sante.EstVivant || Time.time >= prochainSoin)
             sante.RestaurerVie();
     }
@@ -41,5 +46,6 @@ public class TrainingHealthRegeneration : MonoBehaviour
     private void OnDisable()
     {
         if (sante != null) sante.VieModifiee -= ObserverVie;
+        if (impacts != null) impacts.DegatsRecus -= SoignerSiNecessaire;
     }
 }

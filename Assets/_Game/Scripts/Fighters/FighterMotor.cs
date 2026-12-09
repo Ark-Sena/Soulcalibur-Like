@@ -20,6 +20,8 @@ public sealed class FighterMotor : MonoBehaviour
     private Vector3 trajetRecul;
     private double debutRecul;
     private float progressionRecul;
+    private Vector3 pasInertie;
+    private double dernierTickPoussee;
 
     private void Awake()
     {
@@ -48,6 +50,37 @@ public sealed class FighterMotor : MonoBehaviour
             controleur.Move(deplacement);
     }
 
+    public void PousserAuSol(Vector3 deplacement)
+    {
+        if (controleur.isGrounded && !franchissementEnCours && trajetRecul == Vector3.zero &&
+            (sortieRing == null || !sortieRing.EstSortiDuRing))
+        {
+            Vector3 avant = transform.position;
+            Deplacer(deplacement);
+            pasInertie = transform.position - avant;
+            pasInertie.y = 0f;
+            dernierTickPoussee = Time.fixedTimeAsDouble;
+        }
+    }
+
+    // Quand le contact cesse, le combattant poussé termine son mouvement sur quelques ticks.
+    private void LateUpdate()
+    {
+        if (pasInertie == Vector3.zero) return;
+        int ticks = Mathf.RoundToInt((float)((Time.fixedTimeAsDouble - dernierTickPoussee) / Time.fixedDeltaTime));
+        for (int i = 0; i < ticks; i++)
+        {
+            pasInertie *= 0.9f;
+            if (pasInertie.sqrMagnitude < 0.000001f)
+            {
+                pasInertie = Vector3.zero;
+                break;
+            }
+            Deplacer(pasInertie);
+        }
+        dernierTickPoussee = Time.fixedTimeAsDouble;
+    }
+
     public void Replacer(Vector3 position, Quaternion rotation)
     {
         // Une remise en place de round ne doit pas balayer le trajet jusqu'au départ.
@@ -55,6 +88,7 @@ public sealed class FighterMotor : MonoBehaviour
         bool etaitActif = controleur.enabled;
         controleur.enabled = false;
         transform.SetPositionAndRotation(position, rotation);
+        if (TryGetComponent(out FighterAttackZone zone)) zone.OublierPose();
         vitesseVerticale = 0f;
         ArreterRecul();
         controleur.enabled = etaitActif;
@@ -77,6 +111,15 @@ public sealed class FighterMotor : MonoBehaviour
         }
     }
 
+    public void OrienterVers(Vector3 cible, float angleMaximal = 180f, float proportion = 1f)
+    {
+        Vector3 direction = cible - transform.position;
+        direction.y = 0f;
+        if (direction.sqrMagnitude <= 0.000001f) return;
+        Quaternion orientation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(direction), proportion);
+        transform.rotation = Quaternion.RotateTowards(transform.rotation, orientation, angleMaximal);
+    }
+
     private void AvancerRecul()
     {
         if (trajetRecul == Vector3.zero) return;
@@ -94,6 +137,7 @@ public sealed class FighterMotor : MonoBehaviour
     public void ArreterRecul()
     {
         trajetRecul = Vector3.zero;
+        pasInertie = Vector3.zero;
         RestaurerLimites();
     }
 

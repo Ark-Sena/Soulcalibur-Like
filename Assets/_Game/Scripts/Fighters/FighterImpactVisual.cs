@@ -11,7 +11,6 @@ public class FighterImpactVisual : MonoBehaviour
     private FighterImpactResolver impacts;
     private MaterialPropertyBlock proprietes;
     private Coroutine flashCorps;
-    private Coroutine flashBouclier;
 
     private void Awake()
     {
@@ -36,11 +35,11 @@ public class FighterImpactVisual : MonoBehaviour
     public void AfficherBlocage()
     {
         if (!isActiveAndEnabled || bouclier == null) return;
-        Color couleur = bouclier.sharedMaterial.GetColor("_Color");
-        Color couleurIntense = couleur * intensiteBlocage;
-        couleurIntense.a = couleur.a;
-        if (flashBouclier != null) StopCoroutine(flashBouclier);
-        flashBouclier = StartCoroutine(AfficherFlash(bouclier, "_Color", couleurIntense));
+        // Le shader anime l'onde à partir de l'heure du dernier blocage.
+        bouclier.GetPropertyBlock(proprietes);
+        proprietes.SetFloat("_DebutOnde", Time.time);
+        proprietes.SetFloat("_IntensiteOnde", intensiteBlocage);
+        bouclier.SetPropertyBlock(proprietes);
     }
 
     private IEnumerator AfficherFlash(Renderer cible, string propriete, Color couleur)
@@ -64,7 +63,6 @@ public class FighterImpactVisual : MonoBehaviour
 
         StopAllCoroutines();
         flashCorps = null;
-        flashBouclier = null;
         if (corps != null) corps.SetPropertyBlock(null);
         if (bouclier != null) bouclier.SetPropertyBlock(null);
     }

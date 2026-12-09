@@ -19,11 +19,11 @@ public sealed class FighterRecoveryVisual : MonoBehaviour
 
     private void LateUpdate()
     {
-        bool visible = combat != null && combat.AttaqueEnCours;
-        canevas.enabled = visible;
-        if (!visible) return;
+        float progression = combat != null ? combat.ProgressionRecuperation : 1f;
+        canevas.enabled = progression < 1f;
+        if (!canevas.enabled) return;
 
-        remplissage.fillAmount = combat.ProgressionRecuperation;
+        remplissage.fillAmount = progression;
         if (cameraVue != null) transform.rotation = cameraVue.transform.rotation;
     }
 

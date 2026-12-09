@@ -1,0 +1,1005 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a92cd99bacb0c841aa71985cb5ec812, type: 3}
+  m_Name: Mitsurugi_Commandes
+  m_EditorClassIdentifier: Assembly-CSharp::FighterTechniqueProfile
+  commandes:
+  - coup: 92
+    posture: 0
+    geste: 0
+    directions: 0
+    touches: 6
+    pendantAttaque: 1
+    precedent: 131
+    fenetre: {x: 1, y: 15}
+    depart: 13
+  - coup: 136
+    posture: 0
+    geste: 5
+    directions: 0
+    touches: 3
+    pendantAttaque: 1
+    precedent: 129
+    fenetre: {x: 27, y: 29}
+    depart: 27
+  - coup: 137
+    posture: 0
+    geste: 5
+    directions: 0
+    touches: 3
+    pendantAttaque: 1
+    precedent: 136
+    fenetre: {x: 31, y: 33}
+    depart: 33
+  - coup: 78
+    posture: 0
+    geste: 5
+    directions: 0
+    touches: 6
+    pendantAttaque: 1
+    precedent: 116
+    fenetre: {x: 22, y: 24}
+    depart: 22
+  - coup: 130
+    posture: 0
+    geste: 6
+    directions: 0
+    touches: 3
+    pendantAttaque: 1
+    precedent: 136
+    fenetre: {x: 0, y: 33}
+    depart: 9
+  - coup: 79
+    posture: 0
+    geste: 0
+    directions: 0
+    touches: 1
+    pendantAttaque: 1
+    precedent: 1
+    fenetre: {x: 1, y: 3}
+    depart: 2
+  - coup: 126
+    posture: 0
+    geste: 0
+    directions: 0
+    touches: 2
+    pendantAttaque: 1
+    precedent: 2
+    fenetre: {x: 1, y: 3}
+    depart: 2
+  - coup: 56
+    posture: 0
+    geste: 0
+    directions: 0
+    touches: 2
+    pendantAttaque: 1
+    precedent: 55
+    fenetre: {x: 1, y: 15}
+    depart: 2
+  - coup: 59
+    posture: 0
+    geste: 0
+    directions: 0
+    touches: 1
+    pendantAttaque: 1
+    precedent: 105
+    fenetre: {x: 2, y: 24}
+    depart: 21
+  - coup: 62
+    posture: 0
+    geste: 0
+    directions: 130
+    touches: 2
+    pendantAttaque: 1
+    precedent: 120
+    fenetre: {x: 3, y: 28}
+    depart: 18
+  - coup: 71
+    posture: 0
+    geste: 0
+    directions: 16
+    touches: 2
+    pendantAttaque: 1
+    precedent: 23
+    fenetre: {x: 4, y: 19}
+    depart: 17
+  - coup: 73
+    posture: 0
+    geste: 0
+    directions: 0
+    touches: 2
+    pendantAttaque: 1
+    precedent: 107
+    fenetre: {x: 2, y: 19}
+    depart: 21
+  - coup: 104
+    posture: 0
+    geste: 0
+    directions: 0
+    touches: 2
+    pendantAttaque: 1
+    precedent: 107
+    fenetre: {x: 20, y: 35}
+    depart: 32
+  - coup: 111
+    posture: 0
+    geste: 0
+    directions: 0
+    touches: 2
+    pendantAttaque: 1
+    precedent: 106
+    fenetre: {x: 2, y: 22}
+    depart: 18
+  - coup: 75
+    posture: 0
+    geste: 0
+    directions: 0
+    touches: 2
+    pendantAttaque: 1
+    precedent: 111
+    fenetre: {x: 2, y: 20}
+    depart: 15
+  - coup: 81
+    posture: 0
+    geste: 0
+    directions: 0
+    touches: 8
+    pendantAttaque: 1
+    precedent: 38
+    fenetre: {x: 1, y: 29}
+    depart: 29
+  - coup: 103
+    posture: 0
+    geste: 0
+    directions: 0
+    touches: 8
+    pendantAttaque: 1
+    precedent: 51
+    fenetre: {x: 1, y: 14}
+    depart: 14
+  - coup: 82
+    posture: 0
+    geste: 0
+    directions: 0
+    touches: 2
+    pendantAttaque: 1
+    precedent: 117
+    fenetre: {x: 2, y: 22}
+    depart: 19
+  - coup: 84
+    posture: 0
+    geste: 0
+    directions: 0
+    touches: 8
+    pendantAttaque: 1
+    precedent: 82
+    fenetre: {x: 0, y: 10}
+    depart: 9
+  - coup: 85
+    posture: 0
+    geste: 0
+    directions: 0
+    touches: 1
+    pendantAttaque: 1
+    precedent: 108
+    fenetre: {x: 2, y: 19}
+    depart: 16
+  - coup: 110
+    posture: 0
+    geste: 0
+    directions: 0
+    touches: 1
+    pendantAttaque: 1
+    precedent: 109
+    fenetre: {x: 2, y: 21}
+    depart: 18
+  - coup: 133
+    posture: 0
+    geste: 0
+    directions: 0
+    touches: 2
+    pendantAttaque: 1
+    precedent: 110
+    fenetre: {x: 2, y: 29}
+    depart: 24
+  - coup: 134
+    posture: 0
+    geste: 0
+    directions: 0
+    touches: 8
+    pendantAttaque: 1
+    precedent: 133
+    fenetre: {x: 0, y: 15}
+    depart: 2
+  - coup: 89
+    posture: 0
+    geste: 0
+    directions: 0
+    touches: 2
+    pendantAttaque: 1
+    precedent: 88
+    fenetre: {x: 2, y: 40}
+    depart: 43
+  - coup: 113
+    posture: 0
+    geste: 0
+    directions: 0
+    touches: 1
+    pendantAttaque: 1
+    precedent: 112
+    fenetre: {x: 2, y: 12}
+    depart: 10
+  - coup: 131
+    posture: 0
+    geste: 0
+    directions: 0
+    touches: 1
+    pendantAttaque: 1
+    precedent: 113
+    fenetre: {x: 2, y: 13}
+    depart: 11
+  - coup: 95
+    posture: 0
+    geste: 0
+    directions: 0
+    touches: 2
+    pendantAttaque: 1
+    precedent: 112
+    fenetre: {x: 2, y: 16}
+    depart: 13
+  - coup: 96
+    posture: 0
+    geste: 0
+    directions: 0
+    touches: 4
+    pendantAttaque: 1
+    precedent: 112
+    fenetre: {x: 2, y: 20}
+    depart: 17
+  - coup: 97
+    posture: 0
+    geste: 0
+    directions: 0
+    touches: 1
+    pendantAttaque: 1
+    precedent: 132
+    fenetre: {x: 2, y: 23}
+    depart: 20
+  - coup: 98
+    posture: 0
+    geste: 0
+    directions: 0
+    touches: 2
+    pendantAttaque: 1
+    precedent: 114
+    fenetre: {x: 2, y: 23}
+    depart: 19
+  - coup: 132
+    posture: 0
+    geste: 0
+    directions: 0
+    touches: 1
+    pendantAttaque: 1
+    precedent: 115
+    fenetre: {x: 28, y: 44}
+    depart: 34
+  - coup: 132
+    posture: 0
+    geste: 0
+    directions: 0
+    touches: 1
+    pendantAttaque: 1
+    precedent: 120
+    fenetre: {x: 28, y: 44}
+    depart: 34
+  - coup: 132
+    posture: 0
+    geste: 0
+    directions: 0
+    touches: 1
+    pendantAttaque: 1
+    precedent: 60
+    fenetre: {x: 28, y: 44}
+    depart: 34
+  - coup: 132
+    posture: 0
+    geste: 0
+    directions: 0
+    touches: 1
+    pendantAttaque: 1
+    precedent: 77
+    fenetre: {x: 28, y: 44}
+    depart: 34
+  - coup: 132
+    posture: 0
+    geste: 0
+    directions: 0
+    touches: 1
+    pendantAttaque: 1
+    precedent: 64
+    fenetre: {x: 28, y: 44}
+    depart: 34
+  - coup: 97
+    posture: 0
+    geste: 0
+    directions: 0
+    touches: 1
+    pendantAttaque: 1
+    precedent: 100
+    fenetre: {x: 2, y: 19}
+    depart: 18
+  - coup: 55
+    posture: 0
+    geste: 5
+    directions: 0
+    touches: 1
+    pendantAttaque: 1
+    precedent: 11
+    fenetre: {x: 27, y: 29}
+    depart: 27
+  - coup: 58
+    posture: 0
+    geste: 5
+    directions: 0
+    touches: 1
+    pendantAttaque: 1
+    precedent: 49
+    fenetre: {x: 21, y: 23}
+    depart: 21
+  - coup: 122
+    posture: 0
+    geste: 5
+    directions: 0
+    touches: 1
+    pendantAttaque: 1
+    precedent: 121
+    fenetre: {x: 3, y: 5}
+    depart: 3
+  - coup: 125
+    posture: 0
+    geste: 5
+    directions: 0
+    touches: 2
+    pendantAttaque: 1
+    precedent: 12
+    fenetre: {x: 6, y: 8}
+    depart: 6
+  - coup: 65
+    posture: 0
+    geste: 5
+    directions: 0
+    touches: 2
+    pendantAttaque: 1
+    precedent: 20
+    fenetre: {x: 7, y: 9}
+    depart: 7
+  - coup: 74
+    posture: 0
+    geste: 5
+    directions: 0
+    touches: 2
+    pendantAttaque: 1
+    precedent: 73
+    fenetre: {x: 4, y: 6}
+    depart: 4
+  - coup: 74
+    posture: 0
+    geste: 5
+    directions: 0
+    touches: 2
+    pendantAttaque: 1
+    precedent: 104
+    fenetre: {x: 4, y: 6}
+    depart: 4
+  - coup: 76
+    posture: 0
+    geste: 5
+    directions: 0
+    touches: 2
+    pendantAttaque: 1
+    precedent: 75
+    fenetre: {x: 4, y: 6}
+    depart: 4
+  - coup: 124
+    posture: 0
+    geste: 5
+    directions: 0
+    touches: 2
+    pendantAttaque: 1
+    precedent: 123
+    fenetre: {x: 3, y: 5}
+    depart: 3
+  - coup: 83
+    posture: 0
+    geste: 5
+    directions: 0
+    touches: 2
+    pendantAttaque: 1
+    precedent: 117
+    fenetre: {x: 19, y: 21}
+    depart: 19
+  - coup: 91
+    posture: 0
+    geste: 5
+    directions: 0
+    touches: 4
+    pendantAttaque: 1
+    precedent: 128
+    fenetre: {x: 24, y: 27}
+    depart: 25
+  - coup: 100
+    posture: 0
+    geste: 5
+    directions: 0
+    touches: 1
+    pendantAttaque: 1
+    precedent: 115
+    fenetre: {x: 22, y: 24}
+    depart: 22
+  - coup: 78
+    posture: 0
+    geste: 5
+    directions: 0
+    touches: 2
+    pendantAttaque: 1
+    precedent: 116
+    fenetre: {x: 22, y: 24}
+    depart: 22
+  - coup: 61
+    posture: 0
+    geste: 4
+    directions: 64
+    touches: 0
+    pendantAttaque: 1
+    precedent: 0
+    fenetre: {x: 1, y: 3}
+    depart: 2
+  - coup: 78
+    posture: 0
+    geste: 4
+    directions: 64
+    touches: 0
+    pendantAttaque: 1
+    precedent: 1
+    fenetre: {x: 1, y: 3}
+    depart: 2
+  - coup: 50
+    posture: 0
+    geste: 4
+    directions: 64
+    touches: 0
+    pendantAttaque: 1
+    precedent: 2
+    fenetre: {x: 1, y: 4}
+    depart: 2
+  - coup: 57
+    posture: 0
+    geste: 4
+    directions: 64
+    touches: 0
+    pendantAttaque: 1
+    precedent: 19
+    fenetre: {x: 1, y: 17}
+    depart: 17
+  - coup: 60
+    posture: 0
+    geste: 4
+    directions: 260
+    touches: 0
+    pendantAttaque: 1
+    precedent: 105
+    fenetre: {x: 1, y: 23}
+    depart: 24
+  - coup: 120
+    posture: 0
+    geste: 4
+    directions: 260
+    touches: 0
+    pendantAttaque: 1
+    precedent: 1
+    fenetre: {x: 1, y: 10}
+    depart: 12
+  - coup: 63
+    posture: 0
+    geste: 4
+    directions: 64
+    touches: 0
+    pendantAttaque: 1
+    precedent: 25
+    fenetre: {x: 1, y: 15}
+    depart: 15
+  - coup: 64
+    posture: 0
+    geste: 4
+    directions: 260
+    touches: 0
+    pendantAttaque: 1
+    precedent: 31
+    fenetre: {x: 1, y: 24}
+    depart: 24
+  - coup: 66
+    posture: 0
+    geste: 4
+    directions: 64
+    touches: 0
+    pendantAttaque: 1
+    precedent: 20
+    fenetre: {x: 1, y: 8}
+    depart: 8
+  - coup: 67
+    posture: 0
+    geste: 4
+    directions: 256
+    touches: 0
+    pendantAttaque: 1
+    precedent: 23
+    fenetre: {x: 1, y: 6}
+    depart: 2
+  - coup: 68
+    posture: 0
+    geste: 4
+    directions: 4
+    touches: 0
+    pendantAttaque: 1
+    precedent: 23
+    fenetre: {x: 1, y: 2}
+    depart: 2
+  - coup: 69
+    posture: 0
+    geste: 4
+    directions: 4
+    touches: 0
+    pendantAttaque: 1
+    precedent: 23
+    fenetre: {x: 3, y: 7}
+    depart: 4
+  - coup: 70
+    posture: 0
+    geste: 4
+    directions: 16
+    touches: 0
+    pendantAttaque: 1
+    precedent: 23
+    fenetre: {x: 1, y: 3}
+    depart: 2
+  - coup: 72
+    posture: 0
+    geste: 4
+    directions: 64
+    touches: 0
+    pendantAttaque: 1
+    precedent: 71
+    fenetre: {x: 1, y: 25}
+    depart: 24
+  - coup: 77
+    posture: 0
+    geste: 4
+    directions: 260
+    touches: 0
+    pendantAttaque: 1
+    precedent: 111
+    fenetre: {x: 1, y: 24}
+    depart: 24
+  - coup: 80
+    posture: 0
+    geste: 4
+    directions: 64
+    touches: 0
+    pendantAttaque: 1
+    precedent: 28
+    fenetre: {x: 1, y: 15}
+    depart: 15
+  - coup: 86
+    posture: 0
+    geste: 4
+    directions: 64
+    touches: 0
+    pendantAttaque: 1
+    precedent: 85
+    fenetre: {x: 1, y: 26}
+    depart: 25
+  - coup: 87
+    posture: 0
+    geste: 4
+    directions: 64
+    touches: 0
+    pendantAttaque: 1
+    precedent: 110
+    fenetre: {x: 1, y: 13}
+    depart: 12
+  - coup: 135
+    posture: 1
+    geste: 0
+    directions: 0
+    touches: 7
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 23
+  - coup: 51
+    posture: 0
+    geste: 1
+    directions: 974
+    touches: 3
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 0
+  - coup: 39
+    posture: 0
+    geste: 1
+    directions: 990
+    touches: 5
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 0
+  - coup: 118
+    posture: 0
+    geste: 0
+    directions: 16
+    touches: 3
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 0
+  - coup: 119
+    posture: 0
+    geste: 0
+    directions: 64
+    touches: 3
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 0
+  - coup: 115
+    posture: 0
+    geste: 0
+    directions: 260
+    touches: 6
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 0
+  - coup: 116
+    posture: 0
+    geste: 0
+    directions: 584
+    touches: 6
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 0
+  - coup: 61
+    posture: 0
+    geste: 0
+    directions: 16
+    touches: 5
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 0
+  - coup: 129
+    posture: 1
+    geste: 0
+    directions: 0
+    touches: 3
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 23
+  - coup: 119
+    posture: 1
+    geste: 0
+    directions: 0
+    touches: 6
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 23
+  - coup: 94
+    posture: 2
+    geste: 0
+    directions: 0
+    touches: 3
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 23
+  - coup: 118
+    posture: 2
+    geste: 0
+    directions: 0
+    touches: 6
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 23
+  - coup: 115
+    posture: 0
+    geste: 3
+    directions: 16
+    touches: 1
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 0
+  - coup: 116
+    posture: 0
+    geste: 3
+    directions: 16
+    touches: 2
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 0
+  - coup: 121
+    posture: 0
+    geste: 2
+    directions: 64
+    touches: 1
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 0
+  - coup: 123
+    posture: 0
+    geste: 2
+    directions: 64
+    touches: 2
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 0
+  - coup: 105
+    posture: 0
+    geste: 1
+    directions: 64
+    touches: 1
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 0
+  - coup: 106
+    posture: 0
+    geste: 1
+    directions: 64
+    touches: 2
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 0
+  - coup: 50
+    posture: 0
+    geste: 1
+    directions: 64
+    touches: 4
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 0
+  - coup: 49
+    posture: 0
+    geste: 1
+    directions: 16
+    touches: 1
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 0
+  - coup: 107
+    posture: 0
+    geste: 1
+    directions: 16
+    touches: 2
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 0
+  - coup: 52
+    posture: 0
+    geste: 1
+    directions: 130
+    touches: 1
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 0
+  - coup: 53
+    posture: 0
+    geste: 1
+    directions: 520
+    touches: 1
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 0
+  - coup: 54
+    posture: 0
+    geste: 1
+    directions: 260
+    touches: 2
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 0
+  - coup: 108
+    posture: 0
+    geste: 1
+    directions: 260
+    touches: 1
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 0
+  - coup: 117
+    posture: 0
+    geste: 1
+    directions: 520
+    touches: 2
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 0
+  - coup: 109
+    posture: 0
+    geste: 1
+    directions: 130
+    touches: 2
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 0
+  - coup: 50
+    posture: 0
+    geste: 1
+    directions: 520
+    touches: 4
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 0
+  - coup: 24
+    posture: 0
+    geste: 1
+    directions: 260
+    touches: 4
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 0
+  - coup: 21
+    posture: 0
+    geste: 1
+    directions: 146
+    touches: 4
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 0
+  - coup: 88
+    posture: 1
+    geste: 0
+    directions: 0
+    touches: 1
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 23
+  - coup: 90
+    posture: 1
+    geste: 0
+    directions: 0
+    touches: 2
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 23
+  - coup: 128
+    posture: 1
+    geste: 0
+    directions: 0
+    touches: 4
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 23
+  - coup: 112
+    posture: 2
+    geste: 0
+    directions: 0
+    touches: 1
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 23
+  - coup: 39
+    posture: 2
+    geste: 0
+    directions: 0
+    touches: 2
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 23
+  - coup: 93
+    posture: 2
+    geste: 0
+    directions: 0
+    touches: 4
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 23
+  - coup: 100
+    posture: 3
+    geste: 0
+    directions: 0
+    touches: 1
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 23
+  - coup: 114
+    posture: 3
+    geste: 0
+    directions: 0
+    touches: 2
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 23
+  - coup: 99
+    posture: 3
+    geste: 0
+    directions: 0
+    touches: 4
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 23
+  - coup: 101
+    posture: 4
+    geste: 0
+    directions: 0
+    touches: 1
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 32
+  - coup: 102
+    posture: 4
+    geste: 0
+    directions: 0
+    touches: 2
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 32
+  - coup: 99
+    posture: 4
+    geste: 0
+    directions: 0
+    touches: 4
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 32
+  - coup: 135
+    posture: 1
+    geste: 0
+    directions: 64
+    touches: 8
+    pendantAttaque: 0
+    precedent: 0
+    fenetre: {x: 0, y: 0}
+    depart: 22

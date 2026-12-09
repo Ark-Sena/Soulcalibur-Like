@@ -1,24 +1,28 @@
 using UnityEngine;
 
-// Valeurs du paramètre entier « Pas » dans l'Animator de Mitsurugi.
+// Valeurs du paramètre « Pas » dans l'Animator de Mitsurugi.
 public enum PasCombat { Marche, CourseAvant, CourseArriere, PasGauche, PasDroit }
 
-// Un retour au neutre est nécessaire pour compter un nouvel appui.
 public sealed class FighterFootwork
 {
-    private const float DureeAppuiLateral = 0.1f;
-    private const float DebutGardePasBref = 0.24f;
+    private const int DebutCourse = 11;
+    private const int DebutGardePasBref = 12;
+    private const float Tick = 1f / 50f;
 
     private readonly FighterModel modele;
     private readonly float delaiDoubleAppui;
-    private Vector2 precedente;
-    private Vector2 premierAppui;
-    private float tempsDepuisAppui;
-    private float tempsPasLateral;
+    private Vector2 entree;
+    private Vector2 dernierAppui;
+    private double horloge;
+    private double instantAppui = double.NegativeInfinity;
+    private int tickTrajet;
+    private bool courseImmediate;
+    private float signeLateral;
+    private FighterModel.Trajet trajet;
 
     public PasCombat Pas { get; private set; }
-    private bool PasLateral => Pas == PasCombat.PasGauche || Pas == PasCombat.PasDroit;
-    public bool AccepteGarde => !PasLateral || tempsPasLateral >= DebutGardePasBref;
+    public bool AccepteGarde => (Pas != PasCombat.PasGauche && Pas != PasCombat.PasDroit) ||
+        tickTrajet >= DebutGardePasBref;
 
     public FighterFootwork(FighterModel modele, float delaiDoubleAppui)
     {
@@ -26,63 +30,66 @@ public sealed class FighterFootwork
         this.delaiDoubleAppui = delaiDoubleAppui;
     }
 
-    public void Reinitialiser(Vector2 direction = default)
+    public void Reinitialiser()
     {
+        entree = dernierAppui = Vector2.zero;
+        instantAppui = double.NegativeInfinity;
+        horloge = 0d;
+        tickTrajet = 0;
+        courseImmediate = false;
+        trajet = null;
         Pas = PasCombat.Marche;
-        precedente = direction;
-        premierAppui = Vector2.zero;
-        tempsDepuisAppui = 0f;
     }
 
-    public Vector2 Avancer(Vector2 direction, Vector2 vitesseMarche, float dt)
+    public Vector2 Avancer(Vector2 direction, bool auContact)
     {
-        if (dt <= 0f) return Vector2.zero;
-        if (direction != precedente) ChangerDirection(direction);
-        tempsDepuisAppui += dt;
+        if (direction != entree) ChangerDirection(direction, auContact);
+        horloge += Tick;
+        if (trajet == null) return Vector2.zero;
 
-        if (Pas == PasCombat.CourseAvant) return direction * (modele.VitesseCourseAvant * dt);
-        if (Pas == PasCombat.CourseArriere) return direction * (modele.VitesseCourseArriere * dt);
-        if (PasLateral) return AvancerPasLateral(dt);
+        if (entree.x == 0f && entree.y != 0f && (courseImmediate || tickTrajet >= DebutCourse))
+            Pas = entree.y > 0f ? PasCombat.CourseAvant : PasCombat.CourseArriere;
 
-        // Le relâchement d'un appui bref déclenche le pas. Un appui tenu devient une marche.
-        if (direction.x != 0f && direction.y == 0f && direction == premierAppui)
-            dt = Mathf.Clamp(tempsDepuisAppui - DureeAppuiLateral, 0f, dt);
-        return vitesseMarche * dt;
+        float debut = tickTrajet * Tick;
+        tickTrajet++;
+        Vector2 pas = trajet.Position(tickTrajet * Tick) - trajet.Position(debut);
+        pas.x *= signeLateral;
+        if (entree == Vector2.zero && tickTrajet * Tick >= trajet.Duree)
+        {
+            trajet = null;
+            Pas = PasCombat.Marche;
+        }
+        return pas;
     }
 
-    private void ChangerDirection(Vector2 direction)
+    private void ChangerDirection(Vector2 direction, bool auContact)
     {
         Pas = PasCombat.Marche;
+        if (courseImmediate) tickTrajet += DebutCourse;
+        courseImmediate = false;
         if (direction == Vector2.zero)
         {
-            if (precedente == premierAppui && precedente.y == 0f && tempsDepuisAppui <= DureeAppuiLateral &&
-                modele.TrajetPasLateral != null && modele.TrajetPasLateral.length >= 2)
-            {
-                Pas = precedente.x < 0f ? PasCombat.PasGauche : PasCombat.PasDroit;
-                tempsPasLateral = 0f;
-            }
+            bool lateral = entree.x != 0f;
+            trajet = modele.Relachement(entree, tickTrajet, auContact, out bool bref);
+            if (bref && lateral)
+                Pas = entree.x < 0f ? PasCombat.PasGauche : PasCombat.PasDroit;
+            // Après le départ en course, seul le reste du pas longitudinal est joué.
+            tickTrajet = bref && !lateral ? Mathf.Max(0, tickTrajet - DebutCourse) : 0;
         }
         else
         {
-            bool depuisNeutre = precedente == Vector2.zero;
-            bool doubleAppui = depuisNeutre && direction.x == 0f &&
-                direction == premierAppui && tempsDepuisAppui <= delaiDoubleAppui;
-            premierAppui = depuisNeutre && !doubleAppui ? direction : Vector2.zero;
-            tempsDepuisAppui = 0f;
-            if (doubleAppui) Pas = direction.y > 0f ? PasCombat.CourseAvant : PasCombat.CourseArriere;
+            bool depuisNeutre = entree == Vector2.zero;
+            courseImmediate = depuisNeutre && direction.x == 0f && direction == dernierAppui &&
+                horloge - instantAppui <= delaiDoubleAppui;
+            trajet = modele.Maintien(direction, courseImmediate);
+            signeLateral = Mathf.Sign(direction.x);
+            // Changer de direction en pleine course conserve la progression du départ.
+            if (depuisNeutre) tickTrajet = 0;
+            // Une inversion latérale tenue rejoint directement la boucle du pas opposé.
+            else if (direction.y == 0f && direction == -entree && tickTrajet > 22) tickTrajet = 22;
+            dernierAppui = depuisNeutre ? direction : Vector2.zero;
+            instantAppui = horloge;
         }
-        precedente = direction;
-    }
-
-    private Vector2 AvancerPasLateral(float dt)
-    {
-        AnimationCurve trajet = modele.TrajetPasLateral;
-        float fin = trajet[trajet.length - 1].time;
-        float suivant = Mathf.Min(tempsPasLateral + dt, fin);
-        Vector2 cote = Pas == PasCombat.PasGauche ? Vector2.left : Vector2.right;
-        float distance = trajet.Evaluate(suivant) - trajet.Evaluate(tempsPasLateral);
-        tempsPasLateral = suivant;
-        if (suivant >= fin) Pas = PasCombat.Marche;
-        return cote * distance;
+        entree = direction;
     }
 }

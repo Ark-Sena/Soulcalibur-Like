@@ -8,12 +8,17 @@ public sealed class MitsurugiNativeRig : MonoBehaviour
 {
     [SerializeField] private Animator animator;
     [SerializeField] private SkinnedMeshRenderer surface;
+    [SerializeField] private Transform piedDroit;
+    [SerializeField] private Transform piedGauche;
+    [SerializeField] private LayerMask solDesAppuis = 1;
 
     public const float NativeStep = 1f / 50f;
 
     private static readonly WaitForFixedUpdate ApresAnimation = new();
 
     private FighterCombat combat;
+    private FighterProjection projection;
+    private FighterGroundRecovery sol;
     private FighterGuard garde;
     private FighterReaction reaction;
     private FighterMovement mouvement;
@@ -24,10 +29,19 @@ public sealed class MitsurugiNativeRig : MonoBehaviour
     private Pose[] courante;
     private bool poseDisponible;
     private bool poseAffichee;
+    private Pose ancrageLocal;
+    private bool ancrageProjection;
+
+    private void Awake()
+    {
+        ancrageLocal = new Pose(transform.localPosition, transform.localRotation);
+    }
 
     private void OnEnable()
     {
         combat = GetComponentInParent<FighterCombat>();
+        projection = GetComponentInParent<FighterProjection>();
+        sol = GetComponentInParent<FighterGroundRecovery>();
         garde = GetComponentInParent<FighterGuard>();
         reaction = GetComponentInParent<FighterReaction>();
         mouvement = GetComponentInParent<FighterMovement>();
@@ -40,18 +54,45 @@ public sealed class MitsurugiNativeRig : MonoBehaviour
 
     private void FixedUpdate()
     {
+        RestaurerAncrage();
         RestaurerPoseAnimator();
+        AlignerSurLesAppuis();
 
         Vector2 vitesse = mouvement != null && mouvement.isActiveAndEnabled ? mouvement.VitesseAnimation : Vector2.zero;
         vitesse = vitesse.sqrMagnitude < .0025f ? Vector2.zero : Vector2.ClampMagnitude(vitesse, 1f);
         animator.SetFloat("Lateral", vitesse.x, .1f, NativeStep);
         animator.SetFloat("Avance", vitesse.y, .1f, NativeStep);
         animator.SetInteger("Pas", mouvement != null ? (int)mouvement.PasActuel : 0);
+        animator.SetInteger("Projection", projection != null ? (int)projection.EtatAnimator : 0);
+        animator.SetInteger("Sol", sol != null ? sol.EtatAnimator : 0);
+        animator.SetInteger("PostureArme", combat != null ? (int)combat.Posture : 0);
         PostureGarde posture = garde != null ? garde.Posture : PostureGarde.Aucune;
         animator.SetBool("Garde", posture != PostureGarde.Aucune);
         animator.SetBool("GardeBasse", posture == PostureGarde.Basse);
+        animator.SetBool("Accroupi", garde != null && garde.AccroupiSansGarde);
         ActualiserAttaque();
         ActualiserReaction();
+    }
+
+    // La capsule peut chevaucher deux dalles. Le corps prend appui sur la plus basse sous les pieds.
+    private void AlignerSurLesAppuis()
+    {
+        if (mouvement == null || transform.parent == null || piedDroit == null || piedGauche == null) return;
+        Vector3 position = transform.parent.TransformPoint(ancrageLocal.position);
+        bool poseImposee = (projection != null && projection.EnCours) ||
+            (reaction != null && reaction.EnChute) || (sol != null && sol.Actif);
+        if (!poseImposee &&
+            SolSousPied(piedDroit, position.y, out RaycastHit droit) &&
+            SolSousPied(piedGauche, position.y, out RaycastHit gauche))
+            position.y = Mathf.Min(droit.point.y, gauche.point.y);
+        transform.position = position;
+    }
+
+    private bool SolSousPied(Transform pied, float hauteur, out RaycastHit solTouche)
+    {
+        Vector3 origine = pied.position;
+        origine.y = hauteur + 0.15f;
+        return Physics.Raycast(origine, Vector3.down, out solTouche, 0.3f, solDesAppuis, QueryTriggerInteraction.Ignore);
     }
 
     private void ActualiserAttaque()
@@ -72,10 +113,12 @@ public sealed class MitsurugiNativeRig : MonoBehaviour
 
     private void ActualiserReaction()
     {
-        bool impact = reaction != null && (reaction.HitstunActif || reaction.BlockstunActif);
+        bool impact = reaction != null && (reaction.EnChute || reaction.HitstunActif || reaction.BlockstunActif);
         animator.SetBool("Reaction", impact);
         if (!impact)
         {
+            // Une projection suivante doit pouvoir jouer sa propre réception au sol.
+            if (sol == null || !sol.Actif) animator.SetInteger("TypeImpact", -1);
             animator.ResetTrigger("NouvelImpact");
             return;
         }
@@ -86,6 +129,9 @@ public sealed class MitsurugiNativeRig : MonoBehaviour
         animator.SetBool("ImpactBloque", reaction.BlockstunActif);
         animator.SetBool("ImpactMoyen", moyen);
         animator.SetBool("MoyenRecuAccroupi", moyen && reaction.AccroupiALImpact);
+        animator.SetBool("CibleAccroupie", reaction.AccroupiALImpact);
+        animator.SetBool("CibleEnChute", reaction.EnChuteALImpact);
+        animator.SetInteger("VarianteRebond", reaction.VarianteRebond);
         animator.SetTrigger("NouvelImpact");
     }
 
@@ -106,6 +152,13 @@ public sealed class MitsurugiNativeRig : MonoBehaviour
     private void LateUpdate()
     {
         if (!poseDisponible) return;
+        if (projection != null && projection.LireAncrageAffiche(out Pose ancrage))
+        {
+            Pose modele = ancrageLocal.GetTransformedBy(ancrage);
+            transform.SetPositionAndRotation(modele.position, modele.rotation);
+            ancrageProjection = true;
+        }
+        else RestaurerAncrage();
         float t = Mathf.Clamp01((float)((Time.timeAsDouble - Time.fixedTimeAsDouble) / Time.fixedDeltaTime));
         for (int i = 0; i < os.Length; i++)
             os[i].SetLocalPositionAndRotation(Vector3.Lerp(precedente[i].position, courante[i].position, t),
@@ -125,6 +178,15 @@ public sealed class MitsurugiNativeRig : MonoBehaviour
     private void OnDisable()
     {
         StopAllCoroutines();
+        RestaurerAncrage();
         RestaurerPoseAnimator();
+        transform.localPosition = ancrageLocal.position;
+    }
+
+    private void RestaurerAncrage()
+    {
+        if (!ancrageProjection) return;
+        transform.SetLocalPositionAndRotation(ancrageLocal.position, ancrageLocal.rotation);
+        ancrageProjection = false;
     }
 }

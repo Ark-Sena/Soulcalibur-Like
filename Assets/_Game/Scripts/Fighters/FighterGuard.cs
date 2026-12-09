@@ -18,6 +18,9 @@ public class FighterGuard : MonoBehaviour
     private FighterMovement mouvement;
     private FighterRingOut sortieRing;
 
+    public bool AccroupiSansGarde => commandes != null && commandes.AccroupiSansGarde &&
+        combat != null && !combat.Occupe && reaction != null && reaction.PeutAgir;
+
     public bool GardeActive
     {
         get
@@ -28,7 +31,7 @@ public class FighterGuard : MonoBehaviour
             return isActiveAndEnabled && sante != null && sante.EstVivant &&
                 (sortieRing == null || !sortieRing.EstSortiDuRing) &&
                 commandes != null && commandes.isActiveAndEnabled && commandes.Guard &&
-                combat != null && combat.isActiveAndEnabled && !combat.AttaqueEnCours &&
+                combat != null && combat.isActiveAndEnabled && !combat.Occupe &&
                 reaction != null && reaction.PeutGarder && (mouvement == null || mouvement.PasAccepteGarde);
         }
     }
@@ -44,14 +47,9 @@ public class FighterGuard : MonoBehaviour
 
     private void Awake() => TrouverReferences();
 
-    public static bool Esquive(PostureGarde posture, AttackHeight hauteur)
-    {
-        // Une garde accroupie laisse passer les High sans blocage ni blockstun.
-        return posture == PostureGarde.Basse && hauteur == AttackHeight.High;
-    }
-
     public static bool PeutBloquer(PostureGarde posture, AttackHeight hauteur)
     {
+        if (hauteur == AttackHeight.Special) return posture != PostureGarde.Aucune;
         if (posture == PostureGarde.Basse) return hauteur == AttackHeight.Low;
         return posture == PostureGarde.Haute && (hauteur == AttackHeight.High || hauteur == AttackHeight.Mid);
     }

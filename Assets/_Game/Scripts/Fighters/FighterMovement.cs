@@ -12,12 +12,17 @@ public class FighterMovement : MonoBehaviour
 
     [Header("Déplacement")]
     [FormerlySerializedAs("minimumDistance")]
-    [SerializeField, Min(0.01f)] private float distanceMinimale = 1f;
+    [SerializeField, Min(0.01f)] private float distanceMinimale = 0.7f;
+    [Tooltip("Vitesse maximale de poussée au corps à corps pendant une avancée, en mètres par seconde.")]
+    [SerializeField, Min(0f)] private float vitessePoussee = 2.8f;
+    [Tooltip("Tolérance d'orientation au repos en degrés, réglée sur les essais de Kaminoi.")]
+    [SerializeField, Range(0f, 20f)] private float toleranceOrientationRepos = 7.5f;
     [Tooltip("Délai entre deux appuis avant ou arrière pour lancer la course (réglage du prototype, en secondes).")]
     [SerializeField, Range(0.1f, 0.5f)] private float delaiDoubleAppui = 0.25f;
 
     private Transform cameraDeplacement;
     private FighterMotor moteur;
+    private FighterMotor moteurAdversaire;
     private Vector2 derniereDirection;
     private FighterFootwork pas;
     private float coteAdversaire = 1f;
@@ -25,17 +30,14 @@ public class FighterMovement : MonoBehaviour
     private FighterReaction reaction;
     private FighterGuard garde;
     private FighterRingOut sortieRing;
+    private bool contreObstacle;
+    private int ticksEnAttente;
 
     // Vitesse après collision, exprimée dans le repère du combattant (droite, avant).
     public Vector2 VitesseLocale { get; private set; }
-    public PasCombat PasActuel => pas?.Pas ?? PasCombat.Marche;
-    public bool PasAccepteGarde => pas == null || pas.AccepteGarde;
-    public Vector2 VitesseAnimation => new Vector2(
-        VitesseLocale.x / Mathf.Max(0.01f, modele.VitesseLaterale),
-        VitesseLocale.y / Mathf.Max(0.01f, VitesseLongitudinale(VitesseLocale.y)));
-
-    private float VitesseLongitudinale(float direction) =>
-        direction < 0f ? modele.VitesseArriere : modele.VitesseAvant;
+    public PasCombat PasActuel => contreObstacle || pas == null ? PasCombat.Marche : pas.Pas;
+    public bool PasAccepteGarde => contreObstacle || pas == null || pas.AccepteGarde;
+    public Vector2 VitesseAnimation => Vector2.ClampMagnitude(VitesseLocale, 1f);
 
     private void Awake()
     {
@@ -52,25 +54,41 @@ public class FighterMovement : MonoBehaviour
         }
 
         pas = new FighterFootwork(modele, delaiDoubleAppui);
+        moteurAdversaire = adversaire.GetComponent<FighterMotor>();
         Camera cameraPrincipale = Camera.main;
         cameraDeplacement = cameraPrincipale != null ? cameraPrincipale.transform : null;
     }
 
     private void OnDisable()
     {
+        ticksEnAttente = 0;
         derniereDirection = Vector2.zero;
         pas?.Reinitialiser();
         VitesseLocale = Vector2.zero;
         if (moteur != null) moteur.ArreterRecul();
     }
 
+    // L’Input System lit le stick au début de la frame. Consommer les ticks après FighterInput
+    // donne le même départ à 50 et 60 FPS sans ajouter un tick entre l’appui et le mouvement.
+    private void FixedUpdate() => ticksEnAttente++;
+
     private void Update()
     {
-        if (commandes == null || adversaire == null || Time.deltaTime <= 0f) return;
+        while (ticksEnAttente > 0)
+        {
+            ticksEnAttente--;
+            AvancerUnTick();
+        }
+    }
+
+    private void AvancerUnTick()
+    {
+        if (commandes == null || adversaire == null) return;
         VitesseLocale = Vector2.zero;
+        contreObstacle = false;
 
         if ((sortieRing != null && sortieRing.EstSortiDuRing) ||
-            (combat != null && combat.AttaqueEnCours) || (reaction != null && !reaction.PeutAgir))
+            (combat != null && combat.Occupe) || (reaction != null && !reaction.PeutAgir))
         {
             derniereDirection = Vector2.zero;
             pas?.Reinitialiser();
@@ -79,7 +97,8 @@ public class FighterMovement : MonoBehaviour
 
         // G reste prioritaire sur une nouvelle direction pendant la fin d'un pas bref.
         bool demandeGarde = garde != null && garde.isActiveAndEnabled && commandes.Guard;
-        DeplacerAutourAdversaire(demandeGarde ? Vector2.zero : commandes.Deplacement, Time.deltaTime);
+        bool immobile = demandeGarde || commandes.AccroupiSansGarde;
+        DeplacerAutourAdversaire(immobile ? Vector2.zero : commandes.Deplacement, Time.fixedDeltaTime);
     }
 
     public void AppliquerPoussee(Vector3 trajet, bool autoriseEjection = false)
@@ -105,49 +124,59 @@ public class FighterMovement : MonoBehaviour
 
         // Direction locale : X vers la droite du combattant, Y vers son adversaire.
         Vector2 locale = new Vector2(-entree.y, entree.x) * coteAdversaire;
-        Vector2 vitesseMarche = new Vector2(locale.x * modele.VitesseLaterale, locale.y * VitesseLongitudinale(locale.y));
         Vector2 trajet = Vector2.zero;
         if (garde != null && garde.GardeActive) pas.Reinitialiser();
-        else trajet = pas.Avancer(locale, vitesseMarche, tempsEcoule);
+        else trajet = pas.Avancer(locale, distance <= distanceMinimale + 0.1f);
 
         if (trajet.sqrMagnitude > 0f)
         {
-            Vector3 destination = CalculerDestination(trajet, distance, directionExterieure);
-            moteur.Deplacer(destination - positionAvant);
-            // Un obstacle termine le pas. Une pose presque immobile du clip peut continuer.
-            if (PasActuel != PasCombat.Marche && trajet.magnitude > 0.05f * tempsEcoule)
+            bool tourne = locale.x != 0f;
+            float contact = distanceMinimale;
+            if (tourne && trajet.y > 0f)
             {
-                Vector3 pasEffectue = transform.position - positionAvant;
-                pasEffectue.y = 0f;
-                if (pasEffectue.sqrMagnitude < trajet.sqrMagnitude * 0.01f)
-                    pas.Reinitialiser(locale);
+                // Près du corps, les pas contournent l'adversaire et le poussent moins vite.
+                contact *= 0.92f;
+                float libre = Mathf.InverseLerp(contact, 1.65f, distance);
+                float pasAuContact = locale.y > 0f ? 0.45f : 0.65f;
+                trajet.x *= Mathf.Lerp(pasAuContact, 1f, libre);
+                trajet.y *= Mathf.Lerp(0.34f, 1f, libre);
             }
+            // De côté, l'épaule peut pousser avant que les deux racines soient au contact.
+            float porteePoussee = tourne ? distanceMinimale + 0.2f : contact;
+            float excedent = trajet.y - Mathf.Max(0f, distance - porteePoussee);
+            if (excedent > 0f && locale != Vector2.zero && moteurAdversaire != null)
+            {
+                float limite = tourne ? vitessePoussee * 0.3f : vitessePoussee;
+                moteurAdversaire.PousserAuSol(-directionExterieure * Mathf.Min(excedent, limite * tempsEcoule));
+                distance = Vector3.Dot(positionAvant - adversaire.position, directionExterieure);
+            }
+            Vector3 destination = CalculerDestination(trajet, distance, contact, directionExterieure);
+            moteur.Deplacer(destination - positionAvant);
+            Vector3 pasEffectue = transform.position - positionAvant;
+            pasEffectue.y = 0f;
+            contreObstacle = trajet.magnitude > 0.05f * tempsEcoule &&
+                pasEffectue.sqrMagnitude < trajet.sqrMagnitude * 0.01f;
         }
 
-        OrienterEtMesurerVitesse(positionAvant, tempsEcoule);
-    }
-
-    private Vector3 CalculerDestination(Vector2 trajet, float distance, Vector3 directionExterieure)
-    {
-        float rayon = Mathf.Max(distanceMinimale, distance - trajet.y);
-        // Une longueur parcourue sur un cercle devient un angle en degrés.
-        float angle = -trajet.x / Mathf.Max(distance, distanceMinimale) * Mathf.Rad2Deg;
-        Vector3 direction = Quaternion.AngleAxis(angle, Vector3.up) * directionExterieure;
-        Vector3 destination = adversaire.position + direction * rayon;
-        destination.y = transform.position.y;
-        return destination;
-    }
-
-    private void OrienterEtMesurerVitesse(Vector3 positionAvant, float tempsEcoule)
-    {
-        Vector3 directionAdversaire = adversaire.position - transform.position;
-        directionAdversaire.y = 0f;
-        if (directionAdversaire.sqrMagnitude > 0.000001f)
-            transform.rotation = Quaternion.LookRotation(directionAdversaire, Vector3.up);
+        // Comme dans les pas PAL, suivre l'axe du début du tick jusqu'à la fin du freinage.
+        if (entree != Vector2.zero || trajet != Vector2.zero ||
+            Vector3.Angle(transform.forward, -directionExterieure) > toleranceOrientationRepos)
+            moteur.OrienterVers(transform.position - directionExterieure);
 
         // La vitesse affichée tient compte du trajet réellement parcouru après les collisions.
         Vector3 vitesse = transform.InverseTransformDirection((transform.position - positionAvant) / tempsEcoule);
         VitesseLocale = new Vector2(vitesse.x, vitesse.z);
+    }
+
+    private Vector3 CalculerDestination(Vector2 trajet, float distance, float contact, Vector3 directionExterieure)
+    {
+        float rayon = Mathf.Max(Mathf.Min(contact, distance), distance - trajet.y);
+        // Une longueur parcourue sur un cercle devient un angle en degrés.
+        float angle = -trajet.x / Mathf.Max(distance, contact) * Mathf.Rad2Deg;
+        Vector3 direction = Quaternion.AngleAxis(angle, Vector3.up) * directionExterieure;
+        Vector3 destination = adversaire.position + direction * rayon;
+        destination.y = transform.position.y;
+        return destination;
     }
 
     public bool EstVersArriere(float axeHorizontal)
