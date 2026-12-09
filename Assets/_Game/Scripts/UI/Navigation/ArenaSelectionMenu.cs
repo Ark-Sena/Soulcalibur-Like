@@ -19,7 +19,7 @@ public sealed class ArenaSelectionMenu : MonoBehaviour
                 TrainingBehavior.Attack => "Attaque",
                 _ => "Immobile"
             };
-            mode = "Training — " + comportement;
+            mode = "Entraînement\n" + comportement;
         }
         texteMode.text = mode;
     }

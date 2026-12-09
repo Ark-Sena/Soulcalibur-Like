@@ -13,8 +13,9 @@ public class TrainingSelectionMenu : MonoBehaviour
 
     private void Update()
     {
-        if (choixTraining.activeInHierarchy && actionRetour.action.WasPerformedThisFrame())
-            RetourModes();
+        if (!actionRetour.action.WasPerformedThisFrame()) return;
+        if (choixTraining.activeSelf) RetourModes();
+        else navigation.LoadScene("MainMenu");
     }
 
     public void AfficherTraining() => AfficherChoix(true);

@@ -1,6 +1,7 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 public class InterfaceCombat : MonoBehaviour
 {
@@ -11,6 +12,12 @@ public class InterfaceCombat : MonoBehaviour
     [SerializeField] private TMP_Text texteRound;
     [SerializeField] private Image[] marqueursBleus;
     [SerializeField] private Image[] marqueursRouges;
+
+    [Header("Fin du Versus")]
+    [SerializeField] private GameObject panneauResultat;
+    [SerializeField] private TMP_Text resultat;
+    [SerializeField] private Button boutonRevanche;
+    [SerializeField] private EventSystem systemeEvenements;
 
     private void OnEnable()
     {
@@ -30,6 +37,14 @@ public class InterfaceCombat : MonoBehaviour
         if (texteRound != null) texteRound.text = gestionnaire.MessageRound;
         ActualiserMarqueurs(marqueursBleus, gestionnaire.VictoiresBleues);
         ActualiserMarqueurs(marqueursRouges, gestionnaire.VictoiresRouges);
+        if (gestionnaire.MatchTermine && !panneauResultat.activeSelf)
+        {
+            resultat.text = $"{gestionnaire.MessageRound}\n{gestionnaire.VictoiresBleues} - {gestionnaire.VictoiresRouges}";
+            texteRound.gameObject.SetActive(false);
+            panneauResultat.SetActive(true);
+            systemeEvenements.sendNavigationEvents = true;
+            systemeEvenements.SetSelectedGameObject(boutonRevanche.gameObject);
+        }
     }
 
     private static void ActualiserMarqueurs(Image[] marqueurs, int victoires)
@@ -37,9 +52,7 @@ public class InterfaceCombat : MonoBehaviour
         if (marqueurs == null) return;
         for (int i = 0; i < marqueurs.Length; i++)
             if (marqueurs[i] != null)
-                marqueurs[i].color = i < victoires
-                    ? new Color(1f, 0.78f, 0.2f)
-                    : new Color(0.24f, 0.27f, 0.32f);
+                marqueurs[i].enabled = i < victoires;
     }
 }
 

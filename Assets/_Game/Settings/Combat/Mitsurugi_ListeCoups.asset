@@ -1,0 +1,465 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72ec5b8738b92fc4886c04d4f0582fa3, type: 3}
+  m_Name: Mitsurugi_ListeCoups
+  m_EditorClassIdentifier: Assembly-CSharp::RepertoireCoups
+  categories:
+  - nom: A
+    coups:
+    - nom: Twin Splinters
+      soulcalibur: "\u24B6,\u24B6"
+      xbox: B,B
+      hauteurs: "<color=#D53CFF>\u24BD</color><color=#D53CFF>\u24BD</color>"
+    - nom: Disembowel
+      soulcalibur: "\u24B6,\u2192 ou \u2190\u24B6+\u24C0"
+      xbox: B,6 ou 4B+Y
+      hauteurs: "<color=#D53CFF>\u24BD</color>"
+    - nom: Double Reaver
+      soulcalibur: "\u2192\u24B6 \u24B6"
+      xbox: 6B B
+      hauteurs: "<color=#D53CFF>\u24BD</color><color=#FFE445>\u24C2</color>"
+    - nom: Swift Edge
+      soulcalibur: "\u2192\u2192\u24B6 \u24B6"
+      xbox: 66B B
+      hauteurs: "<color=#D53CFF>\u24BD</color><color=#D53CFF>\u24BD</color>"
+    - nom: Swift Edge~Half Moon Death
+      soulcalibur: "\u2192\u2192\u24B6,\u2193 ou \u2191"
+      xbox: 66B,2 ou 8
+      hauteurs: "<color=#D53CFF>\u24BD</color>"
+    - nom: Splitting Gold
+      soulcalibur: "\u2198\u24B6"
+      xbox: 3B
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Knee Slice
+      soulcalibur: "\u2193\u24B6"
+      xbox: 2B
+      hauteurs: 
+    - nom: Shin Slicer
+      soulcalibur: "\u2199\u24B6"
+      xbox: 1B
+      hauteurs: "<color=#6FBCFF>\u24C1</color>"
+    - nom: Shin Slicer (Hold)
+      soulcalibur: "\u2199[\u24B6]"
+      xbox: '1[B]'
+      hauteurs: "<color=#6FBCFF>\u24C1</color>"
+    - nom: Shin Slicer Feint
+      soulcalibur: "\u2199\u24B6 \u24B7"
+      xbox: 1B X
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Shin Slicer Feint (Hold)
+      soulcalibur: "\u2199[\u24B6] \u24B7"
+      xbox: 1[B] X
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Drawn Breath
+      soulcalibur: "\u2190\u24B6"
+      xbox: 4B
+      hauteurs: "<color=#D53CFF>\u24BD</color>"
+    - nom: Drawn Breath~Mist
+      soulcalibur: "\u2190\u24B6,\u2192"
+      xbox: 4B,6
+      hauteurs: "<color=#D53CFF>\u24BD</color>"
+    - nom: Drawn Air
+      soulcalibur: "\u2190\u2190\u24B6"
+      xbox: 44B
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Drawn Air~Relic
+      soulcalibur: "\u2190\u2190[\u24B6]"
+      xbox: '44[B]'
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Parting Thrust
+      soulcalibur: "\u2193\u2198\u2192\u24B6"
+      xbox: 236B
+      hauteurs: "<color=#D53CFF>\u24BD</color>"
+    - nom: Parting Thrust (Hold)
+      soulcalibur: "\u2193\u2198\u2192[\u24B6]"
+      xbox: '236[B]'
+      hauteurs: "<color=#D53CFF>\u24BD</color>"
+    - nom: Steel Slicer
+      soulcalibur: "\u24B6+\u24B7"
+      xbox: B+X
+      hauteurs: "<color=#FFE445>\u24C2</color><color=#FFE445>\u24C2</color>"
+    - nom: Steel Slicer (Cancel)
+      soulcalibur: "\u24B6+\u24B7 \u24BC"
+      xbox: B+X A
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Mist
+      soulcalibur: "\u2192\u24B6+\u24B7"
+      xbox: 6B+X
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Phoenix Tail
+      soulcalibur: "\u2192\u2192\u24B6+\u24B7"
+      xbox: 66B+X
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Phoenix Tail (Cancel)
+      soulcalibur: "\u2192\u2192\u24B6+\u24B7 \u24BC"
+      xbox: 66B+X A
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Cold Stitch
+      soulcalibur: "\u2193\u24B6+\u24B7"
+      xbox: 2B+X
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Relic
+      soulcalibur: "\u2190\u24B6+\u24B7"
+      xbox: 4B+X
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Dividing Thrust
+      soulcalibur: "\u24B6+\u24C0"
+      xbox: B+Y
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Sudden Gale
+      soulcalibur: "[\u2198]\u24B6 ou [\u2197]\u24B6"
+      xbox: '[3]B ou [9]B'
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Double Scythe
+      soulcalibur: "[\u2193]\u24B6,\u24B6"
+      xbox: '[2]B,B'
+      hauteurs: "<color=#D53CFF>\u24BD</color><color=#D53CFF>\u24BD</color>"
+    - nom: Double Scythe~Mist
+      soulcalibur: "[\u2193]\u24B6,\u24B6,\u2192"
+      xbox: '[2]B,B,6'
+      hauteurs: "<color=#D53CFF>\u24BD</color><color=#D53CFF>\u24BD</color>"
+    - nom: True Vacuum
+      soulcalibur: "[\u2199]\u24B6 ou [\u2196]\u24B6"
+      xbox: '[1]B ou [7]B'
+      hauteurs: "<color=#6FBCFF>\u24C1</color>"
+    - nom: Reaving Shears
+      soulcalibur: "WR \u24B6 \u24B6"
+      xbox: WR B B
+      hauteurs: "<color=#FFE445>\u24C2</color><color=#D53CFF>\u24BD</color>"
+    - nom: Flag Dance
+      soulcalibur: "\u2199\u24B7 ou WR \u24B6+\u24B7"
+      xbox: 1X ou WR B+X
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Shin Vanish
+      soulcalibur: "FC \u2199\u24B6+\u24B7"
+      xbox: FC 1B+X
+      hauteurs: "<color=#6FBCFF>\u24C1</color>"
+  - nom: B
+    coups:
+    - nom: Forced Prayer Divide
+      soulcalibur: "\u24B7 \u24B7"
+      xbox: X X
+      hauteurs: "<color=#FFE445>\u24C2</color><color=#FFE445>\u24C2</color>"
+    - nom: Forced Prayer Divide (Delay)
+      soulcalibur: "\u24B7, puis \u24B7 retard\xE9"
+      xbox: "X, puis X retard\xE9"
+      hauteurs: "<color=#FFE445>\u24C2</color><color=#FFE445>\u24C2</color>"
+    - nom: Forced Prayer Divide (Delay)~Half Moon Death
+      soulcalibur: "\u24B7, puis \u24B7 retard\xE9, puis \u2193 ou \u2191"
+      xbox: "X, puis X retard\xE9, puis 2 ou 8"
+      hauteurs: "<color=#FFE445>\u24C2</color><color=#FFE445>\u24C2</color>"
+    - nom: Forced Prayer Divide~Mist
+      soulcalibur: "\u24B7 \u24B7\u2192"
+      xbox: X X6
+      hauteurs: "<color=#FFE445>\u24C2</color><color=#FFE445>\u24C2</color>"
+    - nom: Trooper Roll
+      soulcalibur: "\u24B7,[\u2193],\u2199\u24B7"
+      xbox: X,[2],1X
+      hauteurs: "<color=#FFE445>\u24C2</color><color=#FFE445>\u24C2</color>"
+    - nom: Mask
+      soulcalibur: "\u24B7,\u2192"
+      xbox: X,6
+      hauteurs: "<color=#D53CFF>\u24BD</color>"
+    - nom: Wind Hole
+      soulcalibur: "\u2192\u24B7"
+      xbox: 6X
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Wind Hole (High)
+      soulcalibur: "\u2192\u24B7,\u2191"
+      xbox: 6X,8
+      hauteurs: "<color=#D53CFF>\u24BD</color>"
+    - nom: Wind Hole (Low) (Fastest Input)
+      soulcalibur: "\u2192\u24B7,\u2193 imm\xE9diatement"
+      xbox: "6X,2 imm\xE9diatement"
+      hauteurs: "<color=#6FBCFF>\u24C1</color>"
+    - nom: Wind Hole (Low)
+      soulcalibur: "\u2192\u24B7,\u2193 l\xE9g\xE8rement plus tard"
+      xbox: "6X,2 l\xE9g\xE8rement plus tard"
+      hauteurs: "<color=#6FBCFF>\u24C1</color>"
+    - nom: Faint Wind Hole
+      soulcalibur: "\u2192\u24B7\u2190"
+      xbox: 6X4
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Dual Wind Hole
+      soulcalibur: "\u2192\u24B7 \u2190\u24B7"
+      xbox: 6X 4X
+      hauteurs: "<color=#FFE445>\u24C2</color><color=#FFE445>\u24C2</color>"
+    - nom: Dual Wind Hole~Mist
+      soulcalibur: "\u2192\u24B7 \u2190\u24B7\u2192"
+      xbox: 6X 4X6
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Heavenly Prayer
+      soulcalibur: "\u2192\u2192\u24B7 \u24B7 \u24B7"
+      xbox: 66X X X
+      hauteurs: "<color=#FFE445>\u24C2</color><color=#FFE445>\u24C2</color><color=#FFE445>\u24C2</color>"
+    - nom: Heavenly Prayer (Hold)
+      soulcalibur: "\u2192\u2192\u24B7 \u24B7 [\u24B7]"
+      xbox: '66X X [X]'
+      hauteurs: "<color=#FFE445>\u24C2</color><color=#FFE445>\u24C2</color><color=#FFE445>\u24C2</color>"
+    - nom: Heavenly Prayer~Half Moon Death
+      soulcalibur: "\u2192\u2192\u24B7,\u24B7,\u2193 ou \u2191"
+      xbox: 66X,X,2 ou 8
+      hauteurs: "<color=#FFE445>\u24C2</color><color=#FFE445>\u24C2</color>"
+    - nom: Heaven Cannon
+      soulcalibur: "\u2198\u24B7"
+      xbox: 3X
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Rust
+      soulcalibur: "\u2193\u24B7"
+      xbox: 2X
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Flag Dance (Hold)
+      soulcalibur: "\u2199[\u24B7]"
+      xbox: '1[X]'
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Wind Hole Vortex
+      soulcalibur: "\u2190\u24B7"
+      xbox: 4X
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Wind Hole Vortex (Hold)
+      soulcalibur: "\u2190[\u24B7]"
+      xbox: '4[X]'
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Wind Hole Vortex~Mist
+      soulcalibur: "\u2190\u24B7\u2192"
+      xbox: 4X6
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Forced God Divide
+      soulcalibur: "\u2190\u2190\u24B7 \u24B7"
+      xbox: 44X X
+      hauteurs: "<color=#FFE445>\u24C2</color><color=#FFE445>\u24C2</color>"
+    - nom: Forced God Divide (Delay)
+      soulcalibur: "\u2190\u2190\u24B7, puis \u24B7 retard\xE9"
+      xbox: "44X, puis X retard\xE9"
+      hauteurs: "<color=#FFE445>\u24C2</color><color=#FFE445>\u24C2</color>"
+    - nom: Forced God Divide (Hold)
+      soulcalibur: "\u2190\u2190\u24B7 [\u24B7]"
+      xbox: '44X [X]'
+      hauteurs: "<color=#FFE445>\u24C2</color><color=#FFE445>\u24C2</color>"
+    - nom: Stone Wall Thrust
+      soulcalibur: "\u2193\u2198\u2192\u24B7"
+      xbox: 236X
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Stone Wall Thrust (Hold)
+      soulcalibur: "\u2193\u2198\u2192[\u24B7]"
+      xbox: '236[X]'
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Autumn Requiem
+      soulcalibur: "\u24B7+\u24C0"
+      xbox: X+Y
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Full Moon Death
+      soulcalibur: "\u2192\u24B7+\u24C0"
+      xbox: 6X+Y
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Half Moon Death
+      soulcalibur: "\u2193\u24B7+\u24C0 ou \u2191\u24B7+\u24C0"
+      xbox: 2X+Y ou 8X+Y
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Stone Throw
+      soulcalibur: "\u2190\u24B7+\u24C0"
+      xbox: 4X+Y
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Mountain Divide
+      soulcalibur: "b\u24B6"
+      xbox: xB
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Heavenly Dance
+      soulcalibur: "[\u2198]\u24B7,\u24B7"
+      xbox: '[3]X,X'
+      hauteurs: "<color=#FFE445>\u24C2</color><color=#FFE445>\u24C2</color>"
+    - nom: Heavenly Dance~Relic
+      soulcalibur: "[\u2198][\u24B7]"
+      xbox: '[3][X]'
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Heavenly Dance (Cancel)
+      soulcalibur: "[\u2198]\u24B7,\u24B7,\u24BC"
+      xbox: '[3]X,X,A'
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Hell Flash
+      soulcalibur: "[\u2193]\u24B7 ou [\u2191]\u24B7"
+      xbox: '[2]X ou [8]X'
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Blunt Flames~Mist
+      soulcalibur: "[\u2199]\u24B7,\u24B6,\u2192"
+      xbox: '[1]X,B,6'
+      hauteurs: "<color=#FFE445>\u24C2</color><color=#D53CFF>\u24BD</color>"
+    - nom: Blunt Flames
+      soulcalibur: "[\u2199]\u24B7,\u24B6,\u24B7"
+      xbox: '[1]X,B,X'
+      hauteurs: "<color=#FFE445>\u24C2</color><color=#D53CFF>\u24BD</color><color=#FFE445>\u24C2</color>"
+    - nom: Blunt Flames (Cancel)
+      soulcalibur: "[\u2199]\u24B7,\u24B6,\u24B7,\u24BC"
+      xbox: '[1]X,B,X,A'
+      hauteurs: "<color=#FFE445>\u24C2</color><color=#D53CFF>\u24BD</color>"
+    - nom: Wind Divide
+      soulcalibur: "WR \u24B7"
+      xbox: WR X
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Time Hole
+      soulcalibur: "FC \u2198\u24B7"
+      xbox: FC 3X
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Wing Blade~Cold Stitch
+      soulcalibur: "FC \u2199\u24B7,\u24B7"
+      xbox: FC 1X,X
+      hauteurs: "<color=#FFE445>\u24C2</color><color=#FFE445>\u24C2</color>"
+    - nom: ~Half Moon Death
+      soulcalibur: "\u24B7,\u2193 ou \u24B7,\u2191"
+      xbox: X,2 ou X,8
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+  - nom: K
+    coups:
+    - nom: Snap Kick
+      soulcalibur: "\u24C0"
+      xbox: Y
+      hauteurs: "<color=#D53CFF>\u24BD</color>"
+    - nom: Wheel Kick
+      soulcalibur: "\u2192\u24C0"
+      xbox: 6Y
+      hauteurs: "<color=#D53CFF>\u24BD</color>"
+    - nom: Rising Knee
+      soulcalibur: "\u2192\u2192\u24C0"
+      xbox: 66Y
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Front Kick
+      soulcalibur: "\u2198\u24C0"
+      xbox: 3Y
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Stalk Shaver
+      soulcalibur: "\u2193\u24C0 \u24B7"
+      xbox: 2Y X
+      hauteurs: "<color=#6FBCFF>\u24C1</color><color=#FFE445>\u24C2</color>"
+    - nom: Stalk Shaver~Mist
+      soulcalibur: "\u2193\u24C0 \u24B7\u2192"
+      xbox: 2Y X6
+      hauteurs: "<color=#6FBCFF>\u24C1</color><color=#FFE445>\u24C2</color>"
+    - nom: Hem Stitch
+      soulcalibur: "\u2199\u24C0"
+      xbox: 1Y
+      hauteurs: "<color=#6FBCFF>\u24C1</color>"
+    - nom: Bullet Cutter
+      soulcalibur: "\u2190\u24C0 \u24B7"
+      xbox: 4Y X
+      hauteurs: "<color=#FFE445>\u24C2</color><color=#FFE445>\u24C2</color>"
+    - nom: Obedience
+      soulcalibur: "k\u24B7"
+      xbox: yX
+      hauteurs: "<color=#FFE445>\u24C2</color><color=#FFE445>\u24C2</color>"
+  - nom: Projections
+    coups:
+    - nom: Lion's Clutch
+      soulcalibur: "De face, \u24B6+\u24BC"
+      xbox: De face, B+A
+      hauteurs: 
+    - nom: Korefuji
+      soulcalibur: "De face, \u24B7+\u24BC"
+      xbox: De face, X+A
+      hauteurs: 
+    - nom: Divine Gift
+      soulcalibur: "De dos, \u24B6+\u24BC ou \u24B7+\u24BC"
+      xbox: De dos, B+A ou X+A
+      hauteurs: 
+    - nom: Gates of Hell
+      soulcalibur: "\xC0 gauche du d\xE9fenseur, \u24B6+\u24BC ou \u24B7+\u24BC"
+      xbox: "\xC0 gauche du d\xE9fenseur, B+A ou X+A"
+      hauteurs: 
+    - nom: 8th Bill of Punishment
+      soulcalibur: "\xC0 droite du d\xE9fenseur, \u24B6+\u24BC ou \u24B7+\u24BC"
+      xbox: "\xC0 droite du d\xE9fenseur, B+A ou X+A"
+      hauteurs: 
+    - nom: Demon Thrust
+      soulcalibur: "De pr\xE8s, \u24B6+\u24C0 puis \u2192"
+      xbox: "De pr\xE8s, B+Y puis 6"
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+  - nom: Techniques
+    coups:
+    - nom: Parting Arc
+      soulcalibur: "Relic \u24B6"
+      xbox: Relic B
+      hauteurs: "<color=#D53CFF>\u24BD</color>"
+    - nom: Parting Arc~Mist
+      soulcalibur: "Relic \u24B6 \u24B7"
+      xbox: Relic B X
+      hauteurs: "<color=#D53CFF>\u24BD</color>"
+    - nom: Fire Brand
+      soulcalibur: "Relic \u24B7"
+      xbox: Relic X
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Relic Low Kick
+      soulcalibur: "Relic \u24C0"
+      xbox: Relic Y
+      hauteurs: "<color=#6FBCFF>\u24C1</color>"
+    - nom: Relic Low Kick~Relic
+      soulcalibur: "Relic [\u24C0]"
+      xbox: 'Relic [Y]'
+      hauteurs: "<color=#6FBCFF>\u24C1</color>"
+    - nom: Bill of Fire~Relic
+      soulcalibur: "Relic \u24B6+\u24B7 bref ou \xE0 charge maximale"
+      xbox: "Relic B+X bref ou \xE0 charge maximale"
+      hauteurs: "<color=#D53CFF>\u24BD</color>"
+    - nom: Bill of Fire (Hold)
+      soulcalibur: "Relic [\u24B6+\u24B7], rel\xE2cher \xE0 charge interm\xE9diaire"
+      xbox: "Relic [B+X], rel\xE2cher \xE0 charge interm\xE9diaire"
+      hauteurs: "<color=#6FBCFF>\u24C1</color><color=#6FBCFF>\u24C1</color>"
+    - nom: False Purification
+      soulcalibur: "Relic \u24B6+\u24B7+\u24C0 ou Relic \u2192\u24BC"
+      xbox: Relic B+X+Y ou Relic 6A
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Mist Stab Combo
+      soulcalibur: "Mist \u24B6 \u24B6 \u24B6"
+      xbox: Mist B B B
+      hauteurs: "<color=#D53CFF>\u24BD</color><color=#D53CFF>\u24BD</color><color=#D53CFF>\u24BD</color>"
+    - nom: Mist Stab Combo~Relic
+      soulcalibur: "Mist \u24B6,\u24B6,\u24B6,\u24B7+\u24C0"
+      xbox: Mist B,B,B,X+Y
+      hauteurs: "<color=#D53CFF>\u24BD</color><color=#D53CFF>\u24BD</color><color=#D53CFF>\u24BD</color>"
+    - nom: Water Mist Kick
+      soulcalibur: "Mist \u24C0"
+      xbox: Mist Y
+      hauteurs: "<color=#6FBCFF>\u24C1</color>"
+    - nom: Divide
+      soulcalibur: "Mist \u24B6+\u24B7"
+      xbox: Mist B+X
+      hauteurs: "<color=#FFE445>\u24C2</color>"
+    - nom: Mist Thrust
+      soulcalibur: "Mist \u24B6 \u24B7"
+      xbox: Mist B X
+      hauteurs: "<color=#D53CFF>\u24BD</color><color=#FFE445>\u24C2</color>"
+    - nom: Mist Pursuit
+      soulcalibur: "Mist \u24B6 \u24C0"
+      xbox: Mist B Y
+      hauteurs: "<color=#D53CFF>\u24BD</color><color=#6FBCFF>\u24C1</color>"
+    - nom: Summer Eve
+      soulcalibur: "Half Moon Death \u24B6,\u24B6"
+      xbox: Half Moon Death B,B
+      hauteurs: "<color=#D53CFF>\u24BD</color><color=#D53CFF>\u24BD</color>"
+    - nom: Crescent Moon
+      soulcalibur: "Half Moon Death \u24B7 \u24B7"
+      xbox: Half Moon Death X X
+      hauteurs: "<color=#FFE445>\u24C2</color><color=#FFE445>\u24C2</color>"
+    - nom: Shin Clip
+      soulcalibur: "Half Moon Death \u24C0 ou Full Moon Death \u24C0"
+      xbox: Half Moon Death Y ou Full Moon Death Y
+      hauteurs: "<color=#6FBCFF>\u24C1</color>"
+    - nom: Star Fall Eve
+      soulcalibur: "Half Moon Death \u24B6"
+      xbox: Half Moon Death B
+      hauteurs: "<color=#D53CFF>\u24BD</color>"
+    - nom: Full Moon Harvest
+      soulcalibur: "Full Moon Death \u24B6"
+      xbox: Full Moon Death B
+      hauteurs: "<color=#D53CFF>\u24BD</color>"
+    - nom: Full Moon Slash
+      soulcalibur: "Full Moon Death \u24B7"
+      xbox: Full Moon Death X
+      hauteurs: "<color=#FFE445>\u24C2</color>"
