@@ -43,18 +43,24 @@ public sealed class FighterTechniqueProfile : ScriptableObject
     {
         foreach (Commande commande in commandes)
         {
-            if (commande.pendantAttaque)
-            {
-                if (!combat.AttaqueEnCours || combat.DeuxiemeHorizontale || combat.AttaqueActuelle != commande.precedent ||
-                    combat.TickAttaque < commande.fenetre.x || combat.TickAttaque > commande.fenetre.y) continue;
-            }
-            else if (!debout || combat.Posture != commande.posture) continue;
-
-            if (commande.directions != DirectionsCombat.Toutes &&
-                ((int)commande.directions & (1 << historique.Direction)) == 0) continue;
+            if (!ContexteValide(commande, combat, debout)) continue;
+            if (!DirectionAutorisee(commande.directions, historique.Direction)) continue;
             if (!historique.Correspond(commande, appuis, tenues, tick, combat.TickAttaque)) continue;
             if (combat.EssayerTechnique(commande)) return true;
         }
         return false;
     }
+
+    private static bool ContexteValide(Commande commande, FighterCombat combat, bool debout)
+    {
+        if (!commande.pendantAttaque)
+            return debout && combat.Posture == commande.posture;
+
+        return combat.AttaqueEnCours && !combat.DeuxiemeHorizontale &&
+            combat.AttaqueActuelle == commande.precedent &&
+            combat.TickAttaque >= commande.fenetre.x && combat.TickAttaque <= commande.fenetre.y;
+    }
+
+    private static bool DirectionAutorisee(DirectionsCombat autorisees, int directionPave) =>
+        autorisees == DirectionsCombat.Toutes || ((int)autorisees & (1 << directionPave)) != 0;
 }

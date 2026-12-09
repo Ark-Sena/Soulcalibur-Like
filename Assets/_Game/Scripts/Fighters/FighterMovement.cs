@@ -46,6 +46,7 @@ public class FighterMovement : MonoBehaviour
         reaction = GetComponent<FighterReaction>();
         garde = GetComponent<FighterGuard>();
         sortieRing = GetComponent<FighterRingOut>();
+
         if (commandes == null || adversaire == null || modele == null)
         {
             Debug.LogError("FighterMovement : renseigner les commandes, l’adversaire et le modèle.", this);
@@ -129,34 +130,7 @@ public class FighterMovement : MonoBehaviour
         else trajet = pas.Avancer(locale, distance <= distanceMinimale + 0.1f);
 
         if (trajet.sqrMagnitude > 0f)
-        {
-            bool tourne = locale.x != 0f;
-            float contact = distanceMinimale;
-            if (tourne && trajet.y > 0f)
-            {
-                // Près du corps, les pas contournent l'adversaire et le poussent moins vite.
-                contact *= 0.92f;
-                float libre = Mathf.InverseLerp(contact, 1.65f, distance);
-                float pasAuContact = locale.y > 0f ? 0.45f : 0.65f;
-                trajet.x *= Mathf.Lerp(pasAuContact, 1f, libre);
-                trajet.y *= Mathf.Lerp(0.34f, 1f, libre);
-            }
-            // De côté, l'épaule peut pousser avant que les deux racines soient au contact.
-            float porteePoussee = tourne ? distanceMinimale + 0.2f : contact;
-            float excedent = trajet.y - Mathf.Max(0f, distance - porteePoussee);
-            if (excedent > 0f && locale != Vector2.zero && moteurAdversaire != null)
-            {
-                float limite = tourne ? vitessePoussee * 0.3f : vitessePoussee;
-                moteurAdversaire.PousserAuSol(-directionExterieure * Mathf.Min(excedent, limite * tempsEcoule));
-                distance = Vector3.Dot(positionAvant - adversaire.position, directionExterieure);
-            }
-            Vector3 destination = CalculerDestination(trajet, distance, contact, directionExterieure);
-            moteur.Deplacer(destination - positionAvant);
-            Vector3 pasEffectue = transform.position - positionAvant;
-            pasEffectue.y = 0f;
-            contreObstacle = trajet.magnitude > 0.05f * tempsEcoule &&
-                pasEffectue.sqrMagnitude < trajet.sqrMagnitude * 0.01f;
-        }
+            ExecuterDeplacement(locale, trajet, distance, positionAvant, directionExterieure, tempsEcoule);
 
         // Comme dans les pas PAL, suivre l'axe du début du tick jusqu'à la fin du freinage.
         if (entree != Vector2.zero || trajet != Vector2.zero ||
@@ -166,6 +140,40 @@ public class FighterMovement : MonoBehaviour
         // La vitesse affichée tient compte du trajet réellement parcouru après les collisions.
         Vector3 vitesse = transform.InverseTransformDirection((transform.position - positionAvant) / tempsEcoule);
         VitesseLocale = new Vector2(vitesse.x, vitesse.z);
+    }
+
+    private void ExecuterDeplacement(Vector2 locale, Vector2 trajet, float distance,
+        Vector3 positionAvant, Vector3 directionExterieure, float tempsEcoule)
+    {
+        bool tourne = locale.x != 0f;
+        float contact = distanceMinimale;
+        if (tourne && trajet.y > 0f)
+        {
+            // Près du corps, les pas contournent l'adversaire et le poussent moins vite.
+            contact *= 0.92f;
+            float libre = Mathf.InverseLerp(contact, 1.65f, distance);
+            float pasAuContact = locale.y > 0f ? 0.45f : 0.65f;
+            trajet.x *= Mathf.Lerp(pasAuContact, 1f, libre);
+            trajet.y *= Mathf.Lerp(0.34f, 1f, libre);
+        }
+
+        // De côté, l'épaule peut pousser avant que les deux racines soient au contact.
+        float porteePoussee = tourne ? distanceMinimale + 0.2f : contact;
+        float excedent = trajet.y - Mathf.Max(0f, distance - porteePoussee);
+        if (excedent > 0f && locale != Vector2.zero && moteurAdversaire != null)
+        {
+            float limite = tourne ? vitessePoussee * 0.3f : vitessePoussee;
+            moteurAdversaire.PousserAuSol(-directionExterieure * Mathf.Min(excedent, limite * tempsEcoule));
+            distance = Vector3.Dot(positionAvant - adversaire.position, directionExterieure);
+        }
+
+        Vector3 destination = CalculerDestination(trajet, distance, contact, directionExterieure);
+        moteur.Deplacer(destination - positionAvant);
+
+        Vector3 pasEffectue = transform.position - positionAvant;
+        pasEffectue.y = 0f;
+        contreObstacle = trajet.magnitude > 0.05f * tempsEcoule &&
+            pasEffectue.sqrMagnitude < trajet.sqrMagnitude * 0.01f;
     }
 
     private Vector3 CalculerDestination(Vector2 trajet, float distance, float contact, Vector3 directionExterieure)

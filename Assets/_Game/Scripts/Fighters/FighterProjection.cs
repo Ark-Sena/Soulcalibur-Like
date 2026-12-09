@@ -116,11 +116,15 @@ public sealed class FighterProjection : MonoBehaviour
     {
         if (!Saisi || !EnPaire || prise.SurTouche || prise == priseDos || commande != bouton ||
             Tick < premierTickDechoppe || Tick > dernierTickDechoppe) return;
+
         bool horizontale = commande == CombatAction.Horizontal;
         FighterThrowProfile liberation = horizontale ? dechoppeA : dechoppeB;
         if (liberation == null) return;
-        partenaire.LancerPaire(liberation, horizontale ? EtatProjection.PriseRompueA : EtatProjection.PriseRompueB,
+
+        partenaire.LancerPaire(liberation,
+            horizontale ? EtatProjection.PriseRompueA : EtatProjection.PriseRompueB,
             horizontale ? EtatProjection.DechoppeA : EtatProjection.DechoppeB, 0);
+
         // Les deux reculs partent de l'écartement réel au moment de la déchoppe.
         decalageDechoppe = transform.position - PositionDuTrajet(liberation.Defenseur, 0);
         decalageDechoppe.y = 0f;
@@ -129,28 +133,47 @@ public sealed class FighterProjection : MonoBehaviour
     private void FixedUpdate()
     {
         if (!EnCours) return;
+
         int tick = Tick;
         if (etat == EtatProjection.Tentative)
         {
-            float pas = avanceTentative.Evaluate(tick) - avanceTentative.Evaluate(tick - 1);
-            moteur.Deplacer(transform.forward * pas);
-            if (tick >= finTentative) Annuler();
+            AvancerTentative(tick);
             return;
         }
         if (tick < 0) return;
-        // Une fois séparés, chacun termine son propre clip.
+
         if (!EnPaire)
         {
-            Placer(Subie ? prise.Defenseur : prise.Attaquant, tick);
-            if (tick >= (Subie ? prise.FinDefenseur : prise.FinAttaquant)) TerminerRole();
+            AvancerSeul(tick);
             return;
         }
-        // Pendant la prise, l'attaquant déplace les deux capsules au même tick.
-        if (Subie) return;
 
+        // Pendant la prise, l'attaquant déplace les deux capsules au même tick.
+        if (!Subie) AvancerPaire(tick);
+    }
+
+    private void AvancerTentative(int tick)
+    {
+        float pas = avanceTentative.Evaluate(tick) - avanceTentative.Evaluate(tick - 1);
+        moteur.Deplacer(transform.forward * pas);
+        if (tick >= finTentative) Annuler();
+    }
+
+    // Une fois séparés, chacun termine son propre clip.
+    private void AvancerSeul(int tick)
+    {
+        Placer(Subie ? prise.Defenseur : prise.Attaquant, tick);
+        if (tick >= (Subie ? prise.FinDefenseur : prise.FinAttaquant))
+            TerminerRole();
+    }
+
+    private void AvancerPaire(int tick)
+    {
         origine += Placer(prise.Attaquant, tick);
         origine.y = (transform.position.y + partenaire.transform.position.y) * 0.5f;
         partenaire.origine = origine;
+
+        // Si le défenseur bute contre un mur, décale le repère partagé pour garder l'écart intact.
         Vector3 obstacle = partenaire.Placer(prise.Defenseur, tick);
         if (obstacle.sqrMagnitude > 0.000001f)
         {
@@ -158,6 +181,7 @@ public sealed class FighterProjection : MonoBehaviour
             partenaire.origine = origine;
             Placer(prise.Attaquant, tick);
         }
+
         int degats = prise.DegatsAuTick(tick);
         if (degats > 0)
         {
@@ -168,6 +192,7 @@ public sealed class FighterProjection : MonoBehaviour
                 return;
             }
         }
+
         if (tick >= Mathf.Min(prise.FinAttaquant, prise.FinDefenseur))
         {
             FighterProjection defenseur = partenaire;
@@ -181,8 +206,9 @@ public sealed class FighterProjection : MonoBehaviour
     private void TerminerRole()
     {
         bool tombe = Saisi;
-        PostureAuSol reception = prise.GesteDefenseur != EtatProjection.Libre ? prise.Reception :
-            (etat == EtatProjection.SubitProjectionA ? PostureAuSol.Dos : PostureAuSol.Ventre);
+        PostureAuSol reception = prise.GesteDefenseur != EtatProjection.Libre
+            ? prise.Reception
+            : (etat == EtatProjection.SubitProjectionA ? PostureAuSol.Dos : PostureAuSol.Ventre);
         etat = EtatProjection.Libre;
         if (tombe && TryGetComponent(out FighterGroundRecovery sol)) sol.Tomber(reception);
     }
@@ -191,25 +217,36 @@ public sealed class FighterProjection : MonoBehaviour
     {
         if (etat != EtatProjection.Tentative || Tick < debutSaisie || Tick > finSaisie) return;
         FighterHealth cible = combat.Adversaire;
-        if (cible == null ||
-            !cible.TryGetComponent(out FighterProjection autre) || !autre.isActiveAndEnabled ||
-            autre.Subie || autre.EnPaire || !autre.reaction.PeutAgir ||
-            !autre.impacts.PeutRecevoirImpact(AttackHeight.High) ||
-            !zone.Touche(autre.zone, ZonesSaisie)) return;
+        if (cible == null || !cible.TryGetComponent(out FighterProjection autre) || !PeutSaisir(autre)) return;
 
-        Vector3 positionLocale = autre.transform.InverseTransformPoint(transform.position);
-        if (Mathf.Abs(positionLocale.x) > Mathf.Abs(positionLocale.z))
-            prise = positionLocale.x < 0f ? priseGauche : priseDroite;
-        else if (positionLocale.z < 0f) prise = priseDos;
+        prise = ChoisirPriseSelonCote(autre);
         if (prise == null) return;
+
         Saisir(autre);
         autre.bouton = bouton;
         bool horizontale = bouton == CombatAction.Horizontal;
-        if (prise.GesteAttaquant != EtatProjection.Libre)
-            LancerPaire(prise, prise.GesteAttaquant, prise.GesteDefenseur, 1);
-        else
-            LancerPaire(prise, horizontale ? EtatProjection.ProjectionA : EtatProjection.ProjectionB,
-                horizontale ? EtatProjection.SubitProjectionA : EtatProjection.SubitProjectionB, 1);
+        EtatProjection roleAttaquant = prise.GesteAttaquant != EtatProjection.Libre
+            ? prise.GesteAttaquant
+            : (horizontale ? EtatProjection.ProjectionA : EtatProjection.ProjectionB);
+        EtatProjection roleDefenseur = prise.GesteAttaquant != EtatProjection.Libre
+            ? prise.GesteDefenseur
+            : (horizontale ? EtatProjection.SubitProjectionA : EtatProjection.SubitProjectionB);
+        LancerPaire(prise, roleAttaquant, roleDefenseur, 1);
+    }
+
+    private bool PeutSaisir(FighterProjection autre) =>
+        autre.isActiveAndEnabled && !autre.Subie && !autre.EnPaire &&
+        autre.reaction.PeutAgir && autre.impacts.PeutRecevoirImpact(AttackHeight.High) &&
+        zone.Touche(autre.zone, ZonesSaisie);
+
+    private FighterThrowProfile ChoisirPriseSelonCote(FighterProjection autre)
+    {
+        Vector3 positionLocale = autre.transform.InverseTransformPoint(transform.position);
+        if (Mathf.Abs(positionLocale.x) > Mathf.Abs(positionLocale.z))
+            return positionLocale.x < 0f ? priseGauche : priseDroite;
+        if (positionLocale.z < 0f)
+            return priseDos;
+        return prise;
     }
 
     public bool SaisirApresTouche(FighterProjection cible, FighterThrowProfile profil)
@@ -218,6 +255,7 @@ public sealed class FighterProjection : MonoBehaviour
         Vector3 ecart = cible.transform.position - transform.position;
         ecart.y = 0f;
         if (ecart.sqrMagnitude > profil.PorteeSurTouche * profil.PorteeSurTouche) return false;
+
         combat.InterrompreAttaque();
         cible.reaction.Reinitialiser();
         Saisir(cible);
@@ -265,10 +303,8 @@ public sealed class FighterProjection : MonoBehaviour
         return ecart;
     }
 
-    private Vector3 PositionDuTrajet(FighterThrowProfile.Trajet trajet, float tick)
-    {
-        return origine + direction * trajet.Position(tick) + decalageDechoppe;
-    }
+    private Vector3 PositionDuTrajet(FighterThrowProfile.Trajet trajet, float tick) =>
+        origine + direction * trajet.Position(tick) + decalageDechoppe;
 
     private void Detacher()
     {
