@@ -5,6 +5,9 @@ using UnityEngine;
 [RequireComponent(typeof(FighterGuard))]
 public class FighterImpactResolver : MonoBehaviour
 {
+    // Le geste de déviation PAL dure 34 ticks à 50 Hz avant le retour au contrôle.
+    private const float DureeDeviation = 0.68f;
+
     private FighterHealth sante;
     private FighterGuard garde;
     private FighterCombat combat;
@@ -40,85 +43,132 @@ public class FighterImpactResolver : MonoBehaviour
         if (sante == null) sante = GetComponent<FighterHealth>();
         if (garde == null) garde = GetComponent<FighterGuard>();
         if (sortieRing == null) sortieRing = GetComponent<FighterRingOut>();
+
         posture = garde != null ? garde.Posture : PostureGarde.Aucune;
         accroupi = posture == PostureGarde.Basse || (garde != null && garde.AccroupiSansGarde);
         if (reaction != null && reaction.HitstunActif && !reaction.EnChute)
             accroupi = reaction.AccroupiALImpact;
-        return isActiveAndEnabled && sante != null && sante.EstVivant && (projection == null || projection.PeutRecevoirCoupDebout) &&
-            (sortieRing == null || !sortieRing.EstSortiDuRing) && !(accroupi && hauteur == AttackHeight.High) &&
+
+        return isActiveAndEnabled && sante != null && sante.EstVivant &&
+            (projection == null || projection.PeutRecevoirCoupDebout) &&
+            (sortieRing == null || !sortieRing.EstSortiDuRing) &&
+            !(accroupi && hauteur == AttackHeight.High) &&
             (sol == null || !sol.Couche || degatsAuSol > 0);
     }
 
     // Renvoie vrai dès que la cible accepte le contact, même pour un coup bloqué ou sans dégâts.
     public bool ResoudreImpact(Transform attaquant, CombatAction action, FighterAttackProfile.Attaque coup, int ticksActifsEcoules = 0)
     {
-        var rebond = coup.toucheEnChute;
         int variante = VarianteRebond(coup);
-        if (attaquant == null || variante < 0 || !PeutRecevoirImpact(coup.hauteur, coup.degatsAuSol, out PostureGarde posture, out bool accroupi)) return false;
-        if (posture == PostureGarde.Basse && ticksActifsEcoules < coup.delaiContactGardeBasse) return false;
+        if (attaquant == null || variante < 0 ||
+            !PeutRecevoirImpact(coup.hauteur, coup.degatsAuSol, out PostureGarde posture, out bool accroupi))
+            return false;
+
+        if (posture == PostureGarde.Basse && ticksActifsEcoules < coup.delaiContactGardeBasse)
+            return false;
+
         if (sol != null && sol.Couche)
         {
             sante.RecevoirDegats(coup.degatsAuSol);
             DegatsRecus?.Invoke();
             return true;
         }
-        if (!coup.imparable && combat != null && combat.PeutDevier(coup, out FighterThrowProfile riposte))
-        {
-            if (riposte != null && projection != null && attaquant.TryGetComponent(out FighterProjection cible) &&
-                projection.SaisirApresTouche(cible, riposte)) return true;
-            // Le geste de déviation PAL dure 34 ticks avant le retour au contrôle.
-            if (attaquant.TryGetComponent(out FighterReaction devie))
-                devie.RecevoirCoup(CombatAction.FrappeDeviee, coup.hauteur, false, 0.68f);
-            return true;
-        }
-        if (!coup.imparable && FighterGuard.PeutBloquer(posture, coup.hauteur))
-        {
-            reaction.BloquerCoup(action, coup.hauteur, accroupi, coup.blockstun, coup.riposteAnticipee);
-            Vector3 poussee = Poussee(attaquant, coup.reculBlocage, coup, blocage: true);
-            deplacement.AppliquerPoussee(poussee * 0.75f);
-            if (attaquant.TryGetComponent(out FighterMovement mouvementAttaquant))
-                mouvementAttaquant.AppliquerPoussee(poussee * -0.25f);
-            CoupBloque?.Invoke();
-            return true;
-        }
 
+        if (EssayerDeviation(attaquant, coup)) return true;
+        if (EssayerBlocage(attaquant, action, coup, posture, accroupi)) return true;
+
+        AppliquerTouche(attaquant, action, coup, accroupi, variante);
+        return true;
+    }
+
+    private bool EssayerDeviation(Transform attaquant, FighterAttackProfile.Attaque coup)
+    {
+        if (coup.imparable || combat == null || !combat.PeutDevier(coup, out FighterThrowProfile riposte))
+            return false;
+
+        if (riposte != null && projection != null &&
+            attaquant.TryGetComponent(out FighterProjection cible) &&
+            projection.SaisirApresTouche(cible, riposte))
+            return true;
+
+        if (attaquant.TryGetComponent(out FighterReaction devie))
+            devie.RecevoirCoup(CombatAction.FrappeDeviee, coup.hauteur, false, DureeDeviation);
+        return true;
+    }
+
+    private bool EssayerBlocage(Transform attaquant, CombatAction action, FighterAttackProfile.Attaque coup,
+        PostureGarde posture, bool accroupi)
+    {
+        if (coup.imparable || !FighterGuard.PeutBloquer(posture, coup.hauteur))
+            return false;
+
+        reaction.BloquerCoup(action, coup.hauteur, accroupi, coup.blockstun, coup.riposteAnticipee);
+        Vector3 poussee = Poussee(attaquant, coup.reculBlocage, coup, blocage: true);
+        deplacement.AppliquerPoussee(poussee * 0.75f);
+        if (attaquant.TryGetComponent(out FighterMovement mouvementAttaquant))
+            mouvementAttaquant.AppliquerPoussee(poussee * -0.25f);
+
+        CoupBloque?.Invoke();
+        return true;
+    }
+
+    private void AppliquerTouche(Transform attaquant, CombatAction action, FighterAttackProfile.Attaque coup,
+        bool accroupi, int variante)
+    {
         bool enChute = reaction.EnChute;
-        if (accroupi && !enChute && coup.hitstunAccroupi > 0f)
-            coup.hitstun = coup.hitstunAccroupi;
-        bool toucheAerienne = enChute && rebond.degats > 0 && (!rebond.ApresLanceur || variante > 0);
-        bool suiteDuCoup = !rebond.ApresLanceur && reaction.ActionImpact == rebond.chutePrealable;
-        bool nouveauRebond = toucheAerienne && (suiteDuCoup || variante > 0);
-        PostureAuSol? arrivee = enChute ? PostureAuSol.Dos : coup.postureApresChute;
-        if (accroupi && coup.retablitAccroupi) arrivee = null;
-        if (toucheAerienne)
-        {
-            coup.degats = rebond.degats;
-            coup.hitstun = rebond.hitstun;
-            coup.reculTouche = rebond.recul;
-            coup.angleRecul = rebond.angle;
-            if (rebond.retombeSurLeVentre) arrivee = PostureAuSol.Ventre;
-            if (variante > 0)
-            {
-                var relance = rebond.relances[variante - 1];
-                coup.hitstun = relance.clip.length;
-                arrivee = relance.PostureFinale;
-            }
-        }
+        AppliquerModificateursImpact(ref coup, accroupi, enChute, variante, out PostureAuSol? arrivee, out bool nouveauRebond);
+
         int vieAvantImpact = sante.PointsVie;
         sante.RecevoirDegats(coup.degats);
-        if (sante.PointsVie >= vieAvantImpact) return true;
+        // Sans perte de PV (coup neutre à 0 dégât), ne déclenche ni réaction ni prise sur touche.
+        if (sante.PointsVie >= vieAvantImpact) return;
 
         if (enChute && !nouveauRebond)
             reaction.ContinuerChuteApresCoup();
         else
             reaction.RecevoirCoup(action, coup, accroupi, arrivee, variante);
+
         deplacement.AppliquerPoussee(Poussee(attaquant, coup.reculTouche, coup), coup.peutEjecter);
         DegatsRecus?.Invoke();
-        FighterThrowProfile prise = coup.priseSurTouche;
-        if (!enChute && sante.EstVivant && projection != null && prise != null &&
-            (!accroupi || prise.SaisitAccroupi) && attaquant.TryGetComponent(out FighterProjection saisie))
+        EssayerPriseSurTouche(attaquant, coup.priseSurTouche, enChute, accroupi);
+    }
+
+    private void AppliquerModificateursImpact(ref FighterAttackProfile.Attaque coup, bool accroupi,
+        bool enChute, int variante, out PostureAuSol? arrivee, out bool nouveauRebond)
+    {
+        if (accroupi && !enChute && coup.hitstunAccroupi > 0f)
+            coup.hitstun = coup.hitstunAccroupi;
+
+        var rebond = coup.toucheEnChute;
+        bool toucheAerienne = enChute && rebond.degats > 0 && (!rebond.ApresLanceur || variante > 0);
+        bool suiteDuCoup = !rebond.ApresLanceur && reaction.ActionImpact == rebond.chutePrealable;
+        nouveauRebond = toucheAerienne && (suiteDuCoup || variante > 0);
+
+        arrivee = enChute ? PostureAuSol.Dos : coup.postureApresChute;
+        if (accroupi && coup.retablitAccroupi) arrivee = null;
+        if (!toucheAerienne) return;
+
+        coup.degats = rebond.degats;
+        coup.hitstun = rebond.hitstun;
+        coup.reculTouche = rebond.recul;
+        coup.angleRecul = rebond.angle;
+        if (rebond.retombeSurLeVentre) arrivee = PostureAuSol.Ventre;
+
+        if (variante > 0)
+        {
+            var relance = rebond.relances[variante - 1];
+            coup.hitstun = relance.clip.length;
+            arrivee = relance.PostureFinale;
+        }
+    }
+
+    private void EssayerPriseSurTouche(Transform attaquant, FighterThrowProfile prise, bool enChute, bool accroupi)
+    {
+        if (enChute || !sante.EstVivant || projection == null || prise == null) return;
+        if (accroupi && !prise.SaisitAccroupi) return;
+
+        if (attaquant.TryGetComponent(out FighterProjection saisie))
             saisie.SaisirApresTouche(projection, prise);
-        return true;
     }
 
     public void RecevoirDegatsProjection(int degats)
