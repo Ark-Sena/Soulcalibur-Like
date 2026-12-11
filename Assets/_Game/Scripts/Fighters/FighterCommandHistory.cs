@@ -10,6 +10,7 @@ public sealed class FighterCommandHistory
     private int dernierChangement;
     private TouchesCombat precedentes;
     private TouchesCombat relachees;
+
     public int Direction => nombre == 0 ? 5 : directions[0];
     public bool DirectionChangee { get; private set; }
 
@@ -34,10 +35,14 @@ public sealed class FighterCommandHistory
             instants[0] = dernierChangement = tick;
             nombre = n + 1;
         }
-        int appuis = (int)(tenues & ~precedentes);
+
+        TouchesCombat nouveauxAppuis = tenues & ~precedentes;
         relachees = precedentes & ~tenues;
         for (int i = 0; i < debutBoutons.Length; i++)
-            if ((appuis & (1 << i)) != 0) debutBoutons[i] = tick;
+        {
+            if (ContientBouton(nouveauxAppuis, i))
+                debutBoutons[i] = tick;
+        }
         precedentes = tenues;
     }
 
@@ -45,28 +50,66 @@ public sealed class FighterCommandHistory
         TouchesCombat tenues, int tick, int tickAttaque)
     {
         if (commande.geste == GesteCombat.Direction) return DirectionChangee;
-        if (commande.geste == GesteCombat.Relachement) return (relachees & commande.touches) != 0;
-        if (commande.geste == GesteCombat.Maintien)
-        {
-            if ((tenues & commande.touches) != commande.touches) return false;
-            for (int i = 0; i < debutBoutons.Length; i++)
-                if (((int)commande.touches & (1 << i)) != 0 && debutBoutons[i] > tick - tickAttaque + 1) return false;
-            return true;
-        }
-        if ((appuis & commande.touches) == 0 || ((tenues | appuis) & commande.touches) != commande.touches) return false;
+        if (commande.geste == GesteCombat.Relachement) return ContientAuMoinsUne(relachees, commande.touches);
+        if (commande.geste == GesteCombat.Maintien) return EstMaintienValide(commande.touches, tenues, tick, tickAttaque);
+
+        if (!ContientAuMoinsUne(appuis, commande.touches) || !ContientToutes(tenues | appuis, commande.touches))
+            return false;
+
         // Un bouton déjà maintenu depuis plusieurs ticks ne crée pas une nouvelle combinaison.
-        if (!commande.pendantAttaque)
-            for (int i = 0; i < debutBoutons.Length; i++)
-                if (((int)(commande.touches & ~appuis) & (1 << i)) != 0 && tick - debutBoutons[i] > 1) return false;
-        return commande.geste switch
-        {
-            GesteCombat.Course => Direction != 5 && (tick - dernierChangement >= 10 ||
-                (nombre >= 3 && directions[1] == 5 && directions[2] == Direction && tick - instants[2] <= 12)),
-            GesteCombat.QuartDeCercle => nombre >= 3 && Direction == 6 && directions[1] == 3 &&
-                directions[2] == 2 && tick - instants[2] <= 16,
-            GesteCombat.DemiCercle => nombre >= 5 && Direction == 4 && directions[1] == 1 &&
-                directions[2] == 2 && directions[3] == 3 && directions[4] == 6 && tick - instants[4] <= 24,
-            _ => true
-        };
+        if (!commande.pendantAttaque && !TouchesDejaTenuesRecentes(commande.touches & ~appuis, tick))
+            return false;
+
+        return GesteDirectionnelReconnu(commande.geste, tick);
     }
+
+    private bool EstMaintienValide(TouchesCombat requises, TouchesCombat tenues, int tick, int tickAttaque)
+    {
+        if (!ContientToutes(tenues, requises)) return false;
+
+        int debutMax = tick - tickAttaque + 1;
+        for (int i = 0; i < debutBoutons.Length; i++)
+        {
+            if (ContientBouton(requises, i) && debutBoutons[i] > debutMax)
+                return false;
+        }
+        return true;
+    }
+
+    private bool TouchesDejaTenuesRecentes(TouchesCombat dejaTenues, int tick)
+    {
+        for (int i = 0; i < debutBoutons.Length; i++)
+        {
+            if (ContientBouton(dejaTenues, i) && tick - debutBoutons[i] > 1)
+                return false;
+        }
+        return true;
+    }
+
+    private bool GesteDirectionnelReconnu(GesteCombat geste, int tick) => geste switch
+    {
+        GesteCombat.Course => EstEnCourse(tick),
+        GesteCombat.QuartDeCercle => nombre >= 3 && Direction == 6 && directions[1] == 3 &&
+            directions[2] == 2 && tick - instants[2] <= 16,
+        GesteCombat.DemiCercle => nombre >= 5 && Direction == 4 && directions[1] == 1 &&
+            directions[2] == 2 && directions[3] == 3 && directions[4] == 6 && tick - instants[4] <= 24,
+        _ => true
+    };
+
+    private bool EstEnCourse(int tick)
+    {
+        if (Direction == 5) return false;
+        bool maintienLong = tick - dernierChangement >= 10;
+        bool doubleAppui = nombre >= 3 && directions[1] == 5 && directions[2] == Direction && tick - instants[2] <= 12;
+        return maintienLong || doubleAppui;
+    }
+
+    private static bool ContientBouton(TouchesCombat masque, int indexBouton) =>
+        ((int)masque & (1 << indexBouton)) != 0;
+
+    private static bool ContientAuMoinsUne(TouchesCombat masque, TouchesCombat cibles) =>
+        (masque & cibles) != TouchesCombat.Aucune;
+
+    private static bool ContientToutes(TouchesCombat masque, TouchesCombat cibles) =>
+        (masque & cibles) == cibles;
 }

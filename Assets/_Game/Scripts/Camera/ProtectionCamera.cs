@@ -4,6 +4,12 @@ using UnityEngine;
 [DisallowMultipleComponent, RequireComponent(typeof(Camera))]
 public sealed class ProtectionCamera : MonoBehaviour
 {
+    private struct CadreRecherche
+    {
+        public Vector3 cible, origine, horizontal;
+        public float inclinaison, distance, rayon;
+    }
+
     [Tooltip("Sphère de la caméra, en mode trigger et désactivée au repos.")]
     [SerializeField] private SphereCollider volumeProtection;
     [Tooltip("Espace conservé autour de la caméra. Le plan proche est également protégé.")]
@@ -17,6 +23,8 @@ public sealed class ProtectionCamera : MonoBehaviour
     private CharacterController formeBleue;
     private CharacterController formeRouge;
     private readonly Bounds[] volumesCombattants = new Bounds[2];
+    private Vector3 pointPiedsBleus;
+    private Vector3 pointPiedsRouges;
     private Collider[] chevauchementsDecor = new Collider[16];
     private int calquesDecor;
     private float rapprochementDecor;
@@ -36,11 +44,7 @@ public sealed class ProtectionCamera : MonoBehaviour
 
     internal Vector3 CorrigerPosition(Vector3 cible, Vector3 position, Vector3 piedsBleus, Vector3 piedsRouges, float tempsEcoule)
     {
-        // Une sphère englobant le plan proche protège aussi les coins de l'image en 16:9.
-        float demiHauteur = cameraVue.nearClipPlane * Mathf.Tan(cameraVue.fieldOfView * 0.5f * Mathf.Deg2Rad);
-        float demiLargeur = demiHauteur * cameraVue.aspect;
-        float rayon = Mathf.Max(rayonProtection,
-            new Vector3(demiLargeur, demiHauteur, cameraVue.nearClipPlane).magnitude);
+        float rayon = CalculerRayonProtection();
         // Un balayage seul ne suffit pas si son origine chevauche déjà une paroi.
         Vector3 origine = EcarterDuDecor(cible, rayon);
         Vector3 direction = position - cible;
@@ -48,18 +52,13 @@ public sealed class ProtectionCamera : MonoBehaviour
         if (distance < 0.0001f) return EcarterDuDecor(position, rayon);
         direction /= distance;
 
-        // Lors d'un croisement, le combattant le plus proche peut sortir du cadre même en terrain libre.
         volumesCombattants[0] = LireVolumeCombattant(piedsBleus, formeBleue);
         volumesCombattants[1] = LireVolumeCombattant(piedsRouges, formeRouge);
         // Viser juste au-dessus du sol distingue les rebords qui cachent les pieds du sol qui les porte.
-        piedsBleus += Vector3.up * 0.15f;
-        piedsRouges += Vector3.up * 0.15f;
-        bool CombattantsVisiblesDepuis(Vector3 point)
-        {
-            return VueDegagee(point, volumesCombattants[0].center) && VueDegagee(point, piedsBleus) &&
-                VueDegagee(point, volumesCombattants[1].center) && VueDegagee(point, piedsRouges);
-        }
+        pointPiedsBleus = piedsBleus + Vector3.up * 0.15f;
+        pointPiedsRouges = piedsRouges + Vector3.up * 0.15f;
 
+        // Lors d'un croisement, le combattant le plus proche peut sortir du cadre même en terrain libre.
         float reculMinimum = DistancePourCadrer(cible, direction);
         if (distance < reculMinimum)
         {
@@ -75,67 +74,86 @@ public sealed class ProtectionCamera : MonoBehaviour
         Vector3 horizontal = new Vector3(direction.x, 0f, direction.z).normalized;
         if (horizontal.sqrMagnitude < 0.5f) horizontal = Vector3.back;
         float inclinaison = Mathf.Asin(Mathf.Clamp(direction.y, -1f, 1f)) * Mathf.Rad2Deg;
-        // Tout contre un mur, il faut parfois dépasser 85° pour conserver le recul.
-        // Reste sous 90° pour garder le même côté et un axe horizontal défini.
-        float elevationMax = Mathf.Max(0f, 89f - inclinaison);
-        float elevationNecessaire = 0f;
 
-        bool EssayerElevation(float elevation, out Vector3 libre, out float recul)
+        var cadre = new CadreRecherche
         {
-            float angle = (inclinaison + elevation) * Mathf.Deg2Rad;
-            Vector3 axe = horizontal * Mathf.Cos(angle) + Vector3.up * Mathf.Sin(angle);
-            recul = Mathf.Max(distance, DistancePourCadrer(cible, axe) + 0.05f);
-            libre = ProtegerPosition(origine, cible + axe * recul, rayon);
-            Vector3 trajet = libre - cible;
-            return trajet.magnitude >= DistancePourCadrer(cible, trajet.normalized) && CombattantsVisiblesDepuis(libre);
-        }
+            cible = cible,
+            origine = origine,
+            horizontal = horizontal,
+            inclinaison = inclinaison,
+            distance = distance,
+            rayon = rayon
+        };
 
-        bool cadreTrouve = EssayerElevation(0f, out Vector3 positionLibre, out float reculSouhaite);
-        // Monte du même côté du combat : ni inversion des joueurs, ni changement de focale.
-        if (!cadreTrouve)
+        bool cadreTrouve = RechercherElevationLibre(in cadre, out Vector3 positionLibre,
+            out float reculSouhaite, out float elevationNecessaire);
+        return AppliquerRetourProgressif(in cadre, positionInitialeProtegee, cadreTrouve,
+            positionLibre, reculSouhaite, elevationNecessaire, tempsEcoule);
+    }
+
+    // Une sphère englobant le plan proche protège aussi les coins de l'image en 16:9.
+    private float CalculerRayonProtection()
+    {
+        float demiHauteur = cameraVue.nearClipPlane * Mathf.Tan(cameraVue.fieldOfView * 0.5f * Mathf.Deg2Rad);
+        float demiLargeur = demiHauteur * cameraVue.aspect;
+        return Mathf.Max(rayonProtection, new Vector3(demiLargeur, demiHauteur, cameraVue.nearClipPlane).magnitude);
+    }
+
+    // Monte du même côté du combat (sous 90°) : ni inversion des joueurs, ni changement de focale.
+    private bool RechercherElevationLibre(in CadreRecherche cadre, out Vector3 positionLibre,
+        out float reculSouhaite, out float elevationNecessaire)
+    {
+        elevationNecessaire = 0f;
+        if (EssayerElevation(in cadre, 0f, out positionLibre, out reculSouhaite))
+            return true;
+
+        float elevationMax = Mathf.Max(0f, 89f - cadre.inclinaison);
+        float bas = 0f;
+        for (float haut = Mathf.Min(10f, elevationMax); haut > bas; haut = Mathf.Min(haut + 10f, elevationMax))
         {
-            float bas = 0f;
-            for (float haut = Mathf.Min(10f, elevationMax); haut > bas; haut = Mathf.Min(haut + 10f, elevationMax))
+            if (!EssayerElevation(in cadre, haut, out positionLibre, out reculSouhaite))
             {
-                if (!EssayerElevation(haut, out positionLibre, out reculSouhaite))
-                {
-                    bas = haut;
-                    continue;
-                }
-
-                // Conserve la position et le recul du plus petit angle déjà validé.
-                for (int i = 0; i < 7; i++)
-                {
-                    float milieu = (bas + haut) * 0.5f;
-                    if (EssayerElevation(milieu, out Vector3 positionMilieu, out float reculMilieu))
-                    {
-                        haut = milieu;
-                        positionLibre = positionMilieu;
-                        reculSouhaite = reculMilieu;
-                    }
-                    else bas = milieu;
-                }
-                elevationNecessaire = haut;
-                cadreTrouve = true;
-                break;
+                bas = haut;
+                continue;
             }
-        }
 
+            // Dichotomie pour retenir le plus petit angle qui dégage les deux combattants.
+            for (int i = 0; i < 7; i++)
+            {
+                float milieu = (bas + haut) * 0.5f;
+                if (EssayerElevation(in cadre, milieu, out Vector3 positionMilieu, out float reculMilieu))
+                {
+                    haut = milieu;
+                    positionLibre = positionMilieu;
+                    reculSouhaite = reculMilieu;
+                }
+                else bas = milieu;
+            }
+
+            elevationNecessaire = haut;
+            return true;
+        }
+        return false;
+    }
+
+    private Vector3 AppliquerRetourProgressif(in CadreRecherche cadre, Vector3 positionInitialeProtegee,
+        bool cadreTrouve, Vector3 positionLibre, float reculSouhaite, float elevationNecessaire, float tempsEcoule)
+    {
         // Si aucun angle n'est praticable (par exemple sous un plafond), la collision reste prioritaire.
         if (!cadreTrouve)
         {
             elevationDecor = 0f;
             positionLibre = positionInitialeProtegee;
-            reculSouhaite = distance;
+            reculSouhaite = cadre.distance;
         }
         else
         {
-            float retourAngulaire = vitesseRetour / Mathf.Max(distance, 1f) * Mathf.Rad2Deg * tempsEcoule;
+            float retourAngulaire = vitesseRetour / Mathf.Max(cadre.distance, 1f) * Mathf.Rad2Deg * tempsEcoule;
             float angleRetour = Mathf.MoveTowards(elevationDecor, elevationNecessaire, retourAngulaire);
             elevationDecor = elevationNecessaire;
             // Sous une corniche, ne retenir l’angle du retour progressif que si la vue reste dégagée.
             if (angleRetour > elevationNecessaire &&
-                EssayerElevation(angleRetour, out Vector3 positionRetour, out float reculRetour))
+                EssayerElevation(in cadre, angleRetour, out Vector3 positionRetour, out float reculRetour))
             {
                 elevationDecor = angleRetour;
                 positionLibre = positionRetour;
@@ -143,21 +161,40 @@ public sealed class ProtectionCamera : MonoBehaviour
             }
         }
 
-        direction = (positionLibre - cible).normalized;
-        float distanceLibre = Vector3.Distance(cible, positionLibre);
+        Vector3 direction = (positionLibre - cadre.cible).normalized;
+        float distanceLibre = Vector3.Distance(cadre.cible, positionLibre);
         float rapprochementNecessaire = reculSouhaite - distanceLibre;
         // Rapproche immédiatement ; le retour progressif ne doit jamais couper les personnages.
         rapprochementDecor = rapprochementNecessaire >= rapprochementDecor
             ? rapprochementNecessaire
             : Mathf.MoveTowards(rapprochementDecor, rapprochementNecessaire, vitesseRetour * tempsEcoule);
+
         float distanceAffichee = Mathf.Min(distanceLibre, Mathf.Max(0f, reculSouhaite - rapprochementDecor));
-        if (cadreTrouve) distanceAffichee = Mathf.Max(distanceAffichee, DistancePourCadrer(cible, direction));
-        Vector3 resultat = ProtegerPosition(origine, cible + direction * distanceAffichee, rayon);
-        if (cadreTrouve && (Vector3.Distance(cible, resultat) < DistancePourCadrer(cible, (resultat - cible).normalized) ||
+        if (cadreTrouve) distanceAffichee = Mathf.Max(distanceAffichee, DistancePourCadrer(cadre.cible, direction));
+
+        Vector3 resultat = ProtegerPosition(cadre.origine, cadre.cible + direction * distanceAffichee, cadre.rayon);
+        if (cadreTrouve && (Vector3.Distance(cadre.cible, resultat) < DistancePourCadrer(cadre.cible, (resultat - cadre.cible).normalized) ||
             !CombattantsVisiblesDepuis(resultat)))
             resultat = positionLibre;
-        rapprochementDecor = Mathf.Max(0f, reculSouhaite - Vector3.Distance(cible, resultat));
+
+        rapprochementDecor = Mathf.Max(0f, reculSouhaite - Vector3.Distance(cadre.cible, resultat));
         return resultat;
+    }
+
+    private bool EssayerElevation(in CadreRecherche cadre, float elevation, out Vector3 libre, out float recul)
+    {
+        float angle = (cadre.inclinaison + elevation) * Mathf.Deg2Rad;
+        Vector3 axe = cadre.horizontal * Mathf.Cos(angle) + Vector3.up * Mathf.Sin(angle);
+        recul = Mathf.Max(cadre.distance, DistancePourCadrer(cadre.cible, axe) + 0.05f);
+        libre = ProtegerPosition(cadre.origine, cadre.cible + axe * recul, cadre.rayon);
+        Vector3 trajet = libre - cadre.cible;
+        return trajet.magnitude >= DistancePourCadrer(cadre.cible, trajet.normalized) && CombattantsVisiblesDepuis(libre);
+    }
+
+    private bool CombattantsVisiblesDepuis(Vector3 point)
+    {
+        return VueDegagee(point, volumesCombattants[0].center) && VueDegagee(point, pointPiedsBleus) &&
+            VueDegagee(point, volumesCombattants[1].center) && VueDegagee(point, pointPiedsRouges);
     }
 
     private Bounds LireVolumeCombattant(Vector3 pieds, CharacterController forme)

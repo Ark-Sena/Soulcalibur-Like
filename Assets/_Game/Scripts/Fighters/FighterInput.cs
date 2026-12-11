@@ -8,17 +8,21 @@ public class FighterInput : MonoBehaviour
 {
     private enum PostureAttaque { Debout, Accroupi, Releve }
 
+    // tan(22,5°) : découpe le stick en huit secteurs réguliers de 45°.
+    private const float TangenteDemiSecteur = 0.4142f;
+
     [SerializeField] private InputActionAsset actionsEntree;
     [SerializeField] private FighterTechniqueProfile techniques;
-    private readonly FighterCommandHistory historique = new();
     [SerializeField] private bool clavierRouge;
     [Tooltip("Seuil d’engagement du stick après la zone morte. Le retour au neutre se fait à la moitié de ce seuil.")]
     [SerializeField, Range(0.05f, 0.9f)] private float seuilDirection = 0.3f;
     [SerializeField, Range(0.1f, 1f)] private float seuilAccroupissement = 0.5f;
     [Tooltip("Nombre de ticks à 50 Hz pour attaquer en se relevant après avoir relâché bas.")]
     [SerializeField, Min(0)] private int ticksDeReleve = 7;
-    private InputActionMap actionsCombat;
+
     private static readonly Gamepad[] manettes = new Gamepad[2];
+    private readonly FighterCommandHistory historique = new();
+    private InputActionMap actionsCombat;
     private InputAction actionDeplacement;
     private InputAction actionHorizontal;
     private InputAction actionVertical;
@@ -44,6 +48,8 @@ public class FighterInput : MonoBehaviour
     public CombatAction BoutonAppuye { get; private set; }
     public event Action<CombatAction> AttaqueDemandee;
 
+    private bool VersArriere => mouvement != null && mouvement.EstVersArriere(Deplacement.x);
+
     private void Awake()
     {
         mouvement = GetComponent<FighterMovement>();
@@ -52,12 +58,14 @@ public class FighterInput : MonoBehaviour
         projection = GetComponent<FighterProjection>();
         sol = GetComponent<FighterGroundRecovery>();
         reaction = GetComponent<FighterReaction>();
+
         if (actionsEntree == null)
         {
             Debug.LogError("FighterInput : renseigner les actions d’entrée.", this);
             enabled = false;
             return;
         }
+
         // Une copie par combattant permet de désactiver ses commandes indépendamment.
         actionsCombat = actionsEntree.FindActionMap(clavierRouge ? "PlayerRed" : "Player", true).Clone();
         actionDeplacement = actionsCombat.FindAction("Move", true);
@@ -92,6 +100,7 @@ public class FighterInput : MonoBehaviour
             int place = Array.FindIndex(manettes, m => m == null || !m.added);
             if (place >= 0) manettes[place] = manette;
         }
+
         var peripheriques = new List<InputDevice>();
         Gamepad assignee = manettes[clavierRouge ? 1 : 0];
         if (assignee != null && assignee.added) peripheriques.Add(assignee);
@@ -149,20 +158,41 @@ public class FighterInput : MonoBehaviour
             return;
         }
         if (commandesMannequin) return;
+
         Deplacement = LireDirection(actionDeplacement.ReadValue<Vector2>());
         Guard = actionGarde.IsPressed();
         bool appuiGarde = actionGarde.WasPressedThisFrame();
+
         if (appuiGarde) reaction?.DemanderUkemi(Deplacement);
         sol?.MemoriserEntree(Guard || appuiGarde, Deplacement);
+        ActualiserPostureAccroupie();
+
+        bool horizontal = actionHorizontal.WasPressedThisFrame();
+        bool vertical = actionVertical.WasPressedThisFrame();
+        bool pied = actionKick.WasPressedThisFrame();
+
+        if (techniques != null && LireTechnique(horizontal, vertical, pied, appuiGarde)) return;
+        if (EssayerDeuxBoutons(horizontal, vertical, pied)) return;
+
+        if (horizontal)
+            DemanderAttaque(CombatAction.Horizontal, CombatAction.HorizontaleAccroupie, CombatAction.HorizontaleRelevee);
+        else if (vertical)
+            DemanderAttaque(CombatAction.Vertical, CombatAction.VerticaleAccroupie, CombatAction.VerticaleRelevee);
+        else if (pied)
+            DemanderAttaque(CombatAction.Kick, CombatAction.PiedAccroupi, CombatAction.PiedReleve);
+    }
+
+    private void ActualiserPostureAccroupie()
+    {
         bool bas = Deplacement.y <= -seuilAccroupissement;
         AccroupissementDemande = Guard && bas;
+
         if (Guard)
         {
             accroupi = AccroupissementDemande && garde != null && garde.GardeActive;
             finReleve = 0d;
         }
-        else if (accroupi && combat != null && combat.AttaqueEnCours &&
-            combat.AttaqueActuelle is CombatAction.TimeHole or CombatAction.ShinVanish or CombatAction.WingBlade)
+        else if (accroupi && EstAttaqueQuiReleve())
         {
             // Ces attaques sortent de la position accroupie, même si le stick reste en bas.
             accroupi = false;
@@ -172,45 +202,46 @@ public class FighterInput : MonoBehaviour
             accroupi = false;
             finReleve = Time.fixedTimeAsDouble + ticksDeReleve * (double)Time.fixedDeltaTime;
         }
-
-        bool horizontal = actionHorizontal.WasPressedThisFrame();
-        bool vertical = actionVertical.WasPressedThisFrame();
-        bool pied = actionKick.WasPressedThisFrame();
-        if (techniques != null && LireTechnique(horizontal, vertical, pied, appuiGarde)) return;
-        if (EssayerDeuxBoutons(horizontal, vertical, pied)) return;
-        if (horizontal)
-            DemanderAttaque(CombatAction.Horizontal, CombatAction.HorizontaleAccroupie, CombatAction.HorizontaleRelevee);
-        else if (vertical)
-            DemanderAttaque(CombatAction.Vertical, CombatAction.VerticaleAccroupie, CombatAction.VerticaleRelevee);
-        else if (pied)
-            DemanderAttaque(CombatAction.Kick, CombatAction.PiedAccroupi, CombatAction.PiedReleve);
     }
+
+    private bool EstAttaqueQuiReleve() => combat != null && combat.AttaqueEnCours &&
+        combat.AttaqueActuelle is CombatAction.TimeHole or CombatAction.ShinVanish or CombatAction.WingBlade;
 
     private bool LireTechnique(bool horizontal, bool vertical, bool pied, bool appuiGarde)
     {
-        int x = Deplacement.x == 0f ? 0 : VersArriere ? -1 : 1;
-        int y = Deplacement.y == 0f ? 0 : Deplacement.y > 0f ? 1 : -1;
-        int tick = (int)System.Math.Round(Time.fixedTimeAsDouble / Time.fixedDeltaTime);
-        TouchesCombat appuis = Touches(horizontal, vertical, pied, appuiGarde);
-        TouchesCombat tenues = Touches(actionHorizontal.IsPressed(), actionVertical.IsPressed(), actionKick.IsPressed(), Guard);
-        historique.Observer(5 + x + 3 * y, tenues, tick);
-        if (combat == null || (sol != null && sol.Actif) || (projection != null && projection.EnCours)) return false;
+        int tick = (int)Math.Round(Time.fixedTimeAsDouble / Time.fixedDeltaTime);
+        TouchesCombat appuis = ConstruireMasqueTouches(horizontal, vertical, pied, appuiGarde);
+        TouchesCombat tenues = ConstruireMasqueTouches(
+            actionHorizontal.IsPressed(), actionVertical.IsPressed(), actionKick.IsPressed(), Guard);
+
+        historique.Observer(LireDirectionPaveNumerique(), tenues, tick);
+        if (combat == null || (sol != null && sol.Actif) || (projection != null && projection.EnCours))
+            return false;
+
         bool debout = LirePostureAttaque() == PostureAttaque.Debout;
         if (techniques.Essayer(historique, combat, debout, appuis, tenues, tick)) return true;
         if (appuiGarde) combat.QuitterPosture();
         return false;
     }
 
-    private static TouchesCombat Touches(bool a, bool b, bool k, bool g) =>
+    private int LireDirectionPaveNumerique()
+    {
+        int x = Deplacement.x == 0f ? 0 : (VersArriere ? -1 : 1);
+        int y = Deplacement.y == 0f ? 0 : (Deplacement.y > 0f ? 1 : -1);
+        return 5 + x + 3 * y;
+    }
+
+    private static TouchesCombat ConstruireMasqueTouches(bool a, bool b, bool k, bool g) =>
         (a ? TouchesCombat.A : 0) | (b ? TouchesCombat.B : 0) |
         (k ? TouchesCombat.K : 0) | (g ? TouchesCombat.G : 0);
 
     private bool EssayerDeuxBoutons(bool horizontal, bool vertical, bool pied)
     {
-        if (!horizontal && !vertical && !pied) return false;
+        int nombreAppuis = (horizontal ? 1 : 0) + (vertical ? 1 : 0) + (pied ? 1 : 0);
+        if (nombreAppuis == 0) return false;
         if (Guard || (sol != null && sol.Actif) || (projection != null && projection.Subie)) return false;
 
-        bool appuisSepares = !(horizontal && vertical || horizontal && pied || vertical && pied);
+        bool appuisSepares = nombreAppuis == 1;
         if (appuisSepares)
         {
             horizontal |= BoutonAppuye == CombatAction.Horizontal && actionHorizontal.IsPressed();
@@ -222,12 +253,11 @@ public class FighterInput : MonoBehaviour
         CombatAction? coup = CoupDeuxBoutons(horizontal, vertical, pied, posture);
         if (!coup.HasValue) return false;
         if (appuisSepares && (combat == null || !combat.CompleterAppui(derniereAttaqueSimple, coup.Value))) return false;
+
         BoutonAppuye = coup.Value;
         if (!appuisSepares) TransmettreAttaque(coup.Value);
         return true;
     }
-
-    private bool VersArriere => mouvement != null && mouvement.EstVersArriere(Deplacement.x);
 
     private PostureAttaque LirePostureAttaque()
     {
@@ -248,7 +278,9 @@ public class FighterInput : MonoBehaviour
             if (Deplacement == Vector2.zero) return CombatAction.SteelSlicer;
             return null;
         }
-        if (posture != PostureAttaque.Debout || !pied || horizontal == vertical) return null;
+
+        bool unSeulBoutonArme = horizontal != vertical;
+        if (posture != PostureAttaque.Debout || !pied || !unSeulBoutonArme) return null;
         if (Deplacement == Vector2.zero) return horizontal ? CombatAction.DividingThrust : CombatAction.AutumnRequiem;
         if (vertical && Deplacement.y == 0f && VersArriere) return CombatAction.StoneThrow;
         return null;
@@ -258,6 +290,7 @@ public class FighterInput : MonoBehaviour
     {
         BoutonAppuye = debout;
         posturePremierBouton = LirePostureAttaque();
+
         CombatAction action;
         if (posturePremierBouton == PostureAttaque.Accroupi)
         {
@@ -267,6 +300,7 @@ public class FighterInput : MonoBehaviour
         }
         else if (posturePremierBouton == PostureAttaque.Releve) action = releve;
         else action = CoupDebout(debout);
+
         derniereAttaqueSimple = action;
         TransmettreAttaque(action);
     }
@@ -288,21 +322,15 @@ public class FighterInput : MonoBehaviour
         AttaqueDemandee?.Invoke(action);
     }
 
-    private CombatAction CoupDebout(CombatAction bouton)
+    private CombatAction CoupDebout(CombatAction bouton) => LireDirectionPaveNumerique() switch
     {
-        if (Deplacement.y < 0f)
-        {
-            if (Deplacement.x == 0f)
-                return ChoisirCoup(bouton, CombatAction.HorizontaleBas, CombatAction.VerticaleBas, CombatAction.PiedVersBas);
-            if (VersArriere)
-                return ChoisirCoup(bouton, CombatAction.HorizontaleBasArriere, CombatAction.VerticaleBasArriere, CombatAction.PiedBas);
-            return ChoisirCoup(bouton, CombatAction.HorizontaleBasAvant, CombatAction.VerticaleBasAvant, CombatAction.PiedBasAvant);
-        }
-        if (Deplacement.y != 0f || Deplacement.x == 0f) return bouton;
-        if (VersArriere)
-            return ChoisirCoup(bouton, CombatAction.HorizontaleArriere, CombatAction.VerticaleArriere, CombatAction.PiedArriere);
-        return ChoisirCoup(bouton, CombatAction.HorizontaleAvant, CombatAction.VerticaleAvant, CombatAction.PiedAvant);
-    }
+        1 => ChoisirCoup(bouton, CombatAction.HorizontaleBasArriere, CombatAction.VerticaleBasArriere, CombatAction.PiedBas),
+        2 => ChoisirCoup(bouton, CombatAction.HorizontaleBas, CombatAction.VerticaleBas, CombatAction.PiedVersBas),
+        3 => ChoisirCoup(bouton, CombatAction.HorizontaleBasAvant, CombatAction.VerticaleBasAvant, CombatAction.PiedBasAvant),
+        4 => ChoisirCoup(bouton, CombatAction.HorizontaleArriere, CombatAction.VerticaleArriere, CombatAction.PiedArriere),
+        6 => ChoisirCoup(bouton, CombatAction.HorizontaleAvant, CombatAction.VerticaleAvant, CombatAction.PiedAvant),
+        _ => bouton
+    };
 
     private static CombatAction ChoisirCoup(CombatAction bouton, CombatAction horizontal, CombatAction vertical, CombatAction pied)
     {
@@ -314,12 +342,12 @@ public class FighterInput : MonoBehaviour
     {
         float seuil = Deplacement == Vector2.zero ? seuilDirection : seuilDirection * 0.5f;
         if (entree.sqrMagnitude < seuil * seuil) return Vector2.zero;
-        // Huit secteurs de 45°. Le stick et la croix donnent la même direction de combat.
-        const float tangenteDemiSecteur = 0.41421356f;
+
+        // Le stick et la croix donnent la même direction de combat sur 8 secteurs.
         float x = Mathf.Abs(entree.x);
         float y = Mathf.Abs(entree.y);
-        if (y < x * tangenteDemiSecteur) return new Vector2(Mathf.Sign(entree.x), 0f);
-        if (x < y * tangenteDemiSecteur) return new Vector2(0f, Mathf.Sign(entree.y));
+        if (y < x * TangenteDemiSecteur) return new Vector2(Mathf.Sign(entree.x), 0f);
+        if (x < y * TangenteDemiSecteur) return new Vector2(0f, Mathf.Sign(entree.y));
         return new Vector2(Mathf.Sign(entree.x), Mathf.Sign(entree.y)).normalized;
     }
 }

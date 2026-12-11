@@ -3276,8 +3276,6 @@ MonoBehaviour:
       hitstun: 0
       recul: 0
       angle: 0
-  fenetreAppuiAA: {x: 2, y: 10}
-  departAA: 10
   autresCoups:
   - action: 11
     coup:
@@ -56479,6 +56477,11 @@ MonoBehaviour:
         recul: 0
         angle: 0
   suites:
+  - premierCoup: 0
+    bouton: 0
+    deuxiemeCoup: 3
+    fenetreAppui: {x: 2, y: 10}
+    departAuTick: 10
   - premierCoup: 1
     bouton: 1
     deuxiemeCoup: 25

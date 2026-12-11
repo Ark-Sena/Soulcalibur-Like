@@ -52,26 +52,28 @@ public class FighterCombat : MonoBehaviour
     public bool SortieAccroupie => Time.fixedTimeAsDouble < finSortieAccroupie;
     public CombatAction AttaqueActuelle => actionAttaque;
     public int TickAttaque => ticksDepuisAppui;
+
     public bool PeutDevier(FighterAttackProfile.Attaque entrante, out FighterThrowProfile riposte)
     {
         riposte = coup.parade.riposte;
         return AttaqueEnCours && coup.parade.Intercepte(entrante, ticksDepuisAppui);
     }
+
     public PostureArme Posture { get; private set; }
     public bool DeuxiemeHorizontale { get; private set; }
     // Chaque coup accepté a son numéro, même si le même bouton est répété.
     public uint NumeroAttaque { get; private set; }
     public float DureeAttaque { get; private set; }
     public bool FenetreActive => AttaqueEnCours && ticksDepuisAppui >= premierTickActif && ticksDepuisAppui < finTicksActifs;
+
     public float ProgressionRecuperation
     {
         get
         {
             if (projection != null && projection.EnCours) return projection.ProgressionRecuperation;
             if (PeutEnchainer) return 1f;
-            if (coup.departCoupSuivant > 0)
-                return Mathf.Clamp01((float)ticksDepuisAppui / coup.departCoupSuivant);
-            return Mathf.Clamp01((float)ticksDepuisAppui / dureeEnTicks);
+            int reference = coup.departCoupSuivant > 0 ? coup.departCoupSuivant : dureeEnTicks;
+            return Mathf.Clamp01((float)ticksDepuisAppui / reference);
         }
     }
 
@@ -86,13 +88,13 @@ public class FighterCombat : MonoBehaviour
         zoneAttaque.PoseEvaluee += TesterImpact;
         sortieRing = GetComponent<FighterRingOut>();
         projection = GetComponent<FighterProjection>();
+
         if (sortieRing != null) sortieRing.SortieDuRing += InterrompreAttaque;
         if (reaction != null)
         {
             reaction.Reinitialiser();
             reaction.CoupRecu += InterrompreAttaque;
         }
-
         if (commandes != null)
             commandes.AttaqueDemandee += Attaquer;
     }
@@ -108,7 +110,6 @@ public class FighterCombat : MonoBehaviour
             // BattleManager désactive déjà le combat entre les rounds.
             reaction.Reinitialiser();
         }
-
         if (commandes != null)
             commandes.AttaqueDemandee -= Attaquer;
     }
@@ -129,6 +130,7 @@ public class FighterCombat : MonoBehaviour
             attaqueMemorisee = null;
             if (!suiteAvecGarde) suiteDemandee = null;
         }
+
         if (Time.timeScale == 0f) return;
         reaction.ActualiserSortieBlocage(attaqueMemorisee.HasValue, commandes.Guard);
         if (!reaction.PeutAgir) return;
@@ -147,10 +149,13 @@ public class FighterCombat : MonoBehaviour
         if (enCours) ticksDepuisAppui++;
         if (enCours && !AttaqueEnCours && (Posture == PostureArme.HalfMoonDeath || Posture == PostureArme.FullMoonDeath))
             QuitterPosture();
+
         if (!PeutAttaquer || (reaction != null && !reaction.PeutAgir)) return;
         if (enCours) AvancerPendantAttaque();
 
-        if (suiteDemandee.HasValue && (!commandes.Guard || suiteAvecGarde)) EssayerSuite();
+        if (suiteDemandee.HasValue && (!commandes.Guard || suiteAvecGarde))
+            EssayerSuite();
+
         if (secondeFrappeEnAttente && ticksDepuisAppui >= coup.tickSecondeFrappe)
         {
             secondeFrappeEnAttente = false;
@@ -161,7 +166,6 @@ public class FighterCombat : MonoBehaviour
     private void TesterImpact()
     {
         if (!impactEnAttente || !PeutAttaquer || !reaction.PeutAgir) return;
-
         if (ticksDepuisAppui < premierTickActif) return;
         if (ticksDepuisAppui >= finTicksActifs)
         {
@@ -181,18 +185,26 @@ public class FighterCombat : MonoBehaviour
     private void AvancerPendantAttaque()
     {
         // Une entrée en posture peut pivoter vers la cible pendant son déplacement latéral.
-        if (coup.suiviAuDemarrage > 0f && (ticksDepuisAppui < premierTickActif || coup.zones == GroupeFrappe.Aucun) &&
-            (coup.ticksDeSuivi == 0 || ticksDepuisAppui <= coup.ticksDeSuivi))
+        if (PeutSuivreCible())
         {
             // Le premier tick corrige les trois quarts de l'écart, les suivants en corrigent 30 %.
-            float proportion = 1f;
-            if (coup.suiviProgressif) proportion = ticksDepuisAppui == 1 ? 0.75f : 0.3f;
+            float proportion = coup.suiviProgressif ? (ticksDepuisAppui == 1 ? 0.75f : 0.3f) : 1f;
             moteur.OrienterVers(adversaire.transform.position, coup.suiviAuDemarrage * Time.fixedDeltaTime, proportion);
         }
+
         float temps = ticksDepuisAppui * Time.fixedDeltaTime;
         float avant = PasDeCourbe(coup.avance, temps);
         float lateral = PasDeCourbe(coup.lateral, temps);
-        if (avant != 0f || lateral != 0f) moteur.Deplacer(transform.forward * avant + transform.right * lateral);
+        if (avant != 0f || lateral != 0f)
+            moteur.Deplacer(transform.forward * avant + transform.right * lateral);
+    }
+
+    private bool PeutSuivreCible()
+    {
+        if (coup.suiviAuDemarrage <= 0f) return false;
+        bool avantImpact = ticksDepuisAppui < premierTickActif || coup.zones == GroupeFrappe.Aucun;
+        bool dansLimiteTicks = coup.ticksDeSuivi == 0 || ticksDepuisAppui <= coup.ticksDeSuivi;
+        return avantImpact && dansLimiteTicks;
     }
 
     private static float PasDeCourbe(AnimationCurve courbe, float temps) => courbe == null || courbe.length == 0
@@ -211,36 +223,47 @@ public class FighterCombat : MonoBehaviour
     public bool EssayerTechnique(FighterTechniqueProfile.Commande commande)
     {
         if (!PeutAttaquer || Time.timeScale == 0f) return false;
-        if (commandes.Guard && (commande.touches & TouchesCombat.G) == 0) return false;
+
+        bool avecGarde = InclutGarde(commande.touches);
+        if (commandes.Guard && !avecGarde) return false;
+
         if (!reaction.PeutAgir)
         {
             if (commande.pendantAttaque || !reaction.PeutMemoriserRiposte) return false;
             attaqueMemorisee = commande.coup;
             return true;
         }
+
         if (commande.pendantAttaque || (commande.posture != PostureArme.Normale && AttaqueEnCours))
-        {
-            int depart = commande.pendantAttaque ? commande.depart : Mathf.Max(commande.depart, finTicksActifs);
-            if (commande.geste == GesteCombat.Relachement) depart += ticksDepuisAppui;
-            if (ticksDepuisAppui >= depart) return LancerAttaque(commande.coup);
-            dureeEnTicks = Mathf.Max(dureeEnTicks, depart + 1);
-            suiteAvecGarde = (commande.touches & TouchesCombat.G) != 0;
-            suiteDemandee = new FighterAttackProfile.Enchainement
-            {
-                deuxiemeCoup = commande.coup,
-                departAuTick = depart
-            };
-            return true;
-        }
+            return PlanifierSuiteTechnique(commande, avecGarde);
+
         if (AttaqueEnCours && !PeutEnchainer)
         {
-            int touches = (int)commande.touches;
-            if (ticksDepuisAppui <= 1 && (touches & (touches - 1)) != 0 && !DeuxiemeHorizontale)
+            // Une combinaison de plusieurs boutons peut compléter un premier appui au tick suivant.
+            if (ticksDepuisAppui <= 1 && EstCombinaisonBoutons(commande.touches) && !DeuxiemeHorizontale)
                 return LancerAttaque(commande.coup);
+
             if (FenetreEnchainementOuverte) attaqueMemorisee = commande.coup;
             return FenetreEnchainementOuverte;
         }
+
         return LancerAttaque(commande.coup);
+    }
+
+    private bool PlanifierSuiteTechnique(FighterTechniqueProfile.Commande commande, bool avecGarde)
+    {
+        int depart = commande.pendantAttaque ? commande.depart : Mathf.Max(commande.depart, finTicksActifs);
+        if (commande.geste == GesteCombat.Relachement) depart += ticksDepuisAppui;
+        if (ticksDepuisAppui >= depart) return LancerAttaque(commande.coup);
+
+        dureeEnTicks = Mathf.Max(dureeEnTicks, depart + 1);
+        suiteAvecGarde = avecGarde;
+        suiteDemandee = new FighterAttackProfile.Enchainement
+        {
+            deuxiemeCoup = commande.coup,
+            departAuTick = depart
+        };
+        return true;
     }
 
     public void Attaquer(CombatAction action)
@@ -251,8 +274,7 @@ public class FighterCombat : MonoBehaviour
             return;
         }
 
-        if (Time.timeScale == 0f) return;
-        if (!System.Enum.IsDefined(typeof(CombatAction), action)) return;
+        if (Time.timeScale == 0f || !System.Enum.IsDefined(typeof(CombatAction), action)) return;
         if (!reaction.PeutAgir)
         {
             if (reaction.PeutMemoriserRiposte) attaqueMemorisee = action;
@@ -290,6 +312,7 @@ public class FighterCombat : MonoBehaviour
     {
         FighterAttackProfile.Attaque nouvelleAttaque = profilAttaques.Pour(action);
         if (nouvelleAttaque.active <= 0f) return false;
+
         coup = nouvelleAttaque;
         Posture = coup.postureFinale;
         suiteAvecGarde = false;
@@ -302,7 +325,9 @@ public class FighterCombat : MonoBehaviour
         secondeFrappeEnAttente = coup.tickSecondeFrappe > 0;
         DureeAttaque = Mathf.Max(0f, coup.startup) + coup.active + Mathf.Max(0f, coup.recovery);
         dureeEnTicks = EnTicks(DureeAttaque);
-        premierTickMemoire = coup.departCoupSuivant > 0 ? coup.premierAppuiSuivant : EnTicks(DureeAttaque - fenetreEnchainement);
+        premierTickMemoire = coup.departCoupSuivant > 0
+            ? coup.premierAppuiSuivant
+            : EnTicks(DureeAttaque - fenetreEnchainement);
         finSortieAccroupie = Time.fixedTimeAsDouble + coup.retourDeboutAuTick * (double)Time.fixedDeltaTime;
         NumeroAttaque++;
         return true;
@@ -310,6 +335,15 @@ public class FighterCombat : MonoBehaviour
 
     // Le profil est en secondes. Les contacts et la fin de récupération utilisent la même horloge fixe.
     private static int EnTicks(float secondes) => Mathf.CeilToInt(secondes / Time.fixedDeltaTime - 0.0001f);
+
+    private static bool InclutGarde(TouchesCombat touches) => (touches & TouchesCombat.G) != 0;
+
+    // Vrai si au moins deux boutons sont actifs dans le masque (plus d'un bit à 1).
+    private static bool EstCombinaisonBoutons(TouchesCombat touches)
+    {
+        int masque = (int)touches;
+        return masque != 0 && (masque & (masque - 1)) != 0;
+    }
 
     private void PreparerFrappe(CombatAction action, FighterAttackProfile.Attaque donnees)
     {

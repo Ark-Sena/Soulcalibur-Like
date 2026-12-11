@@ -133,7 +133,8 @@ public sealed class MitsurugiNativeRig : MonoBehaviour
 
         derniereAttaque = combat.NumeroAttaque;
         animator.SetFloat(ParamVitesseAttaque, 1f / Mathf.Max(NativeStep, combat.DureeAttaque));
-        animator.SetInteger(ParamTypeAttaque, combat.DeuxiemeHorizontale ? 3 : (int)combat.AttaqueActuelle);
+        CombatAction typeAttaque = combat.DeuxiemeHorizontale ? CombatAction.HorizontaleSuite : combat.AttaqueActuelle;
+        animator.SetInteger(ParamTypeAttaque, (int)typeAttaque);
         animator.SetTrigger(ParamNouvelleAttaque);
     }
 

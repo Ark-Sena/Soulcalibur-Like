@@ -162,10 +162,6 @@ public sealed class FighterAttackProfile : ScriptableObject
 
     [Header("Deuxième horizontale (A,A)")]
     [SerializeField] private Attaque deuxiemeHorizontale;
-    [Tooltip("Premier et dernier ticks acceptés pour le deuxième appui, depuis le premier A (50 Hz).")]
-    [SerializeField] private Vector2Int fenetreAppuiAA;
-    [Tooltip("Premier tick où le deuxième coup peut commencer, depuis le premier A (50 Hz).")]
-    [SerializeField, Min(1)] private int departAA;
 
     [Serializable]
     public struct CoupNomme
@@ -191,22 +187,13 @@ public sealed class FighterAttackProfile : ScriptableObject
     [SerializeField] private Enchainement[] suites = Array.Empty<Enchainement>();
 
     public Attaque DeuxiemeHorizontale => deuxiemeHorizontale;
-    public int DepartAA => departAA;
-
-    public bool AccepteDeuxiemeAppui(int tick)
-    {
-        return deuxiemeHorizontale.active > 0f && tick >= fenetreAppuiAA.x && tick <= fenetreAppuiAA.y;
-    }
 
     public bool TrouverSuite(CombatAction premier, CombatAction bouton, int tick, out Enchainement suite)
     {
-        if (premier == CombatAction.Horizontal && bouton == CombatAction.Horizontal && AccepteDeuxiemeAppui(tick))
-        {
-            suite = new Enchainement { deuxiemeCoup = CombatAction.HorizontaleSuite, departAuTick = departAA };
-            return true;
-        }
         foreach (Enchainement candidate in suites)
         {
+            if (candidate.deuxiemeCoup == CombatAction.HorizontaleSuite && deuxiemeHorizontale.active <= 0f)
+                continue;
             if (candidate.premierCoup == premier && candidate.bouton == bouton &&
                 tick >= candidate.fenetreAppui.x && tick <= candidate.fenetreAppui.y)
             {
