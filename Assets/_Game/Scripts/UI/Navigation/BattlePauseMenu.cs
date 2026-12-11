@@ -24,9 +24,12 @@ public class BattlePauseMenu : MonoBehaviour
     [SerializeField] private TrainingDummy mannequin;
     [SerializeField] private Button boutonMannequin;
     [SerializeField] private TMP_Text texteMannequin;
+    [SerializeField] private PanneauOptions panneauOptions;
+    [SerializeField] private Button boutonOptions;
 
     private bool enPause;
     private float vitesseAvantPause = 1f;
+    public bool EnPause => enPause;
 
     private void Start()
     {
@@ -42,9 +45,12 @@ public class BattlePauseMenu : MonoBehaviour
 
     private void Update()
     {
+        if (TransitionScene.EnCours) return;
         bool pause = actionPause.action.WasPerformedThisFrame();
         bool retour = actionRetour.action.WasPerformedThisFrame();
-        if (enPause && listeCoups != null && listeCoups.gameObject.activeSelf && retour)
+        if (enPause && panneauOptions != null && panneauOptions.gameObject.activeSelf && retour)
+            FermerOptions();
+        else if (enPause && listeCoups != null && listeCoups.gameObject.activeSelf && retour)
             FermerListeCoups();
         else if (enPause && panneauCommandes != null && panneauCommandes.gameObject.activeSelf && retour)
             FermerCommandes();
@@ -59,7 +65,7 @@ public class BattlePauseMenu : MonoBehaviour
 
     public void OuvrirPause()
     {
-        if (enPause || gestionnaire.MatchTermine) return;
+        if (enPause || gestionnaire.MatchTermine || TransitionScene.EnCours) return;
         vitesseAvantPause = Time.timeScale;
         enPause = true;
         Time.timeScale = 0f;
@@ -67,6 +73,7 @@ public class BattlePauseMenu : MonoBehaviour
         affichageCombat.SetActive(false);
         panneauPause.SetActive(true);
         if (panneauCommandes != null) panneauCommandes.gameObject.SetActive(false);
+        if (panneauOptions != null) panneauOptions.gameObject.SetActive(false);
         ActualiserLibelleMannequin();
         systemeEvenements.sendNavigationEvents = true;
         systemeEvenements.SetSelectedGameObject(boutonReprendre.gameObject);
@@ -111,6 +118,24 @@ public class BattlePauseMenu : MonoBehaviour
         systemeEvenements.SetSelectedGameObject(boutonCommandes != null ? boutonCommandes.gameObject : boutonReprendre.gameObject);
     }
 
+    public void OuvrirOptions()
+    {
+        if (!enPause || panneauOptions == null || TransitionScene.EnCours) return;
+        MenuAudio.JouerSon(TypeSonMenu.Valider);
+        panneauPause.SetActive(false);
+        panneauOptions.gameObject.SetActive(true);
+        systemeEvenements.SetSelectedGameObject(panneauOptions.PremiereOption.gameObject);
+    }
+
+    public void FermerOptions()
+    {
+        if (!enPause || panneauOptions == null || TransitionScene.EnCours) return;
+        MenuAudio.JouerSon(TypeSonMenu.Retour);
+        panneauOptions.gameObject.SetActive(false);
+        panneauPause.SetActive(true);
+        systemeEvenements.SetSelectedGameObject(boutonOptions.gameObject);
+    }
+
     public void ChangerComportementMannequin()
     {
         if (mannequin == null || GameModeSelection.ModeChoisi != GameMode.Training) return;
@@ -121,13 +146,14 @@ public class BattlePauseMenu : MonoBehaviour
 
     public void Reprendre()
     {
-        if (!enPause) return;
+        if (!enPause || TransitionScene.EnCours) return;
         enPause = false;
         Time.timeScale = vitesseAvantPause;
         MenuAudio.JouerSon(TypeSonMenu.Retour);
         panneauPause.SetActive(false);
         if (listeCoups != null) listeCoups.gameObject.SetActive(false);
         if (panneauCommandes != null) panneauCommandes.gameObject.SetActive(false);
+        if (panneauOptions != null) panneauOptions.gameObject.SetActive(false);
         affichageCombat.SetActive(true);
         systemeEvenements.SetSelectedGameObject(null);
         systemeEvenements.sendNavigationEvents = false;
@@ -135,7 +161,6 @@ public class BattlePauseMenu : MonoBehaviour
 
     public void RetourMenuPrincipal()
     {
-        Reprendre();
         GetComponent<SceneNavigation>().LoadScene("MainMenu");
     }
 
@@ -147,6 +172,8 @@ public class BattlePauseMenu : MonoBehaviour
 
     private void OnDisable()
     {
-        if (enPause) Reprendre();
+        if (!enPause) return;
+        enPause = false;
+        Time.timeScale = 1f;
     }
 }

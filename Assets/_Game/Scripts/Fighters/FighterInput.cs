@@ -46,6 +46,7 @@ public class FighterInput : MonoBehaviour
     public bool AccroupissementDemande { get; private set; }
     public bool AccroupiSansGarde => accroupi && !Guard;
     public CombatAction BoutonAppuye { get; private set; }
+    public Gamepad ManetteAssignee { get; private set; }
     public event Action<CombatAction> AttaqueDemandee;
 
     // Lecture pour l'historique Practice, indépendante de la reconnaissance des techniques.
@@ -113,7 +114,8 @@ public class FighterInput : MonoBehaviour
 
         var peripheriques = new List<InputDevice>();
         Gamepad assignee = manettes[clavierRouge ? 1 : 0];
-        if (assignee != null && assignee.added) peripheriques.Add(assignee);
+        ManetteAssignee = assignee != null && assignee.added ? assignee : null;
+        if (ManetteAssignee != null) peripheriques.Add(ManetteAssignee);
         foreach (InputDevice appareil in InputSystem.devices)
             if (appareil is Keyboard) peripheriques.Add(appareil);
         actionsCombat.devices = peripheriques.ToArray();

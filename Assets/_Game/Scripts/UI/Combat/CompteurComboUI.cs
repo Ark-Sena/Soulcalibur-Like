@@ -18,6 +18,8 @@ public sealed class CompteurComboUI : MonoBehaviour
     private float finAffichage;
     private bool etaitEnCombo;
 
+    private void Awake() => Masquer();
+
     private void OnEnable()
     {
         if (cibleObservee == null) return;
@@ -29,7 +31,6 @@ public sealed class CompteurComboUI : MonoBehaviour
 
         if (impacts != null) impacts.DegatsRecus += SurDegats;
         cibleObservee.VieModifiee += SurVieModifiee;
-        Masquer();
     }
 
     private void OnDisable()

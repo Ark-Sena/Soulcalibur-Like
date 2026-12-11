@@ -39,7 +39,7 @@ public sealed class TelemetriePracticeUI : MonoBehaviour
     private int dernierEtatSol;
     private int vieMannequinPrecedente;
     private string dernierEvenement = "Prêt";
-    private string derniereFicheCoup = "Exécutez un coup pour inspecter sa hauteur et ses dégâts";
+    private string derniereFicheCoup = "Frappez pour voir la hauteur et les dégâts";
 
     private void OnEnable()
     {
@@ -75,7 +75,7 @@ public sealed class TelemetriePracticeUI : MonoBehaviour
         }
 
         if (texteRappelPause != null)
-            texteRappelPause.text = "Start / Échap : Pause · Liste des coups (110 techniques) · Commandes · Mannequin";
+            texteRappelPause.text = "Start / Échap : Pause - Liste des coups (110 techniques) - Commandes - Mannequin";
 
         ActualiserAffichage();
     }
@@ -138,7 +138,7 @@ public sealed class TelemetriePracticeUI : MonoBehaviour
             FighterAttackProfile.Attaque coup = joueur.LireAttaque(action);
             string nom = FormaterNomAction(action);
             string hauteur = LibelleHauteur(coup.hauteur, coup.imparable);
-            derniereFicheCoup = $"{nom}  ·  {hauteur}  ·  {coup.degats} PV";
+            derniereFicheCoup = $"{nom}\n{hauteur}  -  {coup.degats} PV";
             modifie = true;
         }
 
@@ -162,7 +162,7 @@ public sealed class TelemetriePracticeUI : MonoBehaviour
             }
             else if (dernierEtatProjection == EtatProjection.RiposteFalsePurification)
             {
-                dernierEvenement = "PARADE · FALSE PURIFICATION";
+                dernierEvenement = "PARADE - FALSE PURIFICATION";
                 modifie = true;
             }
             else if (dernierEtatProjection is EtatProjection.ProjectionA or EtatProjection.ProjectionB)
@@ -232,9 +232,11 @@ public sealed class TelemetriePracticeUI : MonoBehaviour
         if (texteTechnique != null)
         {
             string posture = joueur != null && joueur.Posture != PostureArme.Normale
-                ? $"  ·  Posture : {LibellePosture(joueur.Posture)}"
+                ? $"  <nobr>-  Posture : {LibellePosture(joueur.Posture)}</nobr>"
                 : string.Empty;
-            string vie = mannequin != null ? $"  ·  Cible : {mannequin.PointsVie}/{mannequin.PointsVieMaximum} PV" : string.Empty;
+            string vie = mannequin != null
+                ? $"  <nobr>-  Cible : {mannequin.PointsVie}/{mannequin.PointsVieMaximum} PV</nobr>"
+                : string.Empty;
             texteTechnique.text = $"{derniereFicheCoup}\n<size=85%>{dernierEvenement}{posture}{vie}</size>";
         }
     }

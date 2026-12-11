@@ -20,7 +20,7 @@ public sealed class FighterRecoveryVisual : MonoBehaviour
     private void LateUpdate()
     {
         float progression = combat != null ? combat.ProgressionRecuperation : 1f;
-        canevas.enabled = progression < 1f;
+        canevas.enabled = Time.timeScale > 0f && progression < 1f;
         if (!canevas.enabled) return;
 
         remplissage.fillAmount = progression;

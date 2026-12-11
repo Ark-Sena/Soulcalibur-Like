@@ -39,7 +39,7 @@ public class ListeCoups : MonoBehaviour, IMoveHandler
     public void Ouvrir()
     {
         if (bandeauCommandes != null)
-            bandeauCommandes.text = "A = B / Z   ·   B = X / X   ·   K = Y / C   ·   G = A,LT,RT / V   ·   Prises = A+G, B+G";
+            bandeauCommandes.text = "Xbox/Clavier   A=B/Z  -  B=X/X  -  K=Y/C  -  G=A,LT,RT/V  -  Prises A+G, B+G";
         ChoisirCategorie(0, silencieux: true);
     }
 
