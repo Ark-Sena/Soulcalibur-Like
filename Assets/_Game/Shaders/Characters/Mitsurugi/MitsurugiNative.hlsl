@@ -97,16 +97,29 @@ float4 NativeColour(Interpolated pixel)
     // recolore uniquement les pixels rouges de l'armure en préservant l'or, le métal et le tissu neutre.
     if (_CouleurVarianteArmure.a > 0.001)
     {
-        float r = sampleTex.r;
-        float g = sampleTex.g;
-        float b = sampleTex.b;
-        float maxGB = max(g, b);
-        float dominanteRouge = saturate((r - maxGB) * 3.5);
-        float horsOr = saturate((r * 0.72 - g) * 6.0);
-        float masque = dominanteRouge * horsOr * _CouleurVarianteArmure.a;
-        float valeur = saturate(max(r, maxGB) * _LuminositeVariante);
-        float3 teinte = _CouleurVarianteArmure.rgb * valeur;
-        sampleTex.rgb = lerp(sampleTex.rgb, teinte, masque);
+        float3 texel = sampleTex.rgb;
+        float3 couleur = _CouleurVarianteArmure.rgb;
+        #if !defined(UNITY_COLORSPACE_GAMMA)
+            texel = LinearToSRGB(texel);
+            couleur = LinearToSRGB(couleur);
+        #endif
+
+        float rouge = max(texel.r, 0.001);
+        float ecart = texel.r - max(texel.g, texel.b);
+        float dominante = smoothstep(0.018, 0.075, ecart) * smoothstep(0.10, 0.30, ecart / rouge);
+        float horsOr = 1.0 - smoothstep(0.62, 0.76, texel.g / rouge);
+        float masque = dominante * horsOr * _CouleurVarianteArmure.a;
+        if (masque > 0.0)
+        {
+            // Une courbe à épaule conserve les écarts des plis et des reflets au lieu d'écrêter les tons clairs.
+            float valeur = texel.r * _LuminositeVariante / (1.0 + texel.r * max(0.0, _LuminositeVariante - 1.0));
+            float maximum = max(0.001, max(couleur.r, max(couleur.g, couleur.b)));
+            float3 recolore = lerp(texel, couleur * (valeur / maximum), masque);
+            #if !defined(UNITY_COLORSPACE_GAMMA)
+                recolore = SRGBToLinear(recolore);
+            #endif
+            sampleTex.rgb = recolore;
+        }
     }
 
     int4 textureValue = (int4)round(sampleTex * 255.0);
