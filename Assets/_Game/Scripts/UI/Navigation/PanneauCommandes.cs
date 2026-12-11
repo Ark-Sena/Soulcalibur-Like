@@ -21,11 +21,12 @@ public sealed class PanneauCommandes : MonoBehaviour
             var sb = new StringBuilder();
             sb.AppendLine("<b>MANETTE XBOX (J1 & J2)</b>");
             sb.AppendLine("Déplacement (8-Way Run) : Stick gauche / Croix");
-            sb.AppendLine($"A · Horizontale : {LireTouche("Player", "Horizontal", "Gamepad", "B")}");
-            sb.AppendLine($"B · Verticale : {LireTouche("Player", "Vertical", "Gamepad", "X")}");
-            sb.AppendLine($"K · Coup de pied : {LireTouche("Player", "Kick", "Gamepad", "Y")}");
-            sb.AppendLine($"G · Garde : {LireTouche("Player", "Guard", "Gamepad", "A / LT / RT")}");
-            sb.Append("Pause : Start");
+            sb.AppendLine($"A - Horizontale : {LireTouche("Player", "Horizontal", "Gamepad", "B")}");
+            sb.AppendLine($"B - Verticale : {LireTouche("Player", "Vertical", "Gamepad", "X")}");
+            sb.AppendLine($"K - Coup de pied : {LireTouche("Player", "Kick", "Gamepad", "Y")}");
+            sb.AppendLine($"G - Garde : {LireTouche("Player", "Guard", "Gamepad", "A / LT / RT")}");
+            sb.AppendLine("Pause : Start");
+            sb.Append("<size=85%>Valider : A / Entrée - Retour : B / Échap</size>");
             texteXbox.text = sb.ToString();
         }
 
@@ -34,10 +35,10 @@ public sealed class PanneauCommandes : MonoBehaviour
             var sb = new StringBuilder();
             sb.AppendLine("<b>CLAVIER (J1 / J2)</b>");
             sb.AppendLine("Déplacement : ZQSD (WASD)  /  Flèches");
-            sb.AppendLine($"A · Horizontale : {LireTouche("Player", "Horizontal", "Keyboard&Mouse", "Z")}  /  {LireTouche("PlayerRed", "Horizontal", "Keyboard&Mouse", "Pavé 1")}");
-            sb.AppendLine($"B · Verticale : {LireTouche("Player", "Vertical", "Keyboard&Mouse", "X")}  /  {LireTouche("PlayerRed", "Vertical", "Keyboard&Mouse", "Pavé 2")}");
-            sb.AppendLine($"K · Coup de pied : {LireTouche("Player", "Kick", "Keyboard&Mouse", "C")}  /  {LireTouche("PlayerRed", "Kick", "Keyboard&Mouse", "Pavé 3")}");
-            sb.AppendLine($"G · Garde : {LireTouche("Player", "Guard", "Keyboard&Mouse", "V")}  /  {LireTouche("PlayerRed", "Guard", "Keyboard&Mouse", "Pavé 0")}");
+            sb.AppendLine($"A - Horizontale : {LireTouche("Player", "Horizontal", "Keyboard&Mouse", "Z")}  /  {LireTouche("PlayerRed", "Horizontal", "Keyboard&Mouse", "Pavé 1")}");
+            sb.AppendLine($"B - Verticale : {LireTouche("Player", "Vertical", "Keyboard&Mouse", "X")}  /  {LireTouche("PlayerRed", "Vertical", "Keyboard&Mouse", "Pavé 2")}");
+            sb.AppendLine($"K - Coup de pied : {LireTouche("Player", "Kick", "Keyboard&Mouse", "C")}  /  {LireTouche("PlayerRed", "Kick", "Keyboard&Mouse", "Pavé 3")}");
+            sb.AppendLine($"G - Garde : {LireTouche("Player", "Guard", "Keyboard&Mouse", "V")}  /  {LireTouche("PlayerRed", "Guard", "Keyboard&Mouse", "Pavé 0")}");
             sb.Append("Pause : Échap");
             texteClavier.text = sb.ToString();
         }
@@ -46,9 +47,9 @@ public sealed class PanneauCommandes : MonoBehaviour
         {
             texteBases.text =
                 "<b>BASES SOULCALIBUR II</b>   " +
-                "Garde basse : Bas + G (bloque Bas, esquive Haut)   ·   " +
-                "Projections : A+G ou B+G   ·   " +
-                "Déchoppe : A ou B   ·   " +
+                "Garde basse : Bas + G (bloque Bas, esquive Haut)   -   " +
+                "Projections : A+G ou B+G   -   " +
+                "Déchoppe : A ou B   -   " +
                 "Ukemi : G + Direction en chute";
         }
     }

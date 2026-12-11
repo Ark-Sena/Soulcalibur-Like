@@ -13,7 +13,7 @@ public class TrainingSelectionMenu : MonoBehaviour
 
     private void Update()
     {
-        if (!actionRetour.action.WasPerformedThisFrame()) return;
+        if (TransitionScene.EnCours || !actionRetour.action.WasPerformedThisFrame()) return;
         if (choixTraining.activeSelf)
         {
             RetourModes();
@@ -27,12 +27,14 @@ public class TrainingSelectionMenu : MonoBehaviour
 
     public void AfficherTraining()
     {
+        if (TransitionScene.EnCours) return;
         MenuAudio.JouerSon(TypeSonMenu.Valider);
         AfficherChoix(true);
     }
 
     public void RetourModes()
     {
+        if (TransitionScene.EnCours) return;
         MenuAudio.JouerSon(TypeSonMenu.Retour);
         AfficherChoix(false);
     }
