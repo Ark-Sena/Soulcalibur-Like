@@ -14,13 +14,28 @@ public class TrainingSelectionMenu : MonoBehaviour
     private void Update()
     {
         if (!actionRetour.action.WasPerformedThisFrame()) return;
-        if (choixTraining.activeSelf) RetourModes();
-        else navigation.LoadScene("MainMenu");
+        if (choixTraining.activeSelf)
+        {
+            RetourModes();
+        }
+        else
+        {
+            MenuAudio.JouerSon(TypeSonMenu.Retour);
+            navigation.LoadScene("MainMenu");
+        }
     }
 
-    public void AfficherTraining() => AfficherChoix(true);
+    public void AfficherTraining()
+    {
+        MenuAudio.JouerSon(TypeSonMenu.Valider);
+        AfficherChoix(true);
+    }
 
-    public void RetourModes() => AfficherChoix(false);
+    public void RetourModes()
+    {
+        MenuAudio.JouerSon(TypeSonMenu.Retour);
+        AfficherChoix(false);
+    }
 
     private void AfficherChoix(bool entrainement)
     {

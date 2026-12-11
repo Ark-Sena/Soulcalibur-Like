@@ -30,6 +30,7 @@ public class ListeCoups : MonoBehaviour, IMoveHandler
     [SerializeField] private Sprite ongletActif;
     [SerializeField] private Sprite ongletInactif;
     [SerializeField] private Scrollbar ascenseur;
+    [SerializeField] private TMP_Text bandeauCommandes;
 
     private int categorie;
     private int selection;
@@ -37,22 +38,37 @@ public class ListeCoups : MonoBehaviour, IMoveHandler
 
     public void Ouvrir()
     {
-        ChoisirCategorie(0);
+        if (bandeauCommandes != null)
+            bandeauCommandes.text = "A = B / Z   ·   B = X / X   ·   K = Y / C   ·   G = A,LT,RT / V   ·   Prises = A+G, B+G";
+        ChoisirCategorie(0, silencieux: true);
     }
 
-    public void ChoisirCategorie(int index)
+    public void ChoisirCategorie(int index) => ChoisirCategorie(index, silencieux: false);
+
+    private void ChoisirCategorie(int index, bool silencieux)
     {
         if (repertoire == null || repertoire.NombreCategories == 0) return;
+        if (!silencieux) MenuAudio.JouerSon(TypeSonMenu.ChangementPage);
 
         categorie = Mathf.Clamp(index, 0, repertoire.NombreCategories - 1);
         selection = 0;
 
-        for (int i = 0; i < onglets.Length; i++)
+        if (onglets != null)
         {
-            if (i >= repertoire.NombreCategories) continue;
-            TMP_Text titre = onglets[i].GetComponentInChildren<TMP_Text>();
-            if (titre != null) titre.text = repertoire.LireCategorie(i).nom;
-            onglets[i].image.sprite = i == categorie ? ongletActif : ongletInactif;
+            for (int i = 0; i < onglets.Length; i++)
+            {
+                Button onglet = onglets[i];
+                if (onglet == null) continue;
+
+                bool disponible = i < repertoire.NombreCategories;
+                onglet.gameObject.SetActive(disponible);
+                if (!disponible) continue;
+
+                TMP_Text titre = onglet.GetComponentInChildren<TMP_Text>();
+                if (titre != null) titre.text = repertoire.LireCategorie(i).nom;
+                if (onglet.image != null)
+                    onglet.image.sprite = i == categorie ? ongletActif : ongletInactif;
+            }
         }
 
         AfficherPage();
@@ -62,6 +78,7 @@ public class ListeCoups : MonoBehaviour, IMoveHandler
     public void ChangerPage(int sens)
     {
         if (lignes == null || lignes.Length == 0) return;
+        MenuAudio.JouerSon(TypeSonMenu.ChangementPage);
 
         int totalPages = NombrePages();
         selection = ((Page + sens + totalPages) % totalPages) * lignes.Length;
@@ -78,6 +95,7 @@ public class ListeCoups : MonoBehaviour, IMoveHandler
         if (index < 0 || index >= coups.Length) return;
 
         selection = index;
+        MenuAudio.JouerSon(TypeSonMenu.Curseur);
         AfficherPage();
         EventSystem.current?.SetSelectedGameObject(gameObject);
     }
@@ -101,6 +119,7 @@ public class ListeCoups : MonoBehaviour, IMoveHandler
 
                 int sens = navigation.moveDir == MoveDirection.Down ? 1 : -1;
                 selection = (selection + sens + totalCoups) % totalCoups;
+                MenuAudio.JouerSon(TypeSonMenu.Curseur);
                 AfficherPage();
                 break;
         }
