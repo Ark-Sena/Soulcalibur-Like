@@ -3,10 +3,11 @@ using UnityEngine;
 
 public class FighterImpactVisual : MonoBehaviour
 {
+    private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+    private static readonly Color CouleurFlash = new Color(2f, 2f, 2f, 1f);
+
     [SerializeField] private Renderer corps;
-    [SerializeField] private Renderer bouclier;
     [SerializeField, Min(0f)] private float dureeFlash = 0.1f;
-    [SerializeField, Min(1f)] private float intensiteBlocage = 3f;
 
     private FighterImpactResolver impacts;
     private MaterialPropertyBlock proprietes;
@@ -22,48 +23,34 @@ public class FighterImpactVisual : MonoBehaviour
     {
         if (impacts == null) return;
         impacts.DegatsRecus += AfficherDegats;
-        impacts.CoupBloque += AfficherBlocage;
     }
 
     public void AfficherDegats()
     {
         if (!isActiveAndEnabled || corps == null) return;
         if (flashCorps != null) StopCoroutine(flashCorps);
-        flashCorps = StartCoroutine(AfficherFlash(corps, "_BaseColor", new Color(2f, 2f, 2f, 1f)));
+        flashCorps = StartCoroutine(FaireClignoterCorps());
     }
 
-    public void AfficherBlocage()
-    {
-        if (!isActiveAndEnabled || bouclier == null) return;
-        // Le shader anime l'onde à partir de l'heure du dernier blocage.
-        bouclier.GetPropertyBlock(proprietes);
-        proprietes.SetFloat("_DebutOnde", Time.time);
-        proprietes.SetFloat("_IntensiteOnde", intensiteBlocage);
-        bouclier.SetPropertyBlock(proprietes);
-    }
-
-    private IEnumerator AfficherFlash(Renderer cible, string propriete, Color couleur)
+    private IEnumerator FaireClignoterCorps()
     {
         proprietes.Clear();
-        proprietes.SetColor(propriete, couleur);
-        cible.SetPropertyBlock(proprietes);
+        proprietes.SetColor(BaseColor, CouleurFlash);
+        corps.SetPropertyBlock(proprietes);
         // L'échéance part de l'impact et suit le temps du jeu, y compris pendant la pause.
         float fin = Time.time + dureeFlash;
         yield return new WaitUntil(() => Time.time >= fin);
-        if (cible != null) cible.SetPropertyBlock(null);
+        if (corps != null) corps.SetPropertyBlock(null);
+        flashCorps = null;
     }
 
     private void OnDisable()
     {
         if (impacts != null)
-        {
             impacts.DegatsRecus -= AfficherDegats;
-            impacts.CoupBloque -= AfficherBlocage;
-        }
 
         StopAllCoroutines();
         flashCorps = null;
         if (corps != null) corps.SetPropertyBlock(null);
-        if (bouclier != null) bouclier.SetPropertyBlock(null);
     }
 }

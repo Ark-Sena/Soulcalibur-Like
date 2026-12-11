@@ -146,9 +146,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FighterImpactVisual
   corps: {fileID: 2380451573513063795}
-  bouclier: {fileID: 3936083211671710988}
   dureeFlash: 0.1
-  intensiteBlocage: 3
 --- !u!143 &4868403429222948755
 CharacterController:
   m_ObjectHideFlags: 0
@@ -4850,6 +4848,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FighterGuardVisual
   garde: {fileID: 4795859655109521327}
   bouclier: {fileID: 3936083211671710988}
+  intensiteBlocage: 3
 --- !u!1 &5278197026422702684
 GameObject:
   m_ObjectHideFlags: 0

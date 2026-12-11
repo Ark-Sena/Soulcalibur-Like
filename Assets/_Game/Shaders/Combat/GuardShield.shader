@@ -2,12 +2,12 @@ Shader "Game/Combat/GuardShield"
 {
     Properties
     {
-        [HDR] _Color ("Couleur", Color) = (0.1, 0.5, 1.5, 0.65)
-        _FresnelPower ("Puissance Fresnel", Range(0.5, 8)) = 3
-        _BaseOpacity ("Opacite centrale", Range(0, 1)) = 0.04
-        _DureeOnde ("Duree de l'onde (s)", Range(0.08, 0.5)) = 0.24
+        [HDR] _Color ("Couleur", Color) = (0.12, 0.45, 0.95, 0.22)
+        _FresnelPower ("Puissance Fresnel", Range(0.5, 8)) = 4.5
+        _BaseOpacity ("Opacite centrale", Range(0, 1)) = 0.01
+        _DureeOnde ("Duree de l'onde (s)", Range(0.08, 0.5)) = 0.28
         [HideInInspector] _DebutOnde ("Dernier blocage", Float) = -100
-        [HideInInspector] _IntensiteOnde ("Intensite du blocage", Float) = 3
+        [HideInInspector] _IntensiteOnde ("Intensite du blocage", Float) = 4.2
     }
     SubShader
     {

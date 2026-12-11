@@ -43,10 +43,14 @@ half4 Frag(Varyings input) : SV_Target
     float fresnel = pow(1.0 - saturate(dot(normalize(input.normalWS), vue)), _FresnelPower);
     half opacite = lerp(_BaseOpacity, _Color.a, fresnel);
     float progression = (_Time.y - _DebutOnde) / max(_DureeOnde, 0.001);
-    float onde = 1.0 - smoothstep(0.025, 0.13, abs(input.distanceImpact - progression));
-    onde *= saturate(1.0 - progression) * step(0, progression);
-    return half4(_Color.rgb + onde * _IntensiteOnde * half3(0.45, 0.75, 1.0),
-        saturate(opacite + 0.7 * onde));
+    float onde = 1.0 - smoothstep(0.025, 0.14, abs(input.distanceImpact - progression));
+    float actif = step(0, progression) * saturate(1.0 - progression);
+    onde *= actif;
+    float flash = pow(actif, 2.5) * fresnel;
+    // Onde et flash blanc-or métallique au blocage pour contraster nettement avec la garde maintenue.
+    half3 couleurBlocage = half3(1.0, 0.94, 0.68);
+    half3 rgb = _Color.rgb + (onde * _IntensiteOnde + flash * (_IntensiteOnde * 0.65)) * couleurBlocage;
+    return half4(rgb, saturate(opacite + 0.80 * onde + 0.45 * flash));
 }
 
 #endif
