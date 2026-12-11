@@ -23,6 +23,7 @@ MonoBehaviour:
     finBoucleEchantillons: 3559402
     volume: 0.45
   musiqueVictoire: {fileID: 8300000, guid: 08aa4c30faa2da741853e51e3b40f15f, type: 3}
+  jingleVersus: {fileID: 8300000, guid: a2b4d44c8f378ac42867120c0c077a04, type: 3}
   volumeMusiqueVictoire: 0.6
   battle: {fileID: 8300000, guid: 678da56515a36734f938cec0dd212a20, type: 3}
   chiffre1: {fileID: 8300000, guid: 337dd1ef9d72fce4488cc2b3b2c63e80, type: 3}
@@ -38,8 +39,6 @@ MonoBehaviour:
   perfect: {fileID: 8300000, guid: f44f67058ace8ff43900c1fcdee0189d, type: 3}
   mitsurugi: {fileID: 8300000, guid: 38229130a392f444bb8ae0a3f6bce115, type: 3}
   wins: {fileID: 8300000, guid: d7921f539120f764ab2c564b3cb13c33, type: 3}
-  youWin: {fileID: 8300000, guid: c32f03d03442705449b67bbdc8886038, type: 3}
-  versus: {fileID: 8300000, guid: f65bbaf2b74090042a4402b0885ad3e3, type: 3}
   volumeAnnonceur: 0.9
   uiCurseur: {fileID: 8300000, guid: ea3dab237a0b2d84a804cd7892fc43e8, type: 3}
   uiValider: {fileID: 8300000, guid: bb50627191acdb245a6a5f805b0b19de, type: 3}
@@ -47,6 +46,9 @@ MonoBehaviour:
   uiPause: {fileID: 8300000, guid: 29d6ce99cd466e5489de2f2b9255d900, type: 3}
   uiChangementPage: {fileID: 8300000, guid: 7b7e3ebee94bab34db6711ed01c6b329, type: 3}
   uiTransition: {fileID: 8300000, guid: 2e6ecc412ed65b042930aea50b953c3e, type: 3}
+  uiChangerCostume: {fileID: 8300000, guid: b9c26ef34c667c44e8e0f561f0074996, type: 3}
+  uiConfirmerSelection: {fileID: 8300000, guid: cd29ed13089433f4494a130cea61ce98, type: 3}
+  uiTransitionApresSelection: {fileID: 8300000, guid: 92d5cc923800cb74e8aab7f0db868623, type: 3}
   volumeMenus: 0.75
   balancementsLame:
   - {fileID: 8300000, guid: e363d8beecb4cab4da72a5bffb747cd9, type: 3}

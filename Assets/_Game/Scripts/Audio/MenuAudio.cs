@@ -9,7 +9,9 @@ public enum TypeSonMenu
     Retour,
     Pause,
     ChangementPage,
-    Transition
+    Transition,
+    ChangerCostume,
+    ConfirmerSelection
 }
 
 // Gère la musique continue des menus et les sons de navigation UI.
@@ -22,10 +24,12 @@ public sealed class MenuAudio : MonoBehaviour
 
     private LecteurMusiqueBoucle lecteurMusique;
     private AudioSource sourceUi;
+    private AudioSource sourceNom;
     private GameObject derniereSelection;
     private bool ignorerProchaineSelection = true;
 
     public static MenuAudio Instance => instance;
+    public BanqueAudioCombat Banque => banque;
 
     private void Awake()
     {
@@ -45,6 +49,9 @@ public sealed class MenuAudio : MonoBehaviour
         sourceUi.playOnAwake = false;
         sourceUi.spatialBlend = 0f;
         sourceUi.ignoreListenerPause = true;
+        sourceNom = gameObject.AddComponent<AudioSource>();
+        sourceNom.playOnAwake = false;
+        sourceNom.spatialBlend = 0f;
 
         SceneManager.sceneLoaded += SurSceneChargee;
         ActualiserMusiquePourScene(SceneManager.GetActiveScene().name);
@@ -70,7 +77,10 @@ public sealed class MenuAudio : MonoBehaviour
     {
         if (banque == null) return;
         if (nomScene == "Battle")
+        {
             lecteurMusique.Arreter();
+            sourceNom.Stop();
+        }
         else
             lecteurMusique.Jouer(banque.musiqueMenu);
     }
@@ -120,6 +130,20 @@ public sealed class MenuAudio : MonoBehaviour
             sourceUi.PlayOneShot(clip, banque.volumeMenus);
     }
 
+    public void ConfirmerPersonnage()
+    {
+        JouerLocal(TypeSonMenu.ConfirmerSelection);
+        if (banque == null || banque.mitsurugi == null) return;
+
+        sourceNom.Stop();
+        sourceNom.clip = banque.mitsurugi;
+        sourceNom.volume = banque.volumeAnnonceur;
+        // Le nom entre après la première attaque du son de confirmation.
+        sourceNom.PlayScheduled(AudioSettings.dspTime + 0.26);
+    }
+
+    public void AttenuerMusique(float facteur) => lecteurMusique.DefinirAttenuation(facteur);
+
     public static AudioClip LireClipMenu(BanqueAudioCombat source, TypeSonMenu type)
     {
         if (source == null) return null;
@@ -131,6 +155,8 @@ public sealed class MenuAudio : MonoBehaviour
             TypeSonMenu.Pause => source.uiPause,
             TypeSonMenu.ChangementPage => source.uiChangementPage,
             TypeSonMenu.Transition => source.uiTransition,
+            TypeSonMenu.ChangerCostume => source.uiChangerCostume,
+            TypeSonMenu.ConfirmerSelection => source.uiConfirmerSelection,
             _ => null
         };
     }

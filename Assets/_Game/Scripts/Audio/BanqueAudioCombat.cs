@@ -27,6 +27,7 @@ public sealed class BanqueAudioCombat : ScriptableObject
         volume = 0.50f
     };
     public AudioClip musiqueVictoire;
+    public AudioClip jingleVersus;
     [Range(0f, 1f)] public float volumeMusiqueVictoire = 0.60f;
 
     [Header("Annonceur")]
@@ -44,8 +45,6 @@ public sealed class BanqueAudioCombat : ScriptableObject
     public AudioClip perfect;
     public AudioClip mitsurugi;
     public AudioClip wins;
-    public AudioClip youWin;
-    public AudioClip versus;
     [Range(0f, 1f)] public float volumeAnnonceur = 0.90f;
 
     [Header("Menus")]
@@ -55,6 +54,9 @@ public sealed class BanqueAudioCombat : ScriptableObject
     public AudioClip uiPause;
     public AudioClip uiChangementPage;
     public AudioClip uiTransition;
+    public AudioClip uiChangerCostume;
+    public AudioClip uiConfirmerSelection;
+    public AudioClip uiTransitionApresSelection;
     [Range(0f, 1f)] public float volumeMenus = 0.75f;
 
     [Header("SFX Arme et combat")]
