@@ -7,6 +7,8 @@ TEXTURE2D(_MaskMap); SAMPLER(sampler_MaskMap);
 TEXTURE2D(_ReflectionMap); SAMPLER(sampler_ReflectionMap);
 CBUFFER_START(UnityPerMaterial)
     float4 _BaseColor;
+    float4 _CouleurVarianteArmure;
+    float _LuminositeVariante;
     float4 _MaterialAmbient, _MaterialDiffuse, _MaterialSpecular;
     float _TevStages, _GXShininess, _AlphaThreshold;
 CBUFFER_END
@@ -90,7 +92,24 @@ Interpolated Vertex(Input vertex)
 
 float4 NativeColour(Interpolated pixel)
 {
-    int4 textureValue = (int4)round(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, pixel.uv) * 255.0);
+    float4 sampleTex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, pixel.uv);
+    // Adaptation prototype pour distinguer J1/J2 sans modifier le maillage 1P :
+    // recolore uniquement les pixels rouges de l'armure en préservant l'or, le métal et le tissu neutre.
+    if (_CouleurVarianteArmure.a > 0.001)
+    {
+        float r = sampleTex.r;
+        float g = sampleTex.g;
+        float b = sampleTex.b;
+        float maxGB = max(g, b);
+        float dominanteRouge = saturate((r - maxGB) * 3.5);
+        float horsOr = saturate((r * 0.72 - g) * 6.0);
+        float masque = dominanteRouge * horsOr * _CouleurVarianteArmure.a;
+        float valeur = saturate(max(r, maxGB) * _LuminositeVariante);
+        float3 teinte = _CouleurVarianteArmure.rgb * valeur;
+        sampleTex.rgb = lerp(sampleTex.rgb, teinte, masque);
+    }
+
+    int4 textureValue = (int4)round(sampleTex * 255.0);
     int4 raster = (int4)round(pixel.raster);
     int3 diffuse = clamp(Product8(raster.rgb, textureValue.rgb, 2), 0, 255);
     int alphaTexture = textureValue.a;

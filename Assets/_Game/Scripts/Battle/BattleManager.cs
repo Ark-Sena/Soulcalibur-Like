@@ -155,7 +155,7 @@ public class BattleManager : MonoBehaviour
             if (victoiresBleues >= 2 || victoiresRouges >= 2)
             {
                 MatchTermine = true;
-                annonceRound = victoiresBleues >= 2 ? "BLEU GAGNE" : "ROUGE GAGNE";
+                annonceRound = victoiresBleues >= 2 ? "JOUEUR 1 GAGNE" : "JOUEUR 2 GAGNE";
                 EtatModifie?.Invoke();
                 yield break;
             }
@@ -211,12 +211,12 @@ public class BattleManager : MonoBehaviour
         if (victoireBleue)
         {
             victoiresBleues++;
-            annonceRound = RingOutSurvenu() ? "RING OUT : POINT BLEU" : "POINT BLEU";
+            annonceRound = RingOutSurvenu() ? "RING OUT : POINT JOUEUR 1" : "POINT JOUEUR 1";
         }
         else if (victoireRouge)
         {
             victoiresRouges++;
-            annonceRound = RingOutSurvenu() ? "RING OUT : POINT ROUGE" : "POINT ROUGE";
+            annonceRound = RingOutSurvenu() ? "RING OUT : POINT JOUEUR 2" : "POINT JOUEUR 2";
         }
         else
         {

@@ -6,6 +6,8 @@ Shader "Soulcalibur/Mitsurugi Native"
         _MaskMap("Masque auxiliaire", 2D) = "white" {}
         _ReflectionMap("Reflet d'origine", 2D) = "black" {}
         [MainColor] _BaseColor("Couleur de l'effet de combat", Color) = (1,1,1,1)
+        [HideInInspector] _CouleurVarianteArmure("Teinte variante d'armure (A=0 inactif)", Color) = (1,1,1,0)
+        [HideInInspector] _LuminositeVariante("Luminosite variante d'armure", Float) = 1
         [HideInInspector] _TevStages("Etages TEV", Float) = 1
         [HideInInspector] _MaterialAmbient("Ambiance du materiau", Vector) = (0,0,0,0)
         [HideInInspector] _MaterialDiffuse("Diffusion du materiau", Vector) = (1,1,1,1)
