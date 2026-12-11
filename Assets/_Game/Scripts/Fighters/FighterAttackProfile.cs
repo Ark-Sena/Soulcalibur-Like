@@ -186,8 +186,6 @@ public sealed class FighterAttackProfile : ScriptableObject
     [SerializeField] private CoupNomme[] autresCoups = Array.Empty<CoupNomme>();
     [SerializeField] private Enchainement[] suites = Array.Empty<Enchainement>();
 
-    public Attaque DeuxiemeHorizontale => deuxiemeHorizontale;
-
     public bool TrouverSuite(CombatAction premier, CombatAction bouton, int tick, out Enchainement suite)
     {
         foreach (Enchainement candidate in suites)

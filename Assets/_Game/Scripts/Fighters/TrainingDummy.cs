@@ -19,9 +19,6 @@ public class TrainingDummy : MonoBehaviour
     private FighterInput commandes;
     private float tempsAvantAttaque;
 
-    public TrainingBehavior Comportement => comportement;
-    public bool GardeAccroupie => gardeAccroupie;
-
     public string LibelleComportement => comportement switch
     {
         TrainingBehavior.Guard => gardeAccroupie ? "Garde basse" : "Garde haute",

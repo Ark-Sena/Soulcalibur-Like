@@ -7,7 +7,9 @@ public class FighterCombatDebug : MonoBehaviour
     [SerializeField] private bool afficherToutesLesZonesAuRepos = true;
     [Tooltip("Groupes de contact à dessiner au repos. Pendant un coup, la frappe en cours a priorité.")]
     [SerializeField] private CombatAction attaqueAVisualiser = CombatAction.Horizontal;
+#pragma warning disable CS0414 // Les libellés de hauteur sont réservés à l’éditeur.
     [SerializeField] private bool afficherHauteurs = true;
+#pragma warning restore CS0414
 
     private void OnDrawGizmos()
     {

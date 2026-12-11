@@ -37,7 +37,6 @@ public class BattleManager : MonoBehaviour
     private List<Behaviour> commandesActivesAuDepart;
     private Arena arene;
 
-    public float TempsRestant => tempsRestant;
     public int SecondesRestantes => Mathf.CeilToInt(tempsRestant);
     public int NumeroRound => numeroRound;
     public int VictoiresBleues => victoiresBleues;
