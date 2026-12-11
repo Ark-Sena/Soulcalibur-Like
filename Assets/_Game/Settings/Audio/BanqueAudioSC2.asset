@@ -1,0 +1,105 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 687e6b1980ed3eb41b40f71f93379c8c, type: 3}
+  m_Name: BanqueAudioSC2
+  m_EditorClassIdentifier: Assembly-CSharp::BanqueAudioCombat
+  musiqueMenu:
+    clip: {fileID: 8300000, guid: a2f35f84a431b1447b1147b7bb070e68, type: 3}
+    debutBoucleEchantillons: 69056
+    finBoucleEchantillons: 729028
+    volume: 0.5
+  musiqueKaminoi:
+    clip: {fileID: 8300000, guid: 6373fa854bfac90499cf37b841c0b1ec, type: 3}
+    debutBoucleEchantillons: 385024
+    finBoucleEchantillons: 3559402
+    volume: 0.45
+  musiqueVictoire: {fileID: 8300000, guid: 08aa4c30faa2da741853e51e3b40f15f, type: 3}
+  volumeMusiqueVictoire: 0.6
+  battle: {fileID: 8300000, guid: 678da56515a36734f938cec0dd212a20, type: 3}
+  chiffre1: {fileID: 8300000, guid: 337dd1ef9d72fce4488cc2b3b2c63e80, type: 3}
+  chiffre2: {fileID: 8300000, guid: fa68c000d94a95940bf9849232c4a7e6, type: 3}
+  chiffre3: {fileID: 8300000, guid: 7cce1d4fd1f891b4eb8acf5d5e74ae36, type: 3}
+  finalBattle: {fileID: 8300000, guid: 4c4a3ffee9a993242a586bf2c331ec76, type: 3}
+  fight: {fileID: 8300000, guid: 1d5b4322ac0cecb49b8a7646bf05c3f5, type: 3}
+  ko: {fileID: 8300000, guid: c2845d502fe10e945ab700b0ce24ec60, type: 3}
+  doubleKo: {fileID: 8300000, guid: 8a3e73326c2224a4096467a661b8450d, type: 3}
+  draw: {fileID: 8300000, guid: 83a2e8a92ab6c4048b85ba49e4abc981, type: 3}
+  ringOut: {fileID: 8300000, guid: 7152a8df6c80f164f81c7775fda74d3e, type: 3}
+  timeOver: {fileID: 8300000, guid: db61c7425864d694aa93dad5bd0e4b41, type: 3}
+  perfect: {fileID: 8300000, guid: f44f67058ace8ff43900c1fcdee0189d, type: 3}
+  mitsurugi: {fileID: 8300000, guid: 38229130a392f444bb8ae0a3f6bce115, type: 3}
+  wins: {fileID: 8300000, guid: d7921f539120f764ab2c564b3cb13c33, type: 3}
+  youWin: {fileID: 8300000, guid: c32f03d03442705449b67bbdc8886038, type: 3}
+  versus: {fileID: 8300000, guid: f65bbaf2b74090042a4402b0885ad3e3, type: 3}
+  volumeAnnonceur: 0.9
+  uiCurseur: {fileID: 8300000, guid: ea3dab237a0b2d84a804cd7892fc43e8, type: 3}
+  uiValider: {fileID: 8300000, guid: bb50627191acdb245a6a5f805b0b19de, type: 3}
+  uiRetour: {fileID: 8300000, guid: ff69b4d3ee91124409d0f01a5dee9e9f, type: 3}
+  uiPause: {fileID: 8300000, guid: 29d6ce99cd466e5489de2f2b9255d900, type: 3}
+  uiChangementPage: {fileID: 8300000, guid: 7b7e3ebee94bab34db6711ed01c6b329, type: 3}
+  uiTransition: {fileID: 8300000, guid: 2e6ecc412ed65b042930aea50b953c3e, type: 3}
+  volumeMenus: 0.75
+  balancementsLame:
+  - {fileID: 8300000, guid: e363d8beecb4cab4da72a5bffb747cd9, type: 3}
+  - {fileID: 8300000, guid: 27dfbec8d006efd47a8f5600f0eea773, type: 3}
+  coupDePied: {fileID: 8300000, guid: 5b57af70132149c419a10d6914d0563f, type: 3}
+  fourreauRelic: {fileID: 8300000, guid: 9892137a8534a8549bd5e400d0c4c311, type: 3}
+  maniementGarde: {fileID: 8300000, guid: 9c26fe3e3f1179941af9ee8ec34622bf, type: 3}
+  imparableFlamme: {fileID: 8300000, guid: a29eea35bfa2ddd44b513e8d67082543, type: 3}
+  impactLameLeger: {fileID: 8300000, guid: c8ccb4085701d744b9199655029b6f62, type: 3}
+  impactLameLourd: {fileID: 8300000, guid: eaaa25590d69db14697279555cb9cc46, type: 3}
+  impactMist: {fileID: 8300000, guid: c7f28855fd6a2ec45badece16fa6fcdd, type: 3}
+  impactPied: {fileID: 8300000, guid: 42b033647e789a64e93e8723ca7b3f95, type: 3}
+  impactVariante: {fileID: 8300000, guid: 8d8603b8919f514418a280d4acd3f930, type: 3}
+  gardeLame: {fileID: 8300000, guid: 501c3ebaa6d9edd43abd8ecc2bd3e199, type: 3}
+  gardePied: {fileID: 8300000, guid: c2864c0f85d9479489b87d3ed9992fa9, type: 3}
+  paradeDeviation: {fileID: 8300000, guid: 2023a1561c84638489a7c9f06332e09e, type: 3}
+  rejetDeviation: {fileID: 8300000, guid: 47b9163c42b1bc74cae6696c9368e169, type: 3}
+  saisie: {fileID: 8300000, guid: 265c48e5d1e29cb4699ed824b76d2ff7, type: 3}
+  dechoppe: {fileID: 8300000, guid: 15e585e136439c64ba5add4361295a51, type: 3}
+  chutesSol:
+  - {fileID: 8300000, guid: 404b5293160698945953ec0ba9cfa454, type: 3}
+  - {fileID: 8300000, guid: 4ab61aaed389d814686cc2f3ddeb1f30, type: 3}
+  volumeCombat: 0.85
+  voixAttaqueLegere:
+  - {fileID: 8300000, guid: 7e716ab17f0683340817dc2421050b67, type: 3}
+  - {fileID: 8300000, guid: 1ca56e1f60c4647429385240bc980377, type: 3}
+  - {fileID: 8300000, guid: 2aaf4950bf754f34792a52c224af9884, type: 3}
+  - {fileID: 8300000, guid: 0d9f83b72c7bdd2488f065c918d0eeec, type: 3}
+  - {fileID: 8300000, guid: d905c172fc5245c46b88b025871cb2e0, type: 3}
+  voixAttaqueLourde:
+  - {fileID: 8300000, guid: 87da7fc661f354f49b9c422bf53ed5ad, type: 3}
+  - {fileID: 8300000, guid: 6f279d8137dbba84d8a8a802160ce842, type: 3}
+  - {fileID: 8300000, guid: fc288f9adce5e014cb8f61fd4e67d0d9, type: 3}
+  - {fileID: 8300000, guid: c31f8c6631525b549ab321045f5b7365, type: 3}
+  - {fileID: 8300000, guid: 0373de9fbd313704884d81f839f0c245, type: 3}
+  voixPostureMist: {fileID: 8300000, guid: fa6fc4ca5b9fce74691311073b40015b, type: 3}
+  voixPostureFullMoon: {fileID: 8300000, guid: 174f0e9b95e611f4d8982704e0074f5c, type: 3}
+  voixParade: {fileID: 8300000, guid: e65392c54d65747439aebd05274fd68b, type: 3}
+  voixProjectionA: {fileID: 8300000, guid: a230afba40d714f43b918930aba283ec, type: 3}
+  voixProjectionB: {fileID: 8300000, guid: b854a367757084d4d85e8e4300c86a81, type: 3}
+  voixDegats:
+  - {fileID: 8300000, guid: 9904d779158ee23418f1fa44eafbf356, type: 3}
+  - {fileID: 8300000, guid: d2b22b201080d9e4caea9516b00e5472, type: 3}
+  - {fileID: 8300000, guid: d3bf1a12d2aaa854f8ef98f625020949, type: 3}
+  - {fileID: 8300000, guid: 12ada5abe55a0854e961ea3539b5d5c2, type: 3}
+  - {fileID: 8300000, guid: 4eb9e5c7b66df474dbc7c7cf68d8d144, type: 3}
+  voixKO: {fileID: 8300000, guid: e044c571f36264844a1342b8417055c5, type: 3}
+  voixIntro:
+  - {fileID: 8300000, guid: 8148b4f1103346046b57224dc85587fc, type: 3}
+  - {fileID: 8300000, guid: 57b453fd6a6efd247929e92422d05abc, type: 3}
+  - {fileID: 8300000, guid: 1559caf5ab0d4ac49b53de0860cecaa1, type: 3}
+  voixVictoire:
+  - {fileID: 8300000, guid: c231931af7f0b85449f9523c2334bc5a, type: 3}
+  - {fileID: 8300000, guid: 4d7f491b1a8d6434a8fdef01ca6d7444, type: 3}
+  - {fileID: 8300000, guid: 3f638779d510259419c06c45ac3a771e, type: 3}
+  volumeVoix: 0.85

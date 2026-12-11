@@ -12,6 +12,7 @@ public class SceneNavigation : MonoBehaviour
 
     private void LancerCombat(GameMode mode, TrainingBehavior? comportement)
     {
+        MenuAudio.JouerSon(TypeSonMenu.Valider);
         GameModeSelection.ModeChoisi = mode;
         GameModeSelection.ComportementChoisi = comportement;
         LoadScene("ArenaSelection");
@@ -19,6 +20,7 @@ public class SceneNavigation : MonoBehaviour
 
     public void LoadScene(string sceneName)
     {
+        MenuAudio.JouerSon(TypeSonMenu.Transition);
         SceneManager.LoadScene(sceneName);
     }
 
