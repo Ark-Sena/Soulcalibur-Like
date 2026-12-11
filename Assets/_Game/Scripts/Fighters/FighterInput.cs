@@ -48,6 +48,16 @@ public class FighterInput : MonoBehaviour
     public CombatAction BoutonAppuye { get; private set; }
     public event Action<CombatAction> AttaqueDemandee;
 
+    // Lecture pour l'historique Practice, indépendante de la reconnaissance des techniques.
+    public TouchesCombat LireBoutonsAppuyes()
+    {
+        if (!isActiveAndEnabled || commandesMannequin || actionsCombat == null || Time.timeScale == 0f)
+            return TouchesCombat.Aucune;
+
+        return ConstruireMasqueTouches(actionHorizontal.WasPressedThisFrame(), actionVertical.WasPressedThisFrame(),
+            actionKick.WasPressedThisFrame(), actionGarde.WasPressedThisFrame());
+    }
+
     private bool VersArriere => mouvement != null && mouvement.EstVersArriere(Deplacement.x);
 
     private void Awake()
