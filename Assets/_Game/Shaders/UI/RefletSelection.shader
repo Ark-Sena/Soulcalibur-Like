@@ -24,6 +24,8 @@ Shader "Game/UI/RefletSelection"
 
             TEXTURE2D(_MainTex);
             SAMPLER(sampler_MainTex);
+            // Le temps de jeu reste figé pendant la pause.
+            float _TempsRefletPausePAL;
             CBUFFER_START(UnityPerMaterial)
                 float _Largeur, _Vitesse, _Intensite;
             CBUFFER_END
@@ -54,7 +56,7 @@ Shader "Game/UI/RefletSelection"
             half4 Frag(Sommets i) : SV_Target
             {
                 half4 metal = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv);
-                float centre = frac(_Time.y * _Vitesse) * 1.8 - 0.35;
+                float centre = frac((_Time.y + _TempsRefletPausePAL) * _Vitesse) * 1.8 - 0.35;
                 float distanceBande = abs(i.uv.x + i.uv.y * 0.17 - centre);
                 float bande = 1.0 - smoothstep(0.0, _Largeur, distanceBande);
                 // Le fond sombre de la plaque garde sa lisibilité sous le libellé.

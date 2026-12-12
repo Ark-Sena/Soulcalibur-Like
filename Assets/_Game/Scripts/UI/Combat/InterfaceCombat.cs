@@ -1,7 +1,6 @@
 using System.Collections;
 using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 public class InterfaceCombat : MonoBehaviour
@@ -24,10 +23,7 @@ public class InterfaceCombat : MonoBehaviour
     [SerializeField] private Color couleurTempsAlerte = new Color(1f, 0.32f, 0.24f, 1f);
 
     [Header("Fin du Versus")]
-    [SerializeField] private GameObject panneauResultat;
-    [SerializeField] private TMP_Text resultat;
-    [SerializeField] private Button boutonRevanche;
-    [SerializeField] private EventSystem systemeEvenements;
+    [SerializeField] private PanneauResultat vueResultat;
 
     private bool combatActifPrecedent;
     private bool etatInitialise;
@@ -70,22 +66,16 @@ public class InterfaceCombat : MonoBehaviour
 
     private void ActualiserAffichage()
     {
+        if (gestionnaire.MatchTermine && vueResultat != null)
+        {
+            gameObject.SetActive(false);
+            vueResultat.Afficher(gestionnaire);
+            return;
+        }
+
         ActualiserChrono();
         ActualiserMarqueurs(marqueursBleus, gestionnaire.VictoiresBleues);
         ActualiserMarqueurs(marqueursRouges, gestionnaire.VictoiresRouges);
-
-        if (gestionnaire.MatchTermine && panneauResultat != null && !panneauResultat.activeSelf)
-        {
-            if (animationAnnonce != null) StopCoroutine(animationAnnonce);
-            animationAnnonce = null;
-            annonceTemporaire = false;
-            resultat.text = $"{gestionnaire.MessageRound}\n{gestionnaire.VictoiresBleues} - {gestionnaire.VictoiresRouges}";
-            if (texteRound != null) texteRound.gameObject.SetActive(false);
-            panneauResultat.SetActive(true);
-            systemeEvenements.sendNavigationEvents = true;
-            systemeEvenements.SetSelectedGameObject(boutonRevanche.gameObject);
-            return;
-        }
 
         ActualiserAnnonceRound();
     }
@@ -219,7 +209,7 @@ public class InterfaceCombat : MonoBehaviour
         texteRound.color = couleur;
     }
 
-    private static void ActualiserMarqueurs(Image[] marqueurs, int victoires)
+    internal static void ActualiserMarqueurs(Image[] marqueurs, int victoires)
     {
         if (marqueurs == null) return;
         for (int i = 0; i < marqueurs.Length; i++)

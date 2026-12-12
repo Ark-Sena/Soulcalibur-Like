@@ -9,6 +9,7 @@ using UnityEngine.UI;
 public class BattlePauseMenu : MonoBehaviour
 {
     [SerializeField] private GameObject affichageCombat;
+    [SerializeField] private GameObject voilePause;
     [SerializeField] private GameObject panneauPause;
     [SerializeField] private Button boutonReprendre;
     [SerializeField] private EventSystem systemeEvenements;
@@ -26,7 +27,10 @@ public class BattlePauseMenu : MonoBehaviour
     [SerializeField] private TMP_Text texteMannequin;
     [SerializeField] private PanneauOptions panneauOptions;
     [SerializeField] private Button boutonOptions;
+    [SerializeField] private Button boutonRetourMenu;
 
+    private static readonly int TempsRefletPause = Shader.PropertyToID("_TempsRefletPausePAL");
+    private float debutPause;
     private bool enPause;
     private float vitesseAvantPause = 1f;
     public bool EnPause => enPause;
@@ -36,15 +40,27 @@ public class BattlePauseMenu : MonoBehaviour
         if (boutonListeCoups != null)
             boutonListeCoups.gameObject.SetActive(true);
 
-        bool training = GameModeSelection.ModeChoisi == GameMode.Training;
+        bool training = GameModeSelection.ModeChoisi == GameMode.Training && mannequin != null;
         if (boutonMannequin != null)
-            boutonMannequin.gameObject.SetActive(training && mannequin != null);
+            boutonMannequin.gameObject.SetActive(training);
+
+        if (!training)
+        {
+            Navigation options = boutonOptions.navigation;
+            options.selectOnDown = boutonRetourMenu;
+            boutonOptions.navigation = options;
+            Navigation retour = boutonRetourMenu.navigation;
+            retour.selectOnUp = boutonOptions;
+            boutonRetourMenu.navigation = retour;
+        }
 
         ActualiserLibelleMannequin();
     }
 
     private void Update()
     {
+        if (enPause)
+            Shader.SetGlobalFloat(TempsRefletPause, Time.unscaledTime - debutPause);
         if (TransitionScene.EnCours) return;
         bool pause = actionPause.action.WasPerformedThisFrame();
         bool retour = actionRetour.action.WasPerformedThisFrame();
@@ -67,10 +83,12 @@ public class BattlePauseMenu : MonoBehaviour
     {
         if (enPause || gestionnaire.MatchTermine || TransitionScene.EnCours) return;
         vitesseAvantPause = Time.timeScale;
+        debutPause = Time.unscaledTime;
         enPause = true;
         Time.timeScale = 0f;
         MenuAudio.JouerSon(TypeSonMenu.Pause);
         affichageCombat.SetActive(false);
+        voilePause.SetActive(true);
         panneauPause.SetActive(true);
         if (panneauCommandes != null) panneauCommandes.gameObject.SetActive(false);
         if (panneauOptions != null) panneauOptions.gameObject.SetActive(false);
@@ -103,11 +121,7 @@ public class BattlePauseMenu : MonoBehaviour
         MenuAudio.JouerSon(TypeSonMenu.Valider);
         panneauPause.SetActive(false);
         if (listeCoups != null) listeCoups.gameObject.SetActive(false);
-        panneauCommandes.gameObject.SetActive(true);
-        panneauCommandes.ActualiserTextes();
-        Button boutonRetour = panneauCommandes.GetComponentInChildren<Button>();
-        if (boutonRetour != null)
-            systemeEvenements.SetSelectedGameObject(boutonRetour.gameObject);
+        panneauCommandes.Ouvrir();
     }
 
     public void FermerCommandes()
@@ -148,9 +162,11 @@ public class BattlePauseMenu : MonoBehaviour
     {
         if (!enPause || TransitionScene.EnCours) return;
         enPause = false;
+        Shader.SetGlobalFloat(TempsRefletPause, 0f);
         Time.timeScale = vitesseAvantPause;
         MenuAudio.JouerSon(TypeSonMenu.Retour);
         panneauPause.SetActive(false);
+        voilePause.SetActive(false);
         if (listeCoups != null) listeCoups.gameObject.SetActive(false);
         if (panneauCommandes != null) panneauCommandes.gameObject.SetActive(false);
         if (panneauOptions != null) panneauOptions.gameObject.SetActive(false);
@@ -173,6 +189,7 @@ public class BattlePauseMenu : MonoBehaviour
     private void OnDisable()
     {
         if (!enPause) return;
+        Shader.SetGlobalFloat(TempsRefletPause, 0f);
         enPause = false;
         Time.timeScale = 1f;
     }
