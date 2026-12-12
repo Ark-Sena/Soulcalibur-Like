@@ -18,9 +18,8 @@ public sealed class ArenaSelectionMenu : MonoBehaviour
     public void ChoisirArene(Arena arene)
     {
         if (TransitionScene.EnCours || arene == null) return;
-        bool versus = GameModeSelection.ModeChoisi == GameMode.Versus;
         GameModeSelection.AreneChoisie = arene;
-        if (TransitionScene.Charger("Battle", versus ? presentationVersus : null, arene.NomArene))
+        if (TransitionScene.Charger("Battle", presentationVersus, arene.NomArene))
             MenuAudio.JouerSon(TypeSonMenu.ConfirmerSelection);
     }
 

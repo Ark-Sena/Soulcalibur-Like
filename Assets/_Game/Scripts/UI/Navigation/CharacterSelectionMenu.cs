@@ -19,11 +19,17 @@ public sealed class CharacterSelectionMenu : MonoBehaviour
     [SerializeField] private FighterPaletteVisual apercuJoueur1;
     [SerializeField] private FighterPaletteVisual apercuJoueur2;
 
+    [Header("Entrée des combattants")]
+    [SerializeField] private RectTransform cadreJoueur1;
+    [SerializeField] private RectTransform cadreJoueur2;
+    [SerializeField, Min(0.05f)] private float dureeEntree = 0.55f;
+
     private void Start()
     {
         mode.text = SceneNavigation.LibelleMode("  -  ");
         titreJoueur2.text = GameModeSelection.ModeChoisi == GameMode.Training ? "MANNEQUIN" : "JOUEUR 2";
         Actualiser();
+        StartCoroutine(EntreeDuoUI.Glisser(cadreJoueur1, cadreJoueur2, 0f, dureeEntree));
     }
 
     private void Update()

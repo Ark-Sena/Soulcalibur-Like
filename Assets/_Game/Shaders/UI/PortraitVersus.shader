@@ -3,6 +3,7 @@ Shader "Game/UI/PortraitVersus"
     Properties
     {
         [PerRendererData] _MainTex ("Aperçu", 2D) = "white" {}
+        [ToggleUI] _FonduBas ("Fondu du buste", Float) = 1
     }
     SubShader
     {
@@ -21,6 +22,9 @@ Shader "Game/UI/PortraitVersus"
 
             TEXTURE2D(_MainTex);
             SAMPLER(sampler_MainTex);
+            CBUFFER_START(UnityPerMaterial)
+                half _FonduBas;
+            CBUFFER_END
 
             struct Attributs
             {
@@ -50,7 +54,7 @@ Shader "Game/UI/PortraitVersus"
                 half4 portrait = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv);
                 // La caméra efface en noir transparent. L'alpha des matériaux GX sert aussi aux reflets.
                 half couverture = max(portrait.a, max(portrait.r, max(portrait.g, portrait.b)));
-                half fonduBas = smoothstep(0.065h, 0.28h, i.uv.y);
+                half fonduBas = lerp(1.0h, smoothstep(0.065h, 0.28h, i.uv.y), _FonduBas);
                 return half4(portrait.rgb, saturate(couverture * 255.0h) * fonduBas) * i.couleur;
             }
             ENDHLSL
