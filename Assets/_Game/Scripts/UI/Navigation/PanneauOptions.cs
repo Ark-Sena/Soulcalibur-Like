@@ -8,6 +8,7 @@ public sealed class PanneauOptions : MonoBehaviour
     [SerializeField] private TMP_Text valeurFps;
     [SerializeField] private TMP_Text valeurVSync;
     [SerializeField] private TMP_Text valeurVibrations;
+    [SerializeField] private TMP_Text informationVSync;
     [SerializeField] private Button premiereOption;
     [SerializeField] private CanvasGroup ligneFps;
     [SerializeField] private Button boutonVSync;
@@ -54,7 +55,12 @@ public sealed class PanneauOptions : MonoBehaviour
     {
         bool vsync = ParametresJeu.VSync;
         premiereOption.interactable = !vsync;
-        ligneFps.alpha = vsync ? 0.55f : 1f;
+        // Un clic sur la ligne grisée doit laisser le focus sur l'option courante.
+        ligneFps.blocksRaycasts = !vsync;
+        ligneFps.alpha = vsync ? 0.48f : 1f;
+        informationVSync.text = vsync
+            ? "Désactivez la VSync pour régler la limite FPS."
+            : "La limite FPS s'applique quand la VSync est désactivée.";
 
         Navigation navigationVSync = boutonVSync.navigation;
         navigationVSync.selectOnUp = vsync ? boutonRetour : premiereOption;

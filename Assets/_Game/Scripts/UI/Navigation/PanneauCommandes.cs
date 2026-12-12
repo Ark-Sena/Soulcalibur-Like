@@ -1,68 +1,116 @@
-using System.Text;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
-// Affiche un récapitulatif lisible des commandes (Manette Xbox et Clavier J1/J2) depuis l'InputActionAsset.
 [DisallowMultipleComponent]
 public sealed class PanneauCommandes : MonoBehaviour
 {
-    [SerializeField] private InputActionAsset actionsEntree;
-    [SerializeField] private TMP_Text texteXbox;
-    [SerializeField] private TMP_Text texteClavier;
-    [SerializeField] private TMP_Text texteBases;
-
-    private void OnEnable() => ActualiserTextes();
-
-    public void ActualiserTextes()
+    [System.Serializable]
+    private class Ligne
     {
-        if (texteXbox != null)
-        {
-            var sb = new StringBuilder();
-            sb.AppendLine("<b>MANETTE XBOX (J1 & J2)</b>");
-            sb.AppendLine("Déplacement (8-Way Run) : Stick gauche / Croix");
-            sb.AppendLine($"A - Horizontale : {LireTouche("Player", "Horizontal", "Gamepad", "B")}");
-            sb.AppendLine($"B - Verticale : {LireTouche("Player", "Vertical", "Gamepad", "X")}");
-            sb.AppendLine($"K - Coup de pied : {LireTouche("Player", "Kick", "Gamepad", "Y")}");
-            sb.AppendLine($"G - Garde : {LireTouche("Player", "Guard", "Gamepad", "A / LT / RT")}");
-            sb.AppendLine("Pause : Start");
-            sb.Append("<size=85%>Valider : A / Entrée - Retour : B / Échap</size>");
-            texteXbox.text = sb.ToString();
-        }
+        public TMP_Text action;
+        public TMP_Text joueur1;
+        public TMP_Text joueur2;
+    }
 
-        if (texteClavier != null)
-        {
-            var sb = new StringBuilder();
-            sb.AppendLine("<b>CLAVIER (J1 / J2)</b>");
-            sb.AppendLine("Déplacement : ZQSD (WASD)  /  Flèches");
-            sb.AppendLine($"A - Horizontale : {LireTouche("Player", "Horizontal", "Keyboard&Mouse", "Z")}  /  {LireTouche("PlayerRed", "Horizontal", "Keyboard&Mouse", "Pavé 1")}");
-            sb.AppendLine($"B - Verticale : {LireTouche("Player", "Vertical", "Keyboard&Mouse", "X")}  /  {LireTouche("PlayerRed", "Vertical", "Keyboard&Mouse", "Pavé 2")}");
-            sb.AppendLine($"K - Coup de pied : {LireTouche("Player", "Kick", "Keyboard&Mouse", "C")}  /  {LireTouche("PlayerRed", "Kick", "Keyboard&Mouse", "Pavé 3")}");
-            sb.AppendLine($"G - Garde : {LireTouche("Player", "Guard", "Keyboard&Mouse", "V")}  /  {LireTouche("PlayerRed", "Guard", "Keyboard&Mouse", "Pavé 0")}");
-            sb.Append("Pause : Échap");
-            texteClavier.text = sb.ToString();
-        }
+    [SerializeField] private InputActionAsset actionsEntree;
+    [SerializeField] private Button[] onglets;
+    [SerializeField] private Sprite ongletActif;
+    [SerializeField] private Sprite ongletInactif;
+    [SerializeField] private Button retour;
+    [SerializeField] private Ligne[] lignes;
 
-        if (texteBases != null)
+    private int page;
+
+    public void Ouvrir()
+    {
+        gameObject.SetActive(true);
+        Afficher(0);
+        EventSystem.current.SetSelectedGameObject(onglets[0].gameObject);
+    }
+
+    // Les boutons gèrent les directions, la répétition et le clic via l'EventSystem.
+    private void LateUpdate()
+    {
+        GameObject selection = EventSystem.current.currentSelectedGameObject;
+        for (int i = 0; i < onglets.Length; i++)
         {
-            texteBases.text =
-                "<b>BASES SOULCALIBUR II</b>   " +
-                "Garde basse : Bas + G (bloque Bas, esquive Haut)   -   " +
-                "Projections : A+G ou B+G   -   " +
-                "Déchoppe : A ou B   -   " +
-                "Ukemi : G + Direction en chute";
+            if (i != page && onglets[i].gameObject == selection)
+            {
+                MenuAudio.JouerSon(TypeSonMenu.ChangementPage);
+                Afficher(i);
+                return;
+            }
         }
     }
 
-    private string LireTouche(string mapNom, string actionNom, string groupe, string secours)
+    private void Afficher(int index)
     {
-        if (actionsEntree == null) return secours;
-        InputActionMap map = actionsEntree.FindActionMap(mapNom, false);
-        InputAction action = map?.FindAction(actionNom, false);
-        if (action == null) return secours;
+        page = index;
+        for (int i = 0; i < onglets.Length; i++)
+            onglets[i].GetComponent<Image>().sprite = i == page ? ongletActif : ongletInactif;
 
-        string affichage = action.GetBindingDisplayString(
-            InputBinding.DisplayStringOptions.DontIncludeInteractions, group: groupe);
-        return string.IsNullOrWhiteSpace(affichage) ? secours : affichage;
+        Navigation navigation = retour.navigation;
+        navigation.selectOnUp = navigation.selectOnDown = onglets[page];
+        navigation.selectOnLeft = onglets[page].navigation.selectOnLeft;
+        navigation.selectOnRight = onglets[page].navigation.selectOnRight;
+        retour.navigation = navigation;
+
+        if (page == 2)
+        {
+            Ecrire(0, "Situation", "Commande");
+            Ecrire(1, "Garde haute", "G  -  Bloque les coups hauts et moyens");
+            Ecrire(2, "Garde basse", "Bas + G  -  Bloque les coups bas");
+            Ecrire(3, "Esquive", "Accroupissez-vous sous un coup haut");
+            Ecrire(4, "Projection", "A + G ou B + G");
+            Ecrire(5, "Déchoppe", "A ou B selon la projection");
+            Ecrire(6, "Ukemi", "G + direction pendant la chute");
+            return;
+        }
+
+        Ecrire(0, "Action", page == 0 ? "Manette J1 et J2" : "Clavier J1", page == 0 ? null : "Clavier J2");
+        Commande(1, "Déplacement", "Move");
+        Commande(2, "A  -  Horizontale", "Horizontal");
+        Commande(3, "B  -  Verticale", "Vertical");
+        Commande(4, "K  -  Coup de pied", "Kick");
+        Commande(5, "G  -  Garde", "Guard");
+        Commande(6, "Pause", "Pause");
+    }
+
+    private void Commande(int ligne, string nom, string action)
+    {
+        if (page == 0)
+            Ecrire(ligne, nom, Touche("Player", action, "Gamepad"));
+        else
+            Ecrire(ligne, nom, Touche("Player", action, "Keyboard&Mouse"),
+                Touche("PlayerRed", action, "Keyboard&Mouse"));
+    }
+
+    private string Touche(string joueur, string action, string groupe)
+    {
+        string carte = action == "Pause" ? "UI" : joueur;
+        string touche = actionsEntree.FindAction($"{carte}/{action}", true)
+            .GetBindingDisplayString(InputBinding.DisplayStringOptions.DontIncludeInteractions, group: groupe);
+        if (string.IsNullOrWhiteSpace(touche)) return "-";
+
+        return touche switch
+        {
+            "Up/Left/Down/Right" => "Flèches",
+            "Esc" or "Escape" => "Échap",
+            _ => touche.Replace(" | ", " / ").Replace("LS", "Stick gauche")
+                .Replace("D-Pad", "Croix").Replace("Num ", "Pavé ")
+        };
+    }
+
+    private void Ecrire(int index, string action, string valeur, string seconde = null)
+    {
+        Ligne ligne = lignes[index];
+        ligne.action.text = action;
+        ligne.joueur1.text = valeur;
+        ligne.joueur2.gameObject.SetActive(seconde != null);
+        ligne.joueur2.text = seconde ?? string.Empty;
+        ligne.joueur1.rectTransform.anchorMax = new Vector2(seconde == null ? 0.98f : 0.67f, 1f);
     }
 }

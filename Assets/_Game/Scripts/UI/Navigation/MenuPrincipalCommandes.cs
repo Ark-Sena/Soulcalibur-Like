@@ -10,7 +10,6 @@ public sealed class MenuPrincipalCommandes : MonoBehaviour
     [SerializeField] private GameObject panneauPrincipal;
     [SerializeField] private PanneauCommandes panneauCommandes;
     [SerializeField] private Button boutonCommandes;
-    [SerializeField] private Button boutonFermerCommandes;
     [SerializeField] private InputActionReference actionRetour;
     [SerializeField] private PanneauOptions panneauOptions;
     [SerializeField] private Button boutonOptions;
@@ -27,8 +26,8 @@ public sealed class MenuPrincipalCommandes : MonoBehaviour
     public void OuvrirCommandes()
     {
         if (panneauCommandes == null || TransitionScene.EnCours) return;
-        Ouvrir(panneauCommandes.gameObject, boutonFermerCommandes);
-        panneauCommandes.ActualiserTextes();
+        MasquerMenu();
+        panneauCommandes.Ouvrir();
     }
 
     public void FermerCommandes()
@@ -40,7 +39,9 @@ public sealed class MenuPrincipalCommandes : MonoBehaviour
     public void OuvrirOptions()
     {
         if (panneauOptions == null || TransitionScene.EnCours) return;
-        Ouvrir(panneauOptions.gameObject, panneauOptions.PremiereOption);
+        MasquerMenu();
+        panneauOptions.gameObject.SetActive(true);
+        EventSystem.current?.SetSelectedGameObject(panneauOptions.PremiereOption.gameObject);
     }
 
     public void FermerOptions()
@@ -49,13 +50,10 @@ public sealed class MenuPrincipalCommandes : MonoBehaviour
         Fermer(panneauOptions.gameObject, boutonOptions);
     }
 
-    private void Ouvrir(GameObject panneau, Button selection)
+    private void MasquerMenu()
     {
         MenuAudio.JouerSon(TypeSonMenu.Valider);
         if (panneauPrincipal != null) panneauPrincipal.SetActive(false);
-        panneau.SetActive(true);
-        if (selection != null)
-            EventSystem.current?.SetSelectedGameObject(selection.gameObject);
     }
 
     private void Fermer(GameObject panneau, Button selection)
