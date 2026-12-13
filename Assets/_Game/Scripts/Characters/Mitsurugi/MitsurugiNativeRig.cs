@@ -6,7 +6,9 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public sealed class MitsurugiNativeRig : MonoBehaviour
 {
-    public const float NativeStep = 1f / 50f;
+    private const float PasNatif = 1f / 50f;
+    private const float SeuilVitesseCarree = 0.0025f;
+    private const float AmortissementVitesse = 0.1f;
 
     private static readonly WaitForFixedUpdate ApresAnimation = new();
 
@@ -75,6 +77,11 @@ public sealed class MitsurugiNativeRig : MonoBehaviour
         mouvement = GetComponentInParent<FighterMovement>();
         moteur = GetComponentInParent<FighterMotor>();
         if (moteur != null) moteur.Repositionne += ReinitialiserSortieRing;
+        if (surface == null || animator == null)
+        {
+            enabled = false;
+            return;
+        }
         os = surface.bones;
         precedente = new Pose[os.Length];
         courante = new Pose[os.Length];
@@ -89,9 +96,9 @@ public sealed class MitsurugiNativeRig : MonoBehaviour
         AlignerSurLesAppuis();
 
         Vector2 vitesse = mouvement != null && mouvement.isActiveAndEnabled ? mouvement.VitesseAnimation : Vector2.zero;
-        vitesse = vitesse.sqrMagnitude < 0.0025f ? Vector2.zero : Vector2.ClampMagnitude(vitesse, 1f);
-        animator.SetFloat(ParamLateral, vitesse.x, 0.1f, NativeStep);
-        animator.SetFloat(ParamAvance, vitesse.y, 0.1f, NativeStep);
+        if (vitesse.sqrMagnitude < SeuilVitesseCarree) vitesse = Vector2.zero;
+        animator.SetFloat(ParamLateral, vitesse.x, AmortissementVitesse, PasNatif);
+        animator.SetFloat(ParamAvance, vitesse.y, AmortissementVitesse, PasNatif);
         animator.SetInteger(ParamPas, mouvement != null ? (int)mouvement.PasActuel : 0);
         animator.SetInteger(ParamProjection, projection != null ? (int)projection.EtatAnimator : 0);
         animator.SetInteger(ParamSol, sol != null ? sol.EtatAnimator : 0);
@@ -152,7 +159,7 @@ public sealed class MitsurugiNativeRig : MonoBehaviour
         if (combat.NumeroAttaque == derniereAttaque) return;
 
         derniereAttaque = combat.NumeroAttaque;
-        animator.SetFloat(ParamVitesseAttaque, 1f / Mathf.Max(NativeStep, combat.DureeAttaque));
+        animator.SetFloat(ParamVitesseAttaque, 1f / Mathf.Max(PasNatif, combat.DureeAttaque));
         CombatAction typeAttaque = combat.DeuxiemeHorizontale ? CombatAction.HorizontaleSuite : combat.AttaqueActuelle;
         animator.SetInteger(ParamTypeAttaque, (int)typeAttaque);
         animator.SetTrigger(ParamNouvelleAttaque);

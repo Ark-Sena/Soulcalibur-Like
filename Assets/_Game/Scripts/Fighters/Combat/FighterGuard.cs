@@ -47,6 +47,7 @@ public class FighterGuard : MonoBehaviour
 
     private void Awake() => TrouverReferences();
 
+    // Règles High/Mid/Low : garde haute bloque High et Mid, garde basse bloque Low, Special est bloqué par les deux.
     public static bool PeutBloquer(PostureGarde posture, AttackHeight hauteur)
     {
         if (hauteur == AttackHeight.Special) return posture != PostureGarde.Aucune;

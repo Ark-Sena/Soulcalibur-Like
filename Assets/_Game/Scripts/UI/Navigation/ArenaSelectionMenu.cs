@@ -8,24 +8,27 @@ public sealed class ArenaSelectionMenu : MonoBehaviour
     [SerializeField] private InputActionReference actionRetour;
     [SerializeField] private VueVersus presentationVersus;
 
-    private void Start() => texteMode.text = SceneNavigation.LibelleMode("\n");
+    private void Start()
+    {
+        if (texteMode != null) texteMode.text = SceneNavigation.LibelleMode("\n");
+    }
 
     private void Update()
     {
-        if (actionRetour.action.WasPerformedThisFrame()) Retour();
+        if (actionRetour != null && actionRetour.action != null && actionRetour.action.WasPerformedThisFrame()) Retour();
     }
 
     public void ChoisirArene(Arena arene)
     {
         if (TransitionScene.EnCours || arene == null) return;
         GameModeSelection.AreneChoisie = arene;
-        if (TransitionScene.Charger("Battle", presentationVersus, arene.NomArene))
+        if (TransitionScene.Charger(ScenesJeu.Battle, presentationVersus, arene.NomArene))
             MenuAudio.JouerSon(TypeSonMenu.ConfirmerSelection);
     }
 
     public void Retour()
     {
-        if (TransitionScene.Charger("CharacterSelection"))
+        if (TransitionScene.Charger(ScenesJeu.CharacterSelection))
             MenuAudio.JouerSon(TypeSonMenu.Retour);
     }
 }

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-// Observe BattleManager pour rythmer la musique de Kaminoi, l'annonceur SCII et les sons de pause.
+// Observe BattleManager pour rythmer la musique de l'arène, l'annonceur et les sons de pause.
 [DisallowMultipleComponent]
 public sealed class BattleAudio : MonoBehaviour
 {
@@ -12,6 +12,7 @@ public sealed class BattleAudio : MonoBehaviour
     private sealed class PisteAnnonce
     {
         public AudioSource Source;
+        public double DebutDsp;
         public double FinDsp;
     }
 
@@ -25,6 +26,7 @@ public sealed class BattleAudio : MonoBehaviour
     private readonly List<PisteAnnonce> pistesAnnonceur = new();
     private AudioSource sourceUi;
     private double finDerniereAnnonce;
+    private double? debutPauseDsp;
     private bool combatActifPrecedent;
     private int roundAnnonce;
     private bool matchTermineAnnonce;
@@ -33,6 +35,9 @@ public sealed class BattleAudio : MonoBehaviour
     private int dernierIndexVictoire = -1;
     private GameObject derniereSelectionUi;
     private bool etaitEnMenuUi;
+
+    private double HeureAnnonce => debutPauseDsp ?? AudioSettings.dspTime;
+    public float TempsAnnonceRestant => Mathf.Max(0f, (float)(finDerniereAnnonce - HeureAnnonce));
 
     private void Awake()
     {
@@ -52,8 +57,13 @@ public sealed class BattleAudio : MonoBehaviour
 
     private void Start()
     {
-        if (banque != null)
-            lecteurMusique.Jouer(banque.musiqueKaminoi);
+        if (banque == null) return;
+        Arena arene = TryGetComponent(out BattleArenaLoader chargeur)
+            ? chargeur.AreneSelectionnee
+            : GameModeSelection.AreneChoisie;
+        lecteurMusique.Jouer(arene != null && arene.Musique.clip != null
+            ? arene.Musique
+            : banque.musiqueKaminoi);
     }
 
     private void OnDisable()
@@ -67,11 +77,17 @@ public sealed class BattleAudio : MonoBehaviour
             piste.FinDsp = 0;
         }
         finDerniereAnnonce = 0;
+        debutPauseDsp = null;
     }
 
     private void Update()
     {
         bool enPause = Time.timeScale == 0f;
+        if (enPause && !debutPauseDsp.HasValue)
+            SuspendreAnnonces();
+        else if (!enPause && debutPauseDsp.HasValue && !TransitionScene.EnCours)
+            ReprendreAnnonces(debutPauseDsp.Value);
+
         if (lecteurMusique != null)
             lecteurMusique.DefinirAttenuation(enPause ? facteurVolumePause : 1f);
 
@@ -96,7 +112,7 @@ public sealed class BattleAudio : MonoBehaviour
         if (selection != derniereSelectionUi)
         {
             derniereSelectionUi = selection;
-            if (selection != null)
+            if (selection != null && !MenuAudio.CurseurIgnoreCetteFrame)
                 JouerSonMenu(TypeSonMenu.Curseur);
         }
     }
@@ -198,7 +214,7 @@ public sealed class BattleAudio : MonoBehaviour
         else principal = banque.ko;
 
         AudioClip complement = null;
-        if (gestionnaire.MessageRound == "ÉGALITÉ" && !fin.Ko)
+        if (fin.Egalite && !fin.Ko)
             complement = banque.draw;
         else if (fin.VictoireParfaite)
             complement = banque.perfect;
@@ -215,9 +231,42 @@ public sealed class BattleAudio : MonoBehaviour
         JouerSequenceAnnonce(banque.volumeAnnonceur, banque.mitsurugi, banque.wins, replique);
     }
 
-    private void JouerSequenceAnnonce(float volume, params AudioClip[] clips)
+    private void SuspendreAnnonces()
     {
         double maintenant = AudioSettings.dspTime;
+        debutPauseDsp = maintenant;
+        foreach (PisteAnnonce piste in pistesAnnonceur)
+        {
+            if (piste.FinDsp <= maintenant) continue;
+
+            // L'horloge audio continue pour le menu. Annuler les départs futurs uniquement.
+            if (piste.DebutDsp >= maintenant) piste.Source.Stop();
+            else piste.Source.Pause();
+        }
+    }
+
+    private void ReprendreAnnonces(double debutPause)
+    {
+        double dureePause = AudioSettings.dspTime - debutPause;
+        debutPauseDsp = null;
+        if (finDerniereAnnonce <= debutPause) return;
+
+        finDerniereAnnonce += dureePause;
+        foreach (PisteAnnonce piste in pistesAnnonceur)
+        {
+            if (piste.FinDsp <= debutPause) continue;
+
+            bool aProgrammer = piste.DebutDsp >= debutPause;
+            piste.DebutDsp += dureePause;
+            piste.FinDsp += dureePause;
+            if (aProgrammer) piste.Source.PlayScheduled(piste.DebutDsp);
+            else piste.Source.UnPause();
+        }
+    }
+
+    private void JouerSequenceAnnonce(float volume, params AudioClip[] clips)
+    {
+        double maintenant = HeureAnnonce;
         // Une nouvelle annonce attend la fin de la précédente, même si le combat a déjà repris.
         double instant = Math.Max(maintenant + DelaiPlanification, finDerniereAnnonce);
         foreach (AudioClip clip in clips)
@@ -227,7 +276,8 @@ public sealed class BattleAudio : MonoBehaviour
             PisteAnnonce piste = ObtenirPisteLibre(maintenant);
             piste.Source.clip = clip;
             piste.Source.volume = volume;
-            piste.Source.PlayScheduled(instant);
+            piste.DebutDsp = instant;
+            if (!debutPauseDsp.HasValue) piste.Source.PlayScheduled(instant);
             instant += (double)clip.samples / clip.frequency;
             piste.FinDsp = instant;
             finDerniereAnnonce = instant;

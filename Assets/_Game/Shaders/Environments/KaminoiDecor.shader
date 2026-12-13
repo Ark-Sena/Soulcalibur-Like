@@ -70,8 +70,7 @@ Shader "Game/Environment/KaminoiDecor"
                 output.positionWS = TransformObjectToWorld(input.positionOS.xyz);
                 output.positionCS = TransformWorldToHClip(output.positionWS);
                 float3 n = normalize(TransformObjectToWorldNormal(input.normalOS));
-                // Native decor environment, with X reflected to match the FBX.
-                // This diffuse approximation deliberately leaves the conditional fourth term editable.
+                // Éclairage directionnel multi-sources du décor, avec quatrième lumière réglable.
                 half3 light = _Ambient.rgb;
                 light += half3(1.099994,0.879996,0.879996) * saturate(dot(n,float3(0.495421,0.273266,0.824551)));
                 light += half3(0.49,0.553,0.70) * saturate(dot(n,float3(-0.562379,0.466361,-0.682816)));

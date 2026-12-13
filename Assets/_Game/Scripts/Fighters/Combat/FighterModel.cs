@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-// Les courbes donnent une distance cumulée en mètres. Unity interpole entre les mesures PAL.
+// Les courbes donnent une distance cumulée en mètres, interpolée entre les pas à 50 Hz.
 [DisallowMultipleComponent]
 public sealed class FighterModel : MonoBehaviour
 {

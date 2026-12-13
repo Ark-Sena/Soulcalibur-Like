@@ -34,7 +34,7 @@ public class FighterMovement : MonoBehaviour
     private int ticksEnAttente;
 
     // Vitesse après collision, exprimée dans le repère du combattant (droite, avant).
-    public Vector2 VitesseLocale { get; private set; }
+    private Vector2 VitesseLocale { get; set; }
     public PasCombat PasActuel => contreObstacle || pas == null ? PasCombat.Marche : pas.Pas;
     public bool PasAccepteGarde => contreObstacle || pas == null || pas.AccepteGarde;
     public Vector2 VitesseAnimation => Vector2.ClampMagnitude(VitesseLocale, 1f);
@@ -139,7 +139,7 @@ public class FighterMovement : MonoBehaviour
         if (trajet.sqrMagnitude > 0f)
             ExecuterDeplacement(locale, trajet, distance, positionAvant, directionExterieure, tempsEcoule);
 
-        // Comme dans les pas PAL, suivre l'axe du début du tick jusqu'à la fin du freinage.
+        // Conserve l'orientation face à l'adversaire pendant le déplacement et le freinage.
         if (entree != Vector2.zero || trajet != Vector2.zero ||
             Vector3.Angle(transform.forward, -directionExterieure) > toleranceOrientationRepos)
             moteur.OrienterVers(transform.position - directionExterieure);

@@ -77,6 +77,7 @@ public sealed class FighterAttackZone : MonoBehaviour
 
     public void OublierPose() => dernierTick = double.NegativeInfinity;
 
+    // Échantillonne les os juste après la mise à jour de l'Animator à 50 Hz.
     private IEnumerator SuivreAnimator()
     {
         while (true)

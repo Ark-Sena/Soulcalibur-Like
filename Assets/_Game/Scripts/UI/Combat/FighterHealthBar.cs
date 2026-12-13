@@ -14,7 +14,9 @@ public class FighterHealthBar : MonoBehaviour
     private FighterReaction reaction;
     private FighterProjection projection;
     private float vieDegats;
+    private float derniereVieAffichee = -1f;
     private float chronoAttente;
+    private bool initialise;
 
     private void OnEnable()
     {
@@ -24,7 +26,12 @@ public class FighterHealthBar : MonoBehaviour
         reaction = sante.GetComponent<FighterReaction>();
         projection = sante.GetComponent<FighterProjection>();
         barreVie.minValue = 0f;
-        vieDegats = sante.PointsVie;
+        if (!initialise)
+        {
+            vieDegats = sante.PointsVie;
+            initialise = true;
+        }
+        derniereVieAffichee = -1f;
         sante.VieModifiee += ActualiserBarre;
         ActualiserBarre();
     }
@@ -42,7 +49,7 @@ public class FighterHealthBar : MonoBehaviour
         if (vieDegats <= cible)
         {
             vieDegats = cible;
-            AppliquerJaugeDegats();
+            AppliquerJaugeDegatsSiModifiee();
             return;
         }
 
@@ -51,18 +58,24 @@ public class FighterHealthBar : MonoBehaviour
         if (enCombo)
         {
             chronoAttente = delaiAvantDescente;
-            AppliquerJaugeDegats();
+            AppliquerJaugeDegatsSiModifiee();
             return;
         }
 
         if (chronoAttente > 0f)
         {
             chronoAttente -= Time.deltaTime;
-            AppliquerJaugeDegats();
+            AppliquerJaugeDegatsSiModifiee();
             return;
         }
 
         vieDegats = Mathf.MoveTowards(vieDegats, cible, vitesseDescente * Time.deltaTime);
+        AppliquerJaugeDegatsSiModifiee();
+    }
+
+    private void AppliquerJaugeDegatsSiModifiee()
+    {
+        if (Mathf.Approximately(vieDegats, derniereVieAffichee)) return;
         AppliquerJaugeDegats();
     }
 
@@ -94,6 +107,7 @@ public class FighterHealthBar : MonoBehaviour
     private void AppliquerJaugeDegats()
     {
         if (remplissageDegats == null || sante == null) return;
+        derniereVieAffichee = vieDegats;
         float ratio = sante.PointsVieMaximum > 0 ? Mathf.Clamp01(vieDegats / sante.PointsVieMaximum) : 0f;
 
         if (barreVie.direction == Slider.Direction.RightToLeft)

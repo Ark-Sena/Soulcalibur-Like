@@ -1,18 +1,30 @@
 using UnityEngine;
 
-// Déclenche les effets visuels natifs SCII (éclats 4x4, flash 4x4, traits de garde blanc-or et parade) sans modifier la logique de combat.
+// Déclenche les effets visuels d'impact, de blocage et de parade sans modifier le combat.
 [DisallowMultipleComponent]
 [RequireComponent(typeof(FighterImpactResolver), typeof(FighterReaction))]
 public sealed class FighterImpactVfx : MonoBehaviour
 {
-    [Header("Matériaux additifs SCII")]
+    private const float HauteurImpactHaut = 1.42f;
+    private const float HauteurImpactHautAccroupi = 0.95f;
+    private const float HauteurImpactMoyen = 1.05f;
+    private const float HauteurImpactMoyenAccroupi = 0.78f;
+    private const float HauteurImpactBas = 0.38f;
+    private const float HauteurImpactAuSol = 0.18f;
+    private const float DecalageAvantContact = 0.28f;
+    private const int NombreEclatsTouche = 2;
+    private const int NombreTraitsBlocage = 12;
+    private const int NombreTraitsParade = 16;
+    private const int NombreFlashParade = 2;
+
+    [Header("Matériaux VFX additifs")]
     [SerializeField] private Material materiauEclatsT000;
     [SerializeField] private Material materiauFlashT001;
     [SerializeField] private Material materiauTraitsGardeT006;
 
-    [Header("Couleurs natives GX (avant échelle TEV x2)")]
+    [Header("Couleurs d'impact (amplifiées par le shader additif)")]
     [SerializeField] private Color couleurTouche = new Color(1f, 0.88f, 0.65f, 1f);
-    // Couleur GX relevée sur A et B bloqués contre Stand Guard : RGB (127, 123, 84) avec échelle TEV x2.
+    // Teinte dorée-blanche du blocage (amplifiée x2 par le shader additif).
     [SerializeField] private Color couleurGarde = new Color(127f / 255f, 123f / 255f, 84f / 255f, 1f);
     [SerializeField] private Color couleurParade = new Color(0.28f, 0.95f, 0.62f, 1f);
 
@@ -20,6 +32,7 @@ public sealed class FighterImpactVfx : MonoBehaviour
     private FighterReaction reaction;
     private FighterCombat combat;
     private FighterProjection projection;
+    private FighterGroundRecovery sol;
 
     private ParticleSystem systemeEclats;
     private ParticleSystem systemeFlash;
@@ -34,6 +47,7 @@ public sealed class FighterImpactVfx : MonoBehaviour
         reaction = GetComponent<FighterReaction>();
         combat = GetComponent<FighterCombat>();
         projection = GetComponent<FighterProjection>();
+        sol = GetComponent<FighterGroundRecovery>();
 
         systemeEclats = CreerSystemeAtlas("VfxEclatsTouche", materiauEclatsT000, 4, 4, 0.24f, 0.65f);
         systemeFlash = CreerSystemeAtlas("VfxFlashTouche", materiauFlashT001, 4, 4, 0.18f, 0.85f);
@@ -90,7 +104,7 @@ public sealed class FighterImpactVfx : MonoBehaviour
             systemeEclats.transform.position = position;
             var main = systemeEclats.main;
             main.startColor = couleurTouche;
-            systemeEclats.Emit(2);
+            systemeEclats.Emit(NombreEclatsTouche);
         }
 
         if (systemeFlash != null)
@@ -112,7 +126,7 @@ public sealed class FighterImpactVfx : MonoBehaviour
             systemeTraitsGarde.transform.position = position;
             var main = systemeTraitsGarde.main;
             main.startColor = couleurGarde;
-            systemeTraitsGarde.Emit(12);
+            systemeTraitsGarde.Emit(NombreTraitsBlocage);
         }
 
         if (systemeFlash != null)
@@ -133,7 +147,7 @@ public sealed class FighterImpactVfx : MonoBehaviour
             systemeTraitsGarde.transform.position = position;
             var main = systemeTraitsGarde.main;
             main.startColor = couleurParade;
-            systemeTraitsGarde.Emit(16);
+            systemeTraitsGarde.Emit(NombreTraitsParade);
         }
 
         if (systemeFlash != null)
@@ -141,20 +155,24 @@ public sealed class FighterImpactVfx : MonoBehaviour
             systemeFlash.transform.position = position;
             var main = systemeFlash.main;
             main.startColor = couleurParade;
-            systemeFlash.Emit(2);
+            systemeFlash.Emit(NombreFlashParade);
         }
     }
 
     private Vector3 CalculerPointContact()
     {
-        float hauteur = 1.05f;
-        if (reaction != null)
+        float hauteur = HauteurImpactMoyen;
+        if (sol != null && sol.Couche)
+        {
+            hauteur = HauteurImpactAuSol;
+        }
+        else if (reaction != null)
         {
             hauteur = reaction.HauteurImpact switch
             {
-                AttackHeight.High => reaction.AccroupiALImpact ? 0.95f : 1.42f,
-                AttackHeight.Low => 0.38f,
-                _ => reaction.AccroupiALImpact ? 0.78f : 1.05f
+                AttackHeight.High => reaction.AccroupiALImpact ? HauteurImpactHautAccroupi : HauteurImpactHaut,
+                AttackHeight.Low => HauteurImpactBas,
+                _ => reaction.AccroupiALImpact ? HauteurImpactMoyenAccroupi : HauteurImpactMoyen
             };
         }
 
@@ -167,7 +185,7 @@ public sealed class FighterImpactVfx : MonoBehaviour
                 versAttaquant = ecart.normalized;
         }
 
-        return transform.position + Vector3.up * hauteur + versAttaquant * 0.28f;
+        return transform.position + Vector3.up * hauteur + versAttaquant * DecalageAvantContact;
     }
 
     private ParticleSystem CreerSystemeAtlas(string nom, Material materiau, int colonnes, int lignes, float duree, float taille)
@@ -203,7 +221,7 @@ public sealed class FighterImpactVfx : MonoBehaviour
         sheet.numTilesX = colonnes;
         sheet.numTilesY = lignes;
         sheet.animation = ParticleSystemAnimationType.WholeSheet;
-        sheet.frameOverTime = new ParticleSystem.MinMaxCurve(0f, AnimationCurve.Linear(0f, 0f, 1f, 1f));
+        sheet.frameOverTime = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0f, 1f, 1f));
         sheet.cycleCount = 1;
 
         var rendu = ps.GetComponent<ParticleSystemRenderer>();

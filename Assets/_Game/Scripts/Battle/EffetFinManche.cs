@@ -4,6 +4,9 @@ using UnityEngine.UI;
 [DisallowMultipleComponent]
 public sealed class EffetFinManche : MonoBehaviour
 {
+    private const float FractionDebutRetour = 0.37f;
+    private const float DureeFonduFlash = 0.16f;
+
     [SerializeField] private BattleManager gestionnaire;
     [SerializeField] private BattlePauseMenu pause;
     [SerializeField] private FighterHealth combattantBleu;
@@ -19,13 +22,14 @@ public sealed class EffetFinManche : MonoBehaviour
 
     private void OnEnable()
     {
+        if (gestionnaire == null) return;
         etaitActif = gestionnaire.CombatActif;
         gestionnaire.EtatModifie += ObserverManche;
     }
 
     private void OnDisable()
     {
-        gestionnaire.EtatModifie -= ObserverManche;
+        if (gestionnaire != null) gestionnaire.EtatModifie -= ObserverManche;
         Terminer();
     }
 
@@ -50,7 +54,7 @@ public sealed class EffetFinManche : MonoBehaviour
     private void Update()
     {
         if (!effetActif) return;
-        if (gestionnaire.CombatActif || TransitionScene.EnCours)
+        if ((gestionnaire != null && gestionnaire.CombatActif) || TransitionScene.EnCours)
         {
             Terminer();
             return;
@@ -68,9 +72,9 @@ public sealed class EffetFinManche : MonoBehaviour
             return;
         }
 
-        float retour = Mathf.InverseLerp(duree * 0.37f, duree, temps);
+        float retour = Mathf.InverseLerp(duree * FractionDebutRetour, duree, temps);
         Time.timeScale = Mathf.SmoothStep(vitesseRalentissement, 1f, retour);
-        AfficherFlash(opaciteFlash * (1f - Mathf.Clamp01(temps / 0.16f)));
+        AfficherFlash(opaciteFlash * (1f - Mathf.Clamp01(temps / DureeFonduFlash)));
     }
 
     private bool EstEnPause() => Time.timeScale <= 0f || (pause != null && pause.EnPause);

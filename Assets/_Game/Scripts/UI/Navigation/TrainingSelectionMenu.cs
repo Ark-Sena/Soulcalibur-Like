@@ -6,6 +6,8 @@ using UnityEngine.InputSystem;
 
 public class TrainingSelectionMenu : MonoBehaviour
 {
+    private const float DecalageTransition = 48f;
+
     [SerializeField] private GameObject choixModes;
     [SerializeField] private GameObject choixTraining;
     [SerializeField] private GameObject boutonTraining;
@@ -19,15 +21,15 @@ public class TrainingSelectionMenu : MonoBehaviour
 
     private void Update()
     {
-        if (enTransition || TransitionScene.EnCours || !actionRetour.action.WasPerformedThisFrame()) return;
-        if (choixTraining.activeSelf)
+        if (enTransition || TransitionScene.EnCours || actionRetour == null || actionRetour.action == null ||
+            !actionRetour.action.WasPerformedThisFrame()) return;
+        if (choixTraining != null && choixTraining.activeSelf)
         {
             RetourModes();
         }
-        else
+        else if (TransitionScene.Charger(ScenesJeu.MainMenu))
         {
             MenuAudio.JouerSon(TypeSonMenu.Retour);
-            navigation.LoadScene("MainMenu");
         }
     }
 
@@ -72,7 +74,7 @@ public class TrainingSelectionMenu : MonoBehaviour
             progression = Mathf.Clamp01((Time.unscaledTime - debut) / (dureeTransition * 0.5f));
             float t = Mathf.SmoothStep(0f, 1f, progression);
             groupe.alpha = entree ? t : 1f - t;
-            cadre.anchoredPosition = Vector2.right * (sens * 48f * (entree ? 1f - t : -t));
+            cadre.anchoredPosition = Vector2.right * (sens * DecalageTransition * (entree ? 1f - t : -t));
             yield return null;
         }
         groupe.interactable = entree;

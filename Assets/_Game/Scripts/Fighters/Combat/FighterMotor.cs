@@ -4,7 +4,7 @@ using UnityEngine;
 [RequireComponent(typeof(CharacterController))]
 public sealed class FighterMotor : MonoBehaviour
 {
-    // Sur le sol de Kaminoi, l'impulsion horizontale conserve cette fraction à chaque tick PAL (50 Hz).
+    // Fraction d'impulsion horizontale conservée à chaque tick de simulation (50 Hz).
     private const float AmortissementRecul = 0.8545f;
     private const float AmortissementInertiePoussee = 0.9f;
     private const float FrequencePal = 50f;
@@ -20,6 +20,7 @@ public sealed class FighterMotor : MonoBehaviour
     private FighterRingOut sortieRing;
     private float vitesseVerticale;
     private int exclusionsInitiales;
+    private int calquesDecor;
     private bool franchissementEnCours;
     private bool bordFranchi;
     private float finFranchissement;
@@ -35,7 +36,7 @@ public sealed class FighterMotor : MonoBehaviour
     public bool BordFranchi => bordFranchi || BasculeHorsRing;
     public event System.Action Repositionne;
 
-    // Recul d'impact ou de blocage (courbe analytique interpolée entre ticks PAL).
+    // Recul d'impact ou de blocage (courbe analytique interpolée entre ticks à 50 Hz).
     private Vector3 trajetRecul;
     private AnimationCurve trajetSortie;
     private double debutRecul;
@@ -49,6 +50,7 @@ public sealed class FighterMotor : MonoBehaviour
     {
         controleur = GetComponent<CharacterController>();
         exclusionsInitiales = controleur.excludeLayers;
+        calquesDecor = ~LayerMask.GetMask("Combattants");
         sortieRing = GetComponent<FighterRingOut>();
     }
 
@@ -91,7 +93,12 @@ public sealed class FighterMotor : MonoBehaviour
     public void Replacer(Vector3 position, Quaternion rotation)
     {
         // Une remise en place de round ne doit pas balayer le trajet jusqu'au départ.
-        if (controleur == null) controleur = GetComponent<CharacterController>();
+        if (controleur == null)
+        {
+            controleur = GetComponent<CharacterController>();
+            exclusionsInitiales = controleur.excludeLayers;
+            calquesDecor = ~LayerMask.GetMask("Combattants");
+        }
         bool etaitActif = controleur.enabled;
         controleur.enabled = false;
         transform.SetPositionAndRotation(position, rotation);
@@ -113,12 +120,13 @@ public sealed class FighterMotor : MonoBehaviour
         progressionRecul = 0f;
     }
 
+    // Autorise la sortie hors du ring si la poussée traverse un bord ouvert sans rencontrer de mur.
     public bool EssayerEjection(Vector3 axe, float distanceBord, AnimationCurve sortie)
     {
         // Au centre et contre un mur, conserver la poussée habituelle du coup.
         if (distanceBord <= 0f || sortie == null || sortie.length < 2) return false;
         // Les parois ignorées par la caméra (Ignore Raycast) restent des murs pour les joueurs.
-        int decor = ~LayerMask.GetMask("Combattants");
+        int decor = calquesDecor;
         // À 60° de la normale, le rayon parcourt deux fois la distance perpendiculaire.
         if (!Physics.Raycast(controleur.bounds.center, axe, out RaycastHit bord, 2f * distanceBord,
             decor, QueryTriggerInteraction.Ignore)) return false;

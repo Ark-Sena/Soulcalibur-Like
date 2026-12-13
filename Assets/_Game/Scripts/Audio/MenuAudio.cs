@@ -18,7 +18,10 @@ public enum TypeSonMenu
 [DisallowMultipleComponent]
 public sealed class MenuAudio : MonoBehaviour
 {
+    private const double DelaiNomPersonnageDsp = 0.26;
+
     private static MenuAudio instance;
+    private static int frameCurseurIgnore = -1;
 
     [SerializeField] private BanqueAudioCombat banque;
 
@@ -27,16 +30,30 @@ public sealed class MenuAudio : MonoBehaviour
     private AudioSource sourceNom;
     private GameObject derniereSelection;
     private bool ignorerProchaineSelection = true;
+    private bool dansSceneCombat;
 
     public static MenuAudio Instance => instance;
     public BanqueAudioCombat Banque => banque;
+    public static bool CurseurIgnoreCetteFrame => frameCurseurIgnore == Time.frameCount;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ReinitialiserSession()
+    {
+        instance = null;
+        frameCurseurIgnore = -1;
+    }
+
+    public static void IgnorerCurseurCetteFrame() => frameCurseurIgnore = Time.frameCount;
 
     private void Awake()
     {
         if (instance != null && instance != this)
         {
             if (instance.banque == null && banque != null)
+            {
                 instance.banque = banque;
+                instance.ActualiserMusiquePourScene(SceneManager.GetActiveScene().name);
+            }
             Destroy(gameObject);
             return;
         }
@@ -75,8 +92,9 @@ public sealed class MenuAudio : MonoBehaviour
 
     private void ActualiserMusiquePourScene(string nomScene)
     {
+        dansSceneCombat = nomScene == ScenesJeu.Battle;
         if (banque == null) return;
-        if (nomScene == "Battle")
+        if (dansSceneCombat)
         {
             lecteurMusique.Arreter();
             sourceNom.Stop();
@@ -87,7 +105,7 @@ public sealed class MenuAudio : MonoBehaviour
 
     private void Update()
     {
-        if (SceneManager.GetActiveScene().name == "Battle") return;
+        if (dansSceneCombat) return;
         ObserverSelectionUi();
     }
 
@@ -105,7 +123,7 @@ public sealed class MenuAudio : MonoBehaviour
             return;
         }
 
-        if (courant != null)
+        if (courant != null && !CurseurIgnoreCetteFrame)
             JouerLocal(TypeSonMenu.Curseur);
     }
 
@@ -122,7 +140,7 @@ public sealed class MenuAudio : MonoBehaviour
             audioCombat.JouerSonMenu(type);
     }
 
-    public void JouerLocal(TypeSonMenu type)
+    private void JouerLocal(TypeSonMenu type)
     {
         if (banque == null || sourceUi == null) return;
         AudioClip clip = LireClipMenu(banque, type);
@@ -139,7 +157,7 @@ public sealed class MenuAudio : MonoBehaviour
         sourceNom.clip = banque.mitsurugi;
         sourceNom.volume = banque.volumeAnnonceur;
         // Le nom entre après la première attaque du son de confirmation.
-        sourceNom.PlayScheduled(AudioSettings.dspTime + 0.26);
+        sourceNom.PlayScheduled(AudioSettings.dspTime + DelaiNomPersonnageDsp);
     }
 
     public void AttenuerMusique(float facteur) => lecteurMusique.DefinirAttenuation(facteur);

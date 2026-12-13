@@ -19,11 +19,12 @@ public class InterfaceCombat : MonoBehaviour
     [Header("Annonces animées")]
     [SerializeField, Min(0.1f)] private float dureeAnnonceFight = 0.85f;
     [SerializeField, Min(0.1f)] private float dureeAnnonceTraining = 1.2f;
-    [SerializeField] private Color couleurTempsNormal = Color.white;
     [SerializeField] private Color couleurTempsAlerte = new Color(1f, 0.32f, 0.24f, 1f);
 
     [Header("Fin du Versus")]
     [SerializeField] private PanneauResultat vueResultat;
+
+    private Color couleurTempsNormal = Color.white;
 
     private bool combatActifPrecedent;
     private bool etatInitialise;

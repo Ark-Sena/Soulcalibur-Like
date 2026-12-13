@@ -15,7 +15,7 @@ public class SceneNavigation : MonoBehaviour
         MenuAudio.JouerSon(TypeSonMenu.Valider);
         GameModeSelection.ModeChoisi = mode;
         GameModeSelection.ComportementChoisi = comportement;
-        LoadScene("CharacterSelection");
+        LoadScene(ScenesJeu.CharacterSelection);
     }
 
     public void LoadScene(string sceneName)

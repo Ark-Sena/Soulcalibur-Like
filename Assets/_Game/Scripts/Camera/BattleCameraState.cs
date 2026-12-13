@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Noyau du suivi normal PAL. Provenance et limites : Docs/CameraCombat.md.
+// État de suivi orbital et de distance de la caméra de combat (pas de 50 Hz).
 public sealed class BattleCameraState
 {
     public readonly struct CibleCombattant
@@ -29,13 +29,14 @@ public sealed class BattleCameraState
     private const float DistanceMaxCadrage = 10.765f;
 
     public Vector3 Cible;
-    public float Distance;
     public float AngleTours;
-    public Vector2 GainsHorizontaux;
     public float SolLisse;
-    public float HauteurSupplementaire;
-    public float BiaisEcartement;
-    public float PasRotationMaximal;
+
+    private float Distance;
+    private Vector2 GainsHorizontaux;
+    private float HauteurSupplementaire;
+    private float BiaisEcartement;
+    private float PasRotationMaximal;
 
     public Vector3 Position => CalculerPosition(InclinaisonTours);
 
@@ -83,7 +84,7 @@ public sealed class BattleCameraState
         Cible.x = SuivreAxe(Cible.x, milieu.x, ref GainsHorizontaux.x);
         Cible.z = SuivreAxe(Cible.z, milieu.z, ref GainsHorizontaux.y);
 
-        // 3. Distance de cadrage (le code natif borne uniquement l'éloignement).
+        // 3. Distance de cadrage (vitesse bornée uniquement à l'éloignement).
         float butDistance = CalculerDistance(ecart, Mathf.Max(bleu.Echelle, rouge.Echelle));
         float erreurDistance = butDistance - Distance;
         if (Mathf.Abs(erreurDistance) > 0.07f)

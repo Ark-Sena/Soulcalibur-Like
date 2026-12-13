@@ -32,6 +32,7 @@ public class FighterCombat : MonoBehaviour
     private FighterMotor moteur;
     private FighterAttackZone zoneAttaque;
     private FighterAttackZone zoneAdverse;
+    private FighterCombat combatAdverse;
     private FighterImpactResolver impactsAdverses;
     private FighterRingOut sortieRing;
     private FighterProjection projection;
@@ -52,6 +53,9 @@ public class FighterCombat : MonoBehaviour
     public bool SortieAccroupie => Time.fixedTimeAsDouble < finSortieAccroupie;
     public CombatAction AttaqueActuelle => actionAttaque;
     public int TickAttaque => ticksDepuisAppui;
+    public int DebutTickFrappe => premierTickActif;
+    public int FinTickFrappe => finTicksActifs;
+    public FighterAttackProfile.Attaque FrappeActuelle => frappe;
 
     public bool PeutDevier(FighterAttackProfile.Attaque entrante, out FighterThrowProfile riposte)
     {
@@ -84,6 +88,7 @@ public class FighterCombat : MonoBehaviour
         moteur = GetComponent<FighterMotor>();
         zoneAttaque = GetComponent<FighterAttackZone>();
         zoneAdverse = adversaire != null ? adversaire.GetComponent<FighterAttackZone>() : null;
+        combatAdverse = adversaire != null ? adversaire.GetComponent<FighterCombat>() : null;
         impactsAdverses = adversaire != null ? adversaire.GetComponent<FighterImpactResolver>() : null;
         zoneAttaque.PoseEvaluee += TesterImpact;
         sortieRing = GetComponent<FighterRingOut>();
@@ -165,20 +170,36 @@ public class FighterCombat : MonoBehaviour
 
     private void TesterImpact()
     {
-        if (!impactEnAttente || !PeutAttaquer || !reaction.PeutAgir) return;
-        if (ticksDepuisAppui < premierTickActif) return;
+        if (!ToucheAdversaire()) return;
+
+        // Touche a déjà lu les deux poses de ce tick. Valider les deux contacts avant
+        // que le premier impact interrompe l'attaque adverse ou mette sa vie à zéro.
+        bool simultane = combatAdverse != null && combatAdverse.ToucheAdversaire();
+        AppliquerImpact(simultane);
+        if (simultane) combatAdverse.AppliquerImpact(true);
+    }
+
+    private bool ToucheAdversaire()
+    {
+        if (!impactEnAttente || !PeutAttaquer || !reaction.PeutAgir) return false;
+        if (ticksDepuisAppui < premierTickActif) return false;
         if (ticksDepuisAppui >= finTicksActifs)
         {
             impactEnAttente = false;
-            return;
+            return false;
         }
 
-        if (impactsAdverses == null || !zoneAttaque.Touche(zoneAdverse, frappe.zones)) return;
+        return impactsAdverses != null && zoneAttaque.Touche(zoneAdverse, frappe.zones);
+    }
 
-        // Consomme l'impact avant les événements de touche ou de blocage.
-        // Une cible qui esquive peut encore se relever pendant la fenêtre active.
+    private void AppliquerImpact(bool simultane)
+    {
+        // Deux coups qui s'interrompent mutuellement ne peuvent pas lancer une prise.
+        var donnees = frappe;
+        if (simultane) donnees.priseSurTouche = null;
         impactEnAttente = false;
-        if (!impactsAdverses.ResoudreImpact(transform, actionFrappe, frappe, ticksDepuisAppui - premierTickActif))
+        if (!impactsAdverses.ResoudreImpact(transform, actionFrappe, donnees, ticksDepuisAppui - premierTickActif)
+            && AttaqueEnCours)
             impactEnAttente = true;
     }
 
@@ -210,7 +231,7 @@ public class FighterCombat : MonoBehaviour
     private static float PasDeCourbe(AnimationCurve courbe, float temps) => courbe == null || courbe.length == 0
         ? 0f : courbe.Evaluate(temps) - courbe.Evaluate(temps - Time.fixedDeltaTime);
 
-    // Dans le jeu PAL, le second bouton peut compléter le premier jusqu'au tick suivant.
+    // Un second bouton pressé au tick suivant peut encore former une combinaison (ex. A+B, A+G).
     public bool CompleterAppui(CombatAction premier, CombatAction combinaison)
     {
         if (!PeutAttaquer || commandes.Guard || !reaction.PeutAgir || !AttaqueEnCours ||
@@ -274,7 +295,7 @@ public class FighterCombat : MonoBehaviour
             return;
         }
 
-        if (Time.timeScale == 0f || !System.Enum.IsDefined(typeof(CombatAction), action)) return;
+        if (Time.timeScale == 0f) return;
         if (!reaction.PeutAgir)
         {
             if (reaction.PeutMemoriserRiposte) attaqueMemorisee = action;

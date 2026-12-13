@@ -3,30 +3,38 @@ using System;
 // Les directions sont exprimées comme sur le pavé numérique, face à l'adversaire.
 public sealed class FighterCommandHistory
 {
-    private readonly int[] directions = new int[6];
-    private readonly int[] instants = new int[6];
-    private readonly int[] debutBoutons = new int[4];
+    private const int TailleHistoriqueDirections = 6;
+    private const int NombreBoutonsCombat = 4;
+    private const int DirectionNeutre = 5;
+    private const int FenetreQuartDeCercleTicks = 16;
+    private const int FenetreDemiCercleTicks = 24;
+    private const int TicksMaintienCourse = 10;
+    private const int FenetreDoubleAppuiTicks = 12;
+
+    private readonly int[] directions = new int[TailleHistoriqueDirections];
+    private readonly int[] instants = new int[TailleHistoriqueDirections];
+    private readonly int[] debutBoutons = new int[NombreBoutonsCombat];
     private int nombre;
     private int dernierChangement;
     private TouchesCombat precedentes;
     private TouchesCombat relachees;
+    private bool directionChangee;
 
-    public int Direction => nombre == 0 ? 5 : directions[0];
-    public bool DirectionChangee { get; private set; }
+    public int Direction => nombre == 0 ? DirectionNeutre : directions[0];
 
     public void Reinitialiser()
     {
         nombre = 0;
         precedentes = TouchesCombat.Aucune;
         relachees = TouchesCombat.Aucune;
-        DirectionChangee = false;
+        directionChangee = false;
         Array.Clear(debutBoutons, 0, debutBoutons.Length);
     }
 
     public void Observer(int direction, TouchesCombat tenues, int tick)
     {
-        DirectionChangee = direction != Direction;
-        if (DirectionChangee || nombre == 0)
+        directionChangee = direction != Direction;
+        if (directionChangee || nombre == 0)
         {
             int n = Math.Min(nombre, directions.Length - 1);
             Array.Copy(directions, 0, directions, 1, n);
@@ -49,7 +57,7 @@ public sealed class FighterCommandHistory
     public bool Correspond(FighterTechniqueProfile.Commande commande, TouchesCombat appuis,
         TouchesCombat tenues, int tick, int tickAttaque)
     {
-        if (commande.geste == GesteCombat.Direction) return DirectionChangee;
+        if (commande.geste == GesteCombat.Direction) return directionChangee;
         if (commande.geste == GesteCombat.Relachement) return ContientAuMoinsUne(relachees, commande.touches);
         if (commande.geste == GesteCombat.Maintien) return EstMaintienValide(commande.touches, tenues, tick, tickAttaque);
 
@@ -90,17 +98,18 @@ public sealed class FighterCommandHistory
     {
         GesteCombat.Course => EstEnCourse(tick),
         GesteCombat.QuartDeCercle => nombre >= 3 && Direction == 6 && directions[1] == 3 &&
-            directions[2] == 2 && tick - instants[2] <= 16,
+            directions[2] == 2 && tick - instants[2] <= FenetreQuartDeCercleTicks,
         GesteCombat.DemiCercle => nombre >= 5 && Direction == 4 && directions[1] == 1 &&
-            directions[2] == 2 && directions[3] == 3 && directions[4] == 6 && tick - instants[4] <= 24,
+            directions[2] == 2 && directions[3] == 3 && directions[4] == 6 && tick - instants[4] <= FenetreDemiCercleTicks,
         _ => true
     };
 
     private bool EstEnCourse(int tick)
     {
-        if (Direction == 5) return false;
-        bool maintienLong = tick - dernierChangement >= 10;
-        bool doubleAppui = nombre >= 3 && directions[1] == 5 && directions[2] == Direction && tick - instants[2] <= 12;
+        if (Direction == DirectionNeutre) return false;
+        bool maintienLong = tick - dernierChangement >= TicksMaintienCourse;
+        bool doubleAppui = nombre >= 3 && directions[1] == DirectionNeutre && directions[2] == Direction &&
+            tick - instants[2] <= FenetreDoubleAppuiTicks;
         return maintienLong || doubleAppui;
     }
 

@@ -82,7 +82,7 @@ public class BattleCamera : MonoBehaviour
             ReinitialiserCadrage();
 
         tempsAccumule += tempsEcoule;
-        // Les règles PAL sont définies par pas de 20 ms, y compris leurs zones mortes.
+        // La simulation caméra avance par pas fixes de 20 ms (50 Hz), y compris ses zones mortes.
         while (tempsAccumule + 0.000001f >= PasNatif)
         {
             AvancerSuivi();
@@ -174,7 +174,7 @@ public class BattleCamera : MonoBehaviour
     {
         Vector3 position = Vector3.Lerp(positionPrecedente, positionCourante, interpolation);
         Vector3 cible = Vector3.Lerp(ciblePrecedente, cibleCourante, interpolation);
-        // Corrige chaque image après interpolation, sans modifier le noyau natif à 50 Hz.
+        // Applique la protection contre le décor après interpolation, sans altérer le suivi 50 Hz.
         Vector3 piedsBleus = LirePieds(combattantBleu, formeBleue);
         Vector3 piedsRouges = LirePieds(combattantRouge, formeRouge);
         Vector3 positionProtegee = protection.CorrigerPosition(cible, position, piedsBleus, piedsRouges, tempsEcoule, sortie);

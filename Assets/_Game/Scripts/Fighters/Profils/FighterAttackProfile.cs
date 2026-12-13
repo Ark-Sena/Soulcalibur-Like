@@ -11,11 +11,11 @@ public sealed class FighterAttackProfile : ScriptableObject
     [Serializable]
     public struct Ejection
     {
-        [Tooltip("Distance du centre au bord couverte par les essais PAL, en mètres.")]
+        [Tooltip("Distance maximale au bord déclenchant une éjection, en mètres.")]
         [Min(0f)] public float distanceBord;
         [Tooltip("Direction par rapport à l'attaquant. 0 devant, 90 à droite.")]
         public float angle;
-        [Tooltip("Distance depuis la touche en mètres, en ticks PAL à 50 Hz.")]
+        [Tooltip("Courbe de recul d'éjection depuis l'impact (distance en mètres, temps en ticks à 50 Hz).")]
         public AnimationCurve trajet;
     }
 

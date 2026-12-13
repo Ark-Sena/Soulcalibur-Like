@@ -34,7 +34,7 @@ public sealed class CharacterSelectionMenu : MonoBehaviour
 
     private void Update()
     {
-        if (actionRetour.action.WasPerformedThisFrame()) Retour();
+        if (actionRetour != null && actionRetour.action != null && actionRetour.action.WasPerformedThisFrame()) Retour();
     }
 
     public void PrecedenteJoueur1() => ChangerVariante(false, -1);
@@ -44,13 +44,13 @@ public sealed class CharacterSelectionMenu : MonoBehaviour
 
     public void Confirmer()
     {
-        if (TransitionScene.Charger("ArenaSelection"))
+        if (TransitionScene.Charger(ScenesJeu.ArenaSelection))
             MenuAudio.Instance?.ConfirmerPersonnage();
     }
 
     public void Retour()
     {
-        if (TransitionScene.Charger("ModeSelection"))
+        if (TransitionScene.Charger(ScenesJeu.ModeSelection))
             MenuAudio.JouerSon(TypeSonMenu.Retour);
     }
 

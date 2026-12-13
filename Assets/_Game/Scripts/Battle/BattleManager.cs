@@ -12,6 +12,8 @@ public class BattleManager : MonoBehaviour
     [Header("Rounds")]
     [SerializeField, Min(1f)] private float dureeRound = 60f;
     [SerializeField, Min(0f)] private float pauseDebut = 1f;
+    [Tooltip("Attente maximale de la voix avant Fight en Versus, en secondes.")]
+    [SerializeField, Min(0f)] private float attenteAnnonceMax = 2.54f;
     [SerializeField, Min(0f)] private float pauseFin = 2f;
 
     [Header("Sorties d'arène")]
@@ -122,13 +124,16 @@ public class BattleManager : MonoBehaviour
 
     private IEnumerator JouerVersus()
     {
+        BattleAudio audioCombat = GetComponent<BattleAudio>();
         while (true)
         {
             ActiverCommandes(false);
             ReinitialiserRound();
             annonceRound = null;
             EtatModifie?.Invoke();
-            yield return new WaitForSeconds(pauseDebut);
+            // BattleAudio vient de programmer le numéro de manche et la réplique éventuelle.
+            float annonce = audioCombat != null ? audioCombat.TempsAnnonceRestant : 0f;
+            yield return new WaitForSeconds(Mathf.Max(pauseDebut, Mathf.Min(annonce, attenteAnnonceMax)));
 
             combatActif = true;
             ActiverCommandes(true);
@@ -177,8 +182,8 @@ public class BattleManager : MonoBehaviour
     private bool EstEnChute(FighterHealth combattant, CharacterController forme, float hauteurDepart)
     {
         Vector3 pointDeTest = forme != null ? forme.bounds.center : combattant.transform.position;
-        return (arene != null && arene.DetecterChute(pointDeTest)) ||
-            combattant.transform.position.y < hauteurDepart - profondeurChute;
+        bool sousLimiteSecours = combattant.transform.position.y < hauteurDepart - profondeurChute;
+        return arene != null ? arene.DetecterChute(pointDeTest, sousLimiteSecours) : sousLimiteSecours;
     }
 
     private void ReinitialiserRound()

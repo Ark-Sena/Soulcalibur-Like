@@ -42,17 +42,17 @@ internal sealed class RingOutCamera
         bool verdict = victime != null && victime.EstSortiDuRing;
         if (gain > 0f || !forme.isGrounded || verdict)
         {
-            // Le verdict PAL dure 121 ticks, contre 100 ici. Seule l'orbite suit cette adaptation.
+            // Accélère légèrement l'orbite une fois la sortie confirmée pour couvrir toute l'annonce.
             float pas = verdict ? 1.21f : 1f;
             gain = Mathf.Min(0.765f, gain + 0.000165f * RatioPal * pas);
             rotation = Mathf.Lerp(rotation, 0.123825f * RatioPal, gain * pas);
         }
         ticks++;
-        // Contourner un pilier dès les premiers ticks, puis rejoindre progressivement l'orbite PAL.
+        // Contourne un pilier proche dès les premiers ticks avant de rejoindre l'orbite normale.
         float avance = Mathf.Min(degagement, ticks * 2f / 360f);
         float restant = 1f - Mathf.Clamp01(rotation / (47.7f / 360f));
         suivi.AngleTours = angleInitial + sens * (rotation + avance * restant);
-        // Approche commune des zones PAL sans modifier la caméra avant le franchissement.
+        // Incline progressivement la vue vers la plongée de sortie sans modifier le suivi avant le bord.
         return suivi.CalculerPosition(Mathf.Lerp(BattleCameraState.InclinaisonTours, InclinaisonSortie, Transition));
     }
 }

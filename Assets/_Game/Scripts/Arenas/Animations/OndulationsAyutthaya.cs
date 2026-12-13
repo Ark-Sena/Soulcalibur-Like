@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Une onde par combattant. La rive PAL 04 reste traversable et n'intervient jamais dans la physique.
+// Une onde d'eau par combattant. Le plan d'eau reste traversable et n'intervient pas dans la physique.
 [DisallowMultipleComponent]
 public sealed class OndulationsAyutthaya : MonoBehaviour
 {
@@ -23,7 +23,9 @@ public sealed class OndulationsAyutthaya : MonoBehaviour
         public readonly MaterialPropertyBlock proprietes = new();
     }
 
-    private Onde[] ondes;
+    private const float DecalageSurfaceEau = 0.01f;
+
+    private Onde[] ondes = System.Array.Empty<Onde>();
     private static readonly int Opacite = Shader.PropertyToID("_EffectAlpha");
 
     private void OnEnable()
@@ -46,6 +48,8 @@ public sealed class OndulationsAyutthaya : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if (rive == null || ondes == null) return;
+        int calqueRive = 1 << rive.gameObject.layer;
         foreach (Onde onde in ondes)
         {
             if (onde.joueur == null || onde.sortie == null) continue;
@@ -56,10 +60,10 @@ public sealed class OndulationsAyutthaya : MonoBehaviour
                 onde.age = 0;
             else if (onde.age > 0)
                 onde.age = onde.age < dureeTicks ? onde.age + 1 : 0;
-            else if (trajet.y < 0f && (sorti || (onde.joueur.excludeLayers.value & (1 << rive.gameObject.layer)) != 0)
+            else if (trajet.y < 0f && (sorti || (onde.joueur.excludeLayers.value & calqueRive) != 0)
                 && rive.Raycast(new Ray(onde.pieds, trajet), out RaycastHit contact, trajet.magnitude))
             {
-                onde.centre = contact.point + Vector3.up * 0.01f;
+                onde.centre = contact.point + Vector3.up * DecalageSurfaceEau;
                 onde.age = 1;
             }
             onde.pieds = pieds;
@@ -69,6 +73,7 @@ public sealed class OndulationsAyutthaya : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (ondulation == null || carre == null || ondes == null) return;
         foreach (Onde onde in ondes)
         {
             if (onde.age == 0) continue;

@@ -8,6 +8,8 @@ using UnityEngine;
 public sealed class TelemetriePracticeUI : MonoBehaviour
 {
     private const int TailleHistorique = 10;
+    private const int DirectionNeutre = 5;
+    private const int CapaciteTamponTexte = 160;
 
     [Header("Combattants observés")]
     [SerializeField] private FighterCombat joueur;
@@ -30,13 +32,14 @@ public sealed class TelemetriePracticeUI : MonoBehaviour
     private FighterGuard gardeMannequin;
 
     private readonly List<string> historiqueEntrees = new(TailleHistorique);
-    private readonly StringBuilder constructeur = new(160);
+    private readonly StringBuilder constructeur = new(CapaciteTamponTexte);
 
-    private int derniereDirection = 5;
+    private int derniereDirection = DirectionNeutre;
+    private int frameActivation = -1;
     private uint derniereAttaque;
     private uint dernierImpactJoueur;
     private EtatProjection dernierEtatProjection;
-    private int dernierEtatSol;
+    private bool dernierUkemi;
     private int vieMannequinPrecedente;
     private string dernierEvenement = "Prêt";
     private string derniereFicheCoup = "Frappez pour voir la hauteur et les dégâts";
@@ -74,8 +77,14 @@ public sealed class TelemetriePracticeUI : MonoBehaviour
             mannequin.VieModifiee += SurVieMannequinModifiee;
         }
 
+        frameActivation = Time.frameCount;
         if (texteRappelPause != null)
-            texteRappelPause.text = "Start / Échap : Pause - Liste des coups (110 techniques) - Commandes - Mannequin";
+        {
+            ListeCoups liste = FindAnyObjectByType<ListeCoups>(FindObjectsInactive.Include);
+            int total = liste != null ? liste.NombreTotalCoups : 0;
+            string detailCoups = total > 0 ? $"Liste des coups ({total} techniques)" : "Liste des coups";
+            texteRappelPause.text = $"Start / Échap : Pause - {detailCoups} - Commandes - Mannequin";
+        }
 
         ActualiserAffichage();
     }
@@ -105,14 +114,14 @@ public sealed class TelemetriePracticeUI : MonoBehaviour
 
     private bool ObserverEntrees()
     {
-        if (entreeJoueur == null || !entreeJoueur.isActiveAndEnabled) return false;
+        if (Time.frameCount == frameActivation || entreeJoueur == null || !entreeJoueur.isActiveAndEnabled) return false;
 
         int direction = LireDirectionPave();
         bool directionChangee = direction != derniereDirection;
         derniereDirection = direction;
 
         TouchesCombat appuis = entreeJoueur.LireBoutonsAppuyes();
-        if (appuis == TouchesCombat.Aucune && (!directionChangee || direction == 5)) return false;
+        if (appuis == TouchesCombat.Aucune && (!directionChangee || direction == DirectionNeutre)) return false;
 
         if (entreeJoueur.Guard)
             appuis |= TouchesCombat.G;
@@ -172,10 +181,10 @@ public sealed class TelemetriePracticeUI : MonoBehaviour
             }
         }
 
-        if (solJoueur != null && solJoueur.EtatAnimator != dernierEtatSol)
+        if (solJoueur != null && solJoueur.EnUkemi != dernierUkemi)
         {
-            dernierEtatSol = solJoueur.EtatAnimator;
-            if (dernierEtatSol > 14)
+            dernierUkemi = solJoueur.EnUkemi;
+            if (dernierUkemi)
             {
                 dernierEvenement = "UKEMI";
                 modifie = true;
@@ -187,8 +196,9 @@ public sealed class TelemetriePracticeUI : MonoBehaviour
 
     private void SurVieMannequinModifiee()
     {
-        if (mannequin != null && mannequin.PointsVie > vieMannequinPrecedente)
-            vieMannequinPrecedente = mannequin.PointsVie;
+        if (mannequin == null || mannequin.PointsVie <= vieMannequinPrecedente) return;
+        vieMannequinPrecedente = mannequin.PointsVie;
+        ActualiserAffichage();
     }
 
     private void SurToucheMannequin()

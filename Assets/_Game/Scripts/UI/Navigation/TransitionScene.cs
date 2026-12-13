@@ -9,8 +9,15 @@ public sealed class TransitionScene : MonoBehaviour
     private const float DureeFondu = 0.20f;
     private const float DureeVersus = 1.80f;
     private const float DureeFonduJingle = 0.18f;
+    private const float VolumeJingleVersus = 0.65f;
+    private const double DelaiAudioVersusDsp = 0.04;
+    private const int OrdreAffichageTransition = 32000;
+    private static readonly Vector2 ResolutionReference = new Vector2(1920f, 1080f);
 
     private static TransitionScene instance;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ReinitialiserSession() => instance = null;
     private CanvasGroup fondu;
     private Image voile;
     private AudioSource bruitTransition;
@@ -37,10 +44,10 @@ public sealed class TransitionScene : MonoBehaviour
         DontDestroyOnLoad(gameObject);
         var canvas = gameObject.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 32000;
+        canvas.sortingOrder = OrdreAffichageTransition;
         var echelle = gameObject.AddComponent<CanvasScaler>();
         echelle.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        echelle.referenceResolution = new Vector2(1920, 1080);
+        echelle.referenceResolution = ResolutionReference;
         echelle.matchWidthOrHeight = 0.5f;
         gameObject.AddComponent<GraphicRaycaster>();
 
@@ -109,12 +116,11 @@ public sealed class TransitionScene : MonoBehaviour
     private IEnumerator PresenterVersus()
     {
         MenuAudio menu = MenuAudio.Instance;
-        menu?.AttenuerMusique(0.20f);
+        menu?.AttenuerMusique(0f);
         BanqueAudioCombat banque = menu != null ? menu.Banque : null;
-        float volumeJingle = 0.65f;
         if (banque != null)
         {
-            double instant = AudioSettings.dspTime + 0.04;
+            double instant = AudioSettings.dspTime + DelaiAudioVersusDsp;
             AudioClip bruit = banque.uiTransitionApresSelection;
             if (bruit != null)
             {
@@ -126,7 +132,7 @@ public sealed class TransitionScene : MonoBehaviour
             if (banque.jingleVersus != null)
             {
                 musiqueVersus.clip = banque.jingleVersus;
-                musiqueVersus.volume = volumeJingle;
+                musiqueVersus.volume = VolumeJingleVersus;
                 musiqueVersus.PlayScheduled(instant);
             }
         }
@@ -135,7 +141,7 @@ public sealed class TransitionScene : MonoBehaviour
         yield return AnimerFondu(0f);
         while (Time.unscaledTime < fin)
         {
-            musiqueVersus.volume = volumeJingle * Mathf.Clamp01((fin - Time.unscaledTime) / DureeFonduJingle);
+            musiqueVersus.volume = VolumeJingleVersus * Mathf.Clamp01((fin - Time.unscaledTime) / DureeFonduJingle);
             yield return null;
         }
         bruitTransition.Stop();

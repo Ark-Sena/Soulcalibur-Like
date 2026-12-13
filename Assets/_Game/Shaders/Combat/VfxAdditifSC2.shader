@@ -4,7 +4,7 @@ Shader "Game/Combat/VfxAdditifSC2"
     {
         [MainTexture] _BaseMap ("Texture VFX", 2D) = "white" {}
         [HDR] _Color ("Couleur", Color) = (1, 1, 1, 1)
-        _Intensite ("Echelle TEV (x2 natif GX)", Range(0.5, 4)) = 2.0
+        _Intensite ("Intensité additive", Range(0.5, 4)) = 2.0
     }
     SubShader
     {
@@ -12,7 +12,7 @@ Shader "Game/Combat/VfxAdditifSC2"
         Pass
         {
             Tags { "LightMode"="SRPDefaultUnlit" }
-            // Etat de fusion natif GX_PE_CMODE0 = 0x00043D : SrcAlpha / One.
+            // Fusion additive (SrcAlpha / One).
             Blend SrcAlpha One
             ZWrite Off
             Cull Off

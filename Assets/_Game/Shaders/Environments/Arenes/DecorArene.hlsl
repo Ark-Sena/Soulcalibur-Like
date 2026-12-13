@@ -121,7 +121,7 @@ half3 Reflet(Interpolation surface)
 }
 #endif
 
-// Deux matériaux peuvent partager la même image avec des adressages GX différents.
+// Deux matériaux peuvent partager la même texture avec des modes de répétition différents.
 half4 LireTexture(float2 uv)
 {
     #ifdef REPETITION_TEXTURE

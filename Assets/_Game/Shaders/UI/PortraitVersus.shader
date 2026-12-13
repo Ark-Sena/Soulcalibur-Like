@@ -52,7 +52,7 @@ Shader "Game/UI/PortraitVersus"
             half4 Frag(Sommets i) : SV_Target
             {
                 half4 portrait = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv);
-                // La caméra efface en noir transparent. L'alpha des matériaux GX sert aussi aux reflets.
+                // La caméra efface en noir transparent ; l'alpha sert aussi aux reflets sur les matériaux.
                 half couverture = max(portrait.a, max(portrait.r, max(portrait.g, portrait.b)));
                 half fonduBas = lerp(1.0h, smoothstep(0.065h, 0.28h, i.uv.y), _FonduBas);
                 return half4(portrait.rgb, saturate(couverture * 255.0h) * fonduBas) * i.couleur;

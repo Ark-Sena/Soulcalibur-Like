@@ -19,7 +19,7 @@ public sealed class ParoisCamera : MonoBehaviour
     }
 
     [SerializeField, Min(0f)] private float margeCadrage = 0.05f;
-    [SerializeField] private Matrix4x4[] plans;
+    [SerializeField] private Matrix4x4[] plans = System.Array.Empty<Matrix4x4>();
     [SerializeField] private Groupe[] groupes = System.Array.Empty<Groupe>();
 
     internal float MargeCadrage => margeCadrage;
@@ -58,31 +58,48 @@ public sealed class ParoisCamera : MonoBehaviour
 
         foreach (Groupe groupe in groupes)
         {
+            if (groupe == null) continue;
             float masque = -1f;
-            foreach (int i in groupe.indicesPlans)
-                masque = Mathf.Max(masque, masques[i]);
+            if (groupe.indicesPlans != null)
+            {
+                foreach (int i in groupe.indicesPlans)
+                    if (i >= 0 && i < masques.Length) masque = Mathf.Max(masque, masques[i]);
+            }
             // À Ostrheinsburg, le panneau bas adjacent disparaît derrière les piliers.
-            foreach (int i in groupe.plansExclusion)
-                if (masques[i] >= 0f) masque = -1f;
+            if (groupe.plansExclusion != null)
+            {
+                foreach (int i in groupe.plansExclusion)
+                    if (i >= 0 && i < masques.Length && masques[i] >= 0f) masque = -1f;
+            }
 
             // Le plan masque la paroi dès zéro, avant tout fondu angulaire.
             float alpha = masque >= 0f ? 0f : OpaciteSelonVue(avant, groupe.normaleFondu);
-            foreach (Renderer paroi in groupe.parois)
+            if (groupe.parois != null)
             {
-                paroi.forceRenderingOff = alpha <= 0f;
-                if (alpha > 0f && groupe.normaleFondu != Vector3.zero)
-                    ReglerOpacite(paroi, OpaciteParoi, alpha);
+                foreach (Renderer paroi in groupe.parois)
+                {
+                    if (paroi == null) continue;
+                    paroi.forceRenderingOff = alpha <= 0f;
+                    if (alpha > 0f && groupe.normaleFondu != Vector3.zero)
+                        ReglerOpacite(paroi, OpaciteParoi, alpha);
+                }
             }
 
             // Les doublures pleines des piliers apparaissent même pour un masque nul.
             groupe.cible = masque;
-            foreach (Renderer bas in groupe.doublures)
+            if (groupe.doublures != null)
             {
-                bas.forceRenderingOff = masque < 0f;
-                if (bas.forceRenderingOff) continue;
-                if (bas.sharedMaterial.renderQueue <= (int)UnityEngine.Rendering.RenderQueue.GeometryLast) continue;
-                bas.forceRenderingOff = groupe.Opacite <= 0f;
-                if (!bas.forceRenderingOff) ReglerOpacite(bas, OpaciteDoublure, groupe.Opacite);
+                float opaciteDoublure = groupe.Opacite;
+                foreach (Renderer bas in groupe.doublures)
+                {
+                    if (bas == null) continue;
+                    bas.forceRenderingOff = masque < 0f;
+                    if (bas.forceRenderingOff) continue;
+                    if (bas.sharedMaterial == null ||
+                        bas.sharedMaterial.renderQueue <= (int)UnityEngine.Rendering.RenderQueue.GeometryLast) continue;
+                    bas.forceRenderingOff = opaciteDoublure <= 0f;
+                    if (!bas.forceRenderingOff) ReglerOpacite(bas, OpaciteDoublure, opaciteDoublure);
+                }
             }
         }
     }
@@ -94,13 +111,13 @@ public sealed class ParoisCamera : MonoBehaviour
         cible.SetPropertyBlock(proprietes);
     }
 
-    internal static float OpaciteSelonVue(Vector3 avant, Vector3 normale)
+    private static float OpaciteSelonVue(Vector3 avant, Vector3 normale)
     {
-        // Money Pit PAL, matrices 47 à 52. La cinquième normale diffère de son plan de 3°.
+        // Fondu progressif des barreaux entre 70° (cos ≈ 0,342) et 71° (cos ≈ 0,326) face à la caméra.
         return Mathf.InverseLerp(0.34202015f, 0.32556817f, Vector3.Dot(avant, normale));
     }
 
-    internal static float CalculerMasque(Matrix4x4 plan, Vector3 oeil, Vector3 bleu, Vector3 rouge)
+    private static float CalculerMasque(Matrix4x4 plan, Vector3 oeil, Vector3 bleu, Vector3 rouge)
     {
         Vector3 origine = plan.MultiplyPoint3x4(oeil);
         if (origine.y > 0f) return -1f;
@@ -109,7 +126,7 @@ public sealed class ParoisCamera : MonoBehaviour
         return -1f;
     }
 
-    // Dans le repère du plan PAL, le panneau est un carré de côté 1 à Y = 0.
+    // Dans le repère local du plan d'occultation, le panneau est un carré de côté 1 à Y = 0.
     private static bool Traverse(Vector3 oeil, Vector3 cible)
     {
         if (cible.y <= oeil.y) return false;

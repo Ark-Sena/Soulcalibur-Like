@@ -42,17 +42,14 @@ public class FighterReaction : MonoBehaviour
     private void OnEnable() => Reinitialiser();
     private void OnDisable() => Reinitialiser();
 
-    public void RecevoirCoup(CombatAction action, AttackHeight hauteur, bool accroupi, float duree, bool faitChuter = false,
-        PostureAuSol arrivee = PostureAuSol.Dos, FighterUkemiProfile ukemi = null)
+    public void RecevoirCoup(CombatAction action, AttackHeight hauteur, bool accroupi, float duree)
     {
         var coup = new FighterAttackProfile.Attaque
         {
             hauteur = hauteur,
-            hitstun = duree,
-            faitChuter = faitChuter,
-            ukemi = ukemi
+            hitstun = duree
         };
-        RecevoirCoup(action, coup, accroupi, arrivee);
+        RecevoirCoup(action, coup, accroupi, null);
     }
 
     public void RecevoirCoup(CombatAction action, FighterAttackProfile.Attaque coup, bool accroupi,

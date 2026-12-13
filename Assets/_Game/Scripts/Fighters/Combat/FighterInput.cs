@@ -236,6 +236,7 @@ public class FighterInput : MonoBehaviour
         return false;
     }
 
+    // Convertit le stick en notation pavé numérique relative à l'adversaire (5 neutre, 6 avant, 4 arrière).
     private int LireDirectionPaveNumerique()
     {
         int x = Deplacement.x == 0f ? 0 : (VersArriere ? -1 : 1);
@@ -247,6 +248,7 @@ public class FighterInput : MonoBehaviour
         (a ? TouchesCombat.A : 0) | (b ? TouchesCombat.B : 0) |
         (k ? TouchesCombat.K : 0) | (g ? TouchesCombat.G : 0);
 
+    // Gère les combinaisons A+B, B+K et A+K, même si le second bouton arrive au tick suivant.
     private bool EssayerDeuxBoutons(bool horizontal, bool vertical, bool pied)
     {
         int nombreAppuis = (horizontal ? 1 : 0) + (vertical ? 1 : 0) + (pied ? 1 : 0);

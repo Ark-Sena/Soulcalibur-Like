@@ -49,8 +49,12 @@ public sealed class PanneauResultat : MonoBehaviour
         palette.AppliquerVariante(armure);
         StartCoroutine(FigerPortrait());
 
-        EventSystem.current.sendNavigationEvents = true;
-        EventSystem.current.SetSelectedGameObject(revanche.gameObject);
+        EventSystem systeme = EventSystem.current;
+        if (systeme != null)
+        {
+            systeme.sendNavigationEvents = true;
+            if (revanche != null) systeme.SetSelectedGameObject(revanche.gameObject);
+        }
     }
 
     private IEnumerator FigerPortrait()
@@ -60,8 +64,8 @@ public sealed class PanneauResultat : MonoBehaviour
         cameraPortrait.enabled = false;
     }
 
-    public void Rejouer() => Choisir("Battle");
-    public void RetourMenuPrincipal() => Choisir("MainMenu");
+    public void Rejouer() => Choisir(ScenesJeu.Battle);
+    public void RetourMenuPrincipal() => Choisir(ScenesJeu.MainMenu);
 
     private static void Choisir(string scene)
     {

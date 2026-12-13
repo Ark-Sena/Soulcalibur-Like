@@ -23,7 +23,7 @@ public sealed class FighterRecoveryVisual : MonoBehaviour
         canevas.enabled = Time.timeScale > 0f && progression < 1f;
         if (!canevas.enabled) return;
 
-        remplissage.fillAmount = progression;
+        if (remplissage != null) remplissage.fillAmount = progression;
         if (cameraVue != null) transform.rotation = cameraVue.transform.rotation;
     }
 

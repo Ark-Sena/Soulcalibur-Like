@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Une horloge PAL pour le décor. Les clips restent lus par les composants Animation.
+// Cadence les effets visuels du décor à 50 Hz. Les clips restent lus par les composants Animation.
 [DisallowMultipleComponent]
 [DefaultExecutionOrder(60)] // Après la caméra, pour les éléments orientés vers elle.
 public abstract class AnimationArene : MonoBehaviour
@@ -44,6 +44,12 @@ public abstract class AnimationArene : MonoBehaviour
         public float decalage;
     }
 
+    private const double FrequencePal = 50d;
+    private const int ColonnesAtlas = 8;
+    private const int LignesAtlas = 4;
+    private const int ImagesAtlas = ColonnesAtlas * LignesAtlas;
+    private const float FrequencePulsationRapide = 10f;
+
     private static readonly int Texture = Shader.PropertyToID("_BaseMap_ST");
     private static readonly int Intensite = Shader.PropertyToID("_EffectIntensity");
     private static readonly int Opacite = Shader.PropertyToID("_EffectAlpha");
@@ -64,7 +70,7 @@ public abstract class AnimationArene : MonoBehaviour
     private void LateUpdate()
     {
         double temps = Time.timeAsDouble - debut;
-        Animer((float)(Math.Floor(temps * 50) / 50));
+        Animer((float)(Math.Floor(temps * FrequencePal) / FrequencePal));
     }
 
     private void OnDisable()
@@ -89,8 +95,10 @@ public abstract class AnimationArene : MonoBehaviour
 
     protected void Defiler(Defilement[] textures, float temps)
     {
+        if (textures == null) return;
         foreach (var texture in textures)
         {
+            if (texture.cible == null) continue;
             var vitesse = texture.vitesse;
             var taille = texture.echelle;
             float u = Mathf.Repeat(vitesse.x * temps, 1f);
@@ -104,23 +112,27 @@ public abstract class AnimationArene : MonoBehaviour
     // Seuls les atlas 8 × 4 sont pilotés ici. Les autres formats ont déjà leur clip Unity.
     protected void LireAtlas(Atlas[] atlas, float temps)
     {
+        if (atlas == null) return;
         foreach (var sequence in atlas)
         {
-            int image = (sequence.imageInitiale + Mathf.FloorToInt(temps * sequence.imagesParSeconde)) % 32;
-            float u = (image % 8) / 8f;
-            float v = (3 - image / 8) / 4f;
+            if (sequence.cible == null) continue;
+            int image = (sequence.imageInitiale + Mathf.FloorToInt(temps * sequence.imagesParSeconde)) % ImagesAtlas;
+            float u = (image % ColonnesAtlas) / (float)ColonnesAtlas;
+            float v = (LignesAtlas - 1 - image / ColonnesAtlas) / (float)LignesAtlas;
             Preparer(sequence.cible);
-            proprietes.SetVector(Texture, new Vector4(1f / 8, 1f / 4, u, v));
+            proprietes.SetVector(Texture, new Vector4(1f / ColonnesAtlas, 1f / LignesAtlas, u, v));
             sequence.cible.SetPropertyBlock(proprietes);
         }
     }
 
     protected void Pulser(Pulsation[] halos, float temps)
     {
+        if (halos == null) return;
         foreach (var halo in halos)
         {
+            if (halo.cible == null) continue;
             float t = temps + halo.phase;
-            float rapide = Mathf.Sin(2f * Mathf.PI * 10f * t);
+            float rapide = Mathf.Sin(2f * Mathf.PI * FrequencePulsationRapide * t);
             float lente = Mathf.Sin(2f * Mathf.PI * t);
             float valeur = 1f + halo.rapide * rapide + halo.lente * lente;
             Preparer(halo.cible);
@@ -131,8 +143,10 @@ public abstract class AnimationArene : MonoBehaviour
 
     protected void Deplacer(Trajet[] trajets, float temps)
     {
+        if (trajets == null) return;
         foreach (var trajet in trajets)
         {
+            if (trajet.cible == null || trajet.duree <= 0f) continue;
             float phase = Mathf.Repeat(temps + trajet.decalage, trajet.duree);
             float bord = Mathf.Min(phase, trajet.duree - phase);
             float alpha = trajet.fondu > 0f ? Mathf.Clamp01(bord / trajet.fondu) : 1f;
@@ -145,14 +159,17 @@ public abstract class AnimationArene : MonoBehaviour
 
     protected void OrienterVersCamera(Renderer[] elements)
     {
+        if (elements == null) return;
         var cameraJeu = Camera.main;
         if (!cameraJeu) return;
 
         foreach (var element in elements)
         {
+            if (element == null) continue;
             Vector3 direction = element.transform.position - cameraJeu.transform.position;
             if (direction.sqrMagnitude < 0.0001f) continue;
-            // Les images du lot PAL sont orientées avec le bas vers l’axe local +Y.
+            Preparer(element);
+            // Les textures d'effets sont orientées avec le bas vers l'axe local +Y.
             element.transform.rotation = Quaternion.LookRotation(direction, -cameraJeu.transform.up);
         }
     }

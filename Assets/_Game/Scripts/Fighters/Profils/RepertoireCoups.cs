@@ -20,8 +20,21 @@ public class RepertoireCoups : ScriptableObject
         public Coup[] coups;
     }
 
-    [SerializeField] private Categorie[] categories;
-    public int NombreCategories => categories.Length;
+    [SerializeField] private Categorie[] categories = Array.Empty<Categorie>();
+
+    public int NombreCategories => categories != null ? categories.Length : 0;
+
+    public int NombreTotalCoups
+    {
+        get
+        {
+            if (categories == null) return 0;
+            int total = 0;
+            for (int i = 0; i < categories.Length; i++)
+                if (categories[i].coups != null) total += categories[i].coups.Length;
+            return total;
+        }
+    }
+
     public Categorie LireCategorie(int index) => categories[index];
 }
-

@@ -2,6 +2,9 @@ using UnityEngine;
 
 public class FighterGuardVisual : MonoBehaviour
 {
+    private static readonly int DebutOnde = Shader.PropertyToID("_DebutOnde");
+    private static readonly int IntensiteOnde = Shader.PropertyToID("_IntensiteOnde");
+
     [SerializeField] private FighterGuard garde;
     [SerializeField] private Renderer bouclier;
     [SerializeField, Min(1f)] private float intensiteBlocage = 4.2f;
@@ -9,7 +12,7 @@ public class FighterGuardVisual : MonoBehaviour
 
     private FighterImpactResolver impacts;
     private MaterialPropertyBlock proprietes;
-    private float finOndeBlocage = -100f;
+    private float finOndeBlocage = float.NegativeInfinity;
 
     private void Awake()
     {
@@ -32,8 +35,8 @@ public class FighterGuardVisual : MonoBehaviour
         // Le shader anime l'onde à partir de l'instant du dernier blocage.
         finOndeBlocage = Time.time + dureeMaintienApresBlocage;
         bouclier.GetPropertyBlock(proprietes);
-        proprietes.SetFloat("_DebutOnde", Time.time);
-        proprietes.SetFloat("_IntensiteOnde", intensiteBlocage);
+        proprietes.SetFloat(DebutOnde, Time.time);
+        proprietes.SetFloat(IntensiteOnde, intensiteBlocage);
         bouclier.SetPropertyBlock(proprietes);
     }
 
@@ -41,7 +44,7 @@ public class FighterGuardVisual : MonoBehaviour
     {
         if (impacts != null)
             impacts.CoupBloque -= AfficherBlocage;
-        finOndeBlocage = -100f;
+        finOndeBlocage = float.NegativeInfinity;
         if (bouclier != null)
         {
             bouclier.SetPropertyBlock(null);

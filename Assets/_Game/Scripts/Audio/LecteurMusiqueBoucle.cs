@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-// Joue une musique en respectant les points de boucle natifs ADX en échantillons.
+// Joue une musique avec boucle continue calée à l'échantillon près (intro puis boucle).
 [DisallowMultipleComponent]
 public sealed class LecteurMusiqueBoucle : MonoBehaviour
 {
@@ -63,12 +63,13 @@ public sealed class LecteurMusiqueBoucle : MonoBehaviour
             source.SetScheduledEndTime(debutBoucle);
         }
 
-        // Le moteur audio répète le segment PCM entier à partir de la borne ADX, indépendamment des images.
+        // Le moteur audio répète le segment PCM entier à partir du point de boucle, indépendamment des images.
         sourceBoucle.clip = clipBoucle;
         sourceBoucle.timeSamples = 0;
         sourceBoucle.PlayScheduled(debutBoucle);
     }
 
+    // Copie la portion bouclée dans un AudioClip dédié pour éviter toute coupure au rebouclage.
     private bool PreparerClipBoucle(BanqueAudioCombat.MusiqueBoucle piste)
     {
         int debut = piste.debutBoucleEchantillons;
@@ -84,7 +85,7 @@ public sealed class LecteurMusiqueBoucle : MonoBehaviour
         LibererClipBoucle();
         int canaux = piste.clip.channels;
         int longueur = fin - debut;
-        AudioClip segment = AudioClip.Create($"{piste.clip.name} (boucle ADX)", longueur, canaux, piste.clip.frequency, false);
+        AudioClip segment = AudioClip.Create($"{piste.clip.name} (boucle)", longueur, canaux, piste.clip.frequency, false);
         float[] tampon = new float[Mathf.Min(TailleBloc, longueur) * canaux];
         for (int position = 0; position < longueur; position += TailleBloc)
         {

@@ -5,8 +5,10 @@ using UnityEngine;
 [RequireComponent(typeof(FighterGuard))]
 public class FighterImpactResolver : MonoBehaviour
 {
-    // Le geste de déviation PAL dure 34 ticks à 50 Hz avant le retour au contrôle.
+    // Une attaque déviée immobilise l'attaquant pendant 34 ticks à 50 Hz (0,68 s).
     private const float DureeDeviation = 0.68f;
+    private const float FractionReculDefenseurBlocage = 0.75f;
+    private const float FractionReculAttaquantBlocage = -0.25f;
 
     private FighterHealth sante;
     private FighterGuard garde;
@@ -32,18 +34,14 @@ public class FighterImpactResolver : MonoBehaviour
         sol = GetComponent<FighterGroundRecovery>();
     }
 
-    public bool PeutRecevoirImpact(AttackHeight hauteur, int degatsAuSol = 0) =>
-        PeutRecevoirImpact(hauteur, degatsAuSol, out _, out _);
+    public bool PeutRecevoirImpact(AttackHeight hauteur) =>
+        PeutRecevoirImpact(hauteur, 0, out _, out _);
 
     private int VarianteRebond(FighterAttackProfile.Attaque coup) =>
         coup.toucheEnChute.VarianteAuTick(reaction != null ? reaction.TickDuLanceur : -1);
 
     private bool PeutRecevoirImpact(AttackHeight hauteur, int degatsAuSol, out PostureGarde posture, out bool accroupi)
     {
-        if (sante == null) sante = GetComponent<FighterHealth>();
-        if (garde == null) garde = GetComponent<FighterGuard>();
-        if (sortieRing == null) sortieRing = GetComponent<FighterRingOut>();
-
         posture = garde != null ? garde.Posture : PostureGarde.Aucune;
         accroupi = posture == PostureGarde.Basse || (garde != null && garde.AccroupiSansGarde);
         if (reaction != null && reaction.HitstunActif && !reaction.EnChute)
@@ -104,9 +102,9 @@ public class FighterImpactResolver : MonoBehaviour
 
         reaction.BloquerCoup(action, coup.hauteur, accroupi, coup.blockstun, coup.riposteAnticipee);
         Vector3 poussee = Poussee(attaquant, coup.reculBlocage, coup, blocage: true);
-        deplacement.AppliquerPoussee(poussee * 0.75f);
+        deplacement.AppliquerPoussee(poussee * FractionReculDefenseurBlocage);
         if (attaquant.TryGetComponent(out FighterMovement mouvementAttaquant))
-            mouvementAttaquant.AppliquerPoussee(poussee * -0.25f);
+            mouvementAttaquant.AppliquerPoussee(poussee * FractionReculAttaquantBlocage);
 
         CoupBloque?.Invoke();
         return true;

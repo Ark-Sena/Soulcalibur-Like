@@ -15,10 +15,10 @@ public sealed class FighterWeaponTrail : MonoBehaviour
     [SerializeField] private Vector3 baseLocale = new Vector3(0f, 0.10f, 0.025f);
     [SerializeField] private Vector3 pointeLocale = new Vector3(0f, 0.92f, -0.08f);
 
-    [Header("Rendu SCII (GX Color0 + échelle TEV x2)")]
+    [Header("Rendu de la traînée")]
     [SerializeField, Min(0.04f)] private float dureePersistance = 0.14f;
     [SerializeField, Min(0.005f)] private float distanceMinEchantillon = 0.025f;
-    // Couleur GX relevée sur A et B de Mitsurugi : RGB (102, 31, 31) avec échelle TEV x2 et alpha ~153/255.
+    // Teinte rouge sombre standard du katana (amplifiée x2 par le shader additif).
     [SerializeField] private Color couleurStandard = new Color(102f / 255f, 31f / 255f, 31f / 255f, 0.65f);
     [SerializeField] private Color couleurImparable = new Color(1f, 0.38f, 0.10f, 0.85f);
 
@@ -70,10 +70,13 @@ public sealed class FighterWeaponTrail : MonoBehaviour
         filtre.sharedMesh = maillage;
     }
 
+    private const int MargeTicksVisuels = 2;
+
     private Transform TrouverOsLame()
     {
         foreach (Transform enfant in GetComponentsInChildren<Transform>(true))
         {
+            if (enfant.name.Contains("Armature", System.StringComparison.OrdinalIgnoreCase)) continue;
             if (enfant.name.Contains("katana", System.StringComparison.OrdinalIgnoreCase) ||
                 enfant.name.Contains("B_WEP", System.StringComparison.OrdinalIgnoreCase) ||
                 enfant.name.Contains("Wep", System.StringComparison.OrdinalIgnoreCase))
@@ -128,15 +131,15 @@ public sealed class FighterWeaponTrail : MonoBehaviour
         if (combat == null || !combat.AttaqueEnCours) return false;
         if (reaction != null && (reaction.HitstunActif || reaction.EnChute)) return false;
 
-        CombatAction action = combat.DeuxiemeHorizontale ? CombatAction.HorizontaleSuite : combat.AttaqueActuelle;
-        FighterAttackProfile.Attaque donnees = combat.LireAttaque(action);
+        FighterAttackProfile.Attaque donnees = combat.FrappeActuelle;
         bool utiliseLame = (donnees.zones & (GroupeFrappe.Lame | GroupeFrappe.TraversDeLame)) != 0;
         if (!utiliseLame) return false;
 
         imparable = donnees.imparable;
-        // Affiche le ruban dès la fin du démarrage jusqu'à la fin de la fenêtre active (+2 ticks visuels).
-        int debutVisuel = Mathf.Max(1, Mathf.RoundToInt(donnees.startup / Time.fixedDeltaTime) - 2);
-        int finVisuelle = Mathf.RoundToInt((donnees.startup + donnees.active) / Time.fixedDeltaTime) + 2;
+        // Affiche le ruban dès la fin du démarrage jusqu'à la fin de la fenêtre active (+2 ticks visuels),
+        // y compris pour la seconde frappe d'un coup multi-hit.
+        int debutVisuel = Mathf.Max(1, combat.DebutTickFrappe - MargeTicksVisuels);
+        int finVisuelle = combat.FinTickFrappe + MargeTicksVisuels;
         return combat.TickAttaque >= debutVisuel && combat.TickAttaque <= finVisuelle;
     }
 
@@ -175,6 +178,7 @@ public sealed class FighterWeaponTrail : MonoBehaviour
         };
     }
 
+    // Construit un ruban de triangles entre la base et la pointe des positions récentes du katana.
     private void ReconstruireMaillage(float maintenant)
     {
         if (nombreEchantillons < 2)
@@ -193,7 +197,7 @@ public sealed class FighterWeaponTrail : MonoBehaviour
             float fondu = 1f - ageNormalise;
             fondu *= fondu;
 
-            // Échantillonne la moitié inférieure lisse de T012 en évitant la fente verticale supérieure.
+            // Échantillonne la moitié inférieure lisse de la texture en évitant la couture supérieure.
             float angle = Mathf.Lerp(0.18f * Mathf.PI, 0.82f * Mathf.PI, 1f - ageNormalise);
             Vector2 uvBase = new Vector2(0.5f + Mathf.Cos(angle) * 0.18f, 0.42f - Mathf.Sin(angle) * 0.18f);
             Vector2 uvPointe = new Vector2(0.5f + Mathf.Cos(angle) * 0.46f, 0.42f - Mathf.Sin(angle) * 0.46f);

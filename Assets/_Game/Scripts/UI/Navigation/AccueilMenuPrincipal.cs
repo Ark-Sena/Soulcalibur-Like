@@ -7,6 +7,10 @@ using UnityEngine.UI;
 [DisallowMultipleComponent]
 public sealed class AccueilMenuPrincipal : MonoBehaviour
 {
+    private const float OpaciteMoyenneInvitation = 0.78f;
+    private const float AmplitudeInvitation = 0.22f;
+    private const float VitessePulsationInvitation = 3.6f;
+
     [SerializeField] private InputAction accederMenu;
     [SerializeField] private CanvasGroup invitation;
     [SerializeField] private CanvasGroup boutons;
@@ -20,6 +24,7 @@ public sealed class AccueilMenuPrincipal : MonoBehaviour
 
     private void Awake()
     {
+        GameModeSelection.Reinitialiser();
         invitation.gameObject.SetActive(!accueilValide);
         boutons.gameObject.SetActive(accueilValide);
         if (!accueilValide) accederMenu.Enable();
@@ -29,7 +34,7 @@ public sealed class AccueilMenuPrincipal : MonoBehaviour
     {
         if (accueilValide)
         {
-            EventSystem.current.SetSelectedGameObject(jouer.gameObject);
+            EventSystem.current?.SetSelectedGameObject(jouer.gameObject);
             enabled = false;
         }
     }
@@ -38,7 +43,7 @@ public sealed class AccueilMenuPrincipal : MonoBehaviour
     {
         if (accueilValide) return;
 
-        invitation.alpha = 0.78f + 0.22f * Mathf.Cos(Time.unscaledTime * 3.6f);
+        invitation.alpha = OpaciteMoyenneInvitation + AmplitudeInvitation * Mathf.Cos(Time.unscaledTime * VitessePulsationInvitation);
         if (!accederMenu.WasPerformedThisFrame()) return;
 
         // Le module UI a déjà traité cet appui. Il ne doit pas valider aussi « Jouer ».
@@ -48,7 +53,7 @@ public sealed class AccueilMenuPrincipal : MonoBehaviour
         invitation.gameObject.SetActive(false);
         boutons.alpha = 0f;
         boutons.gameObject.SetActive(true);
-        EventSystem.current.SetSelectedGameObject(jouer.gameObject);
+        EventSystem.current?.SetSelectedGameObject(jouer.gameObject);
         StartCoroutine(AfficherBoutons());
     }
 

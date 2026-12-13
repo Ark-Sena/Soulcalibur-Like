@@ -6,6 +6,13 @@ using UnityEngine.SceneManagement;
 [RequireComponent(typeof(FighterInput), typeof(FighterHealth), typeof(FighterImpactResolver))]
 public sealed class FighterHaptics : MonoBehaviour
 {
+    private const int SeuilDegatsLourds = 17;
+    private const float ToucheLourdeLent = 0.44f, ToucheLourdeRapide = 0.70f, ToucheLourdeDuree = 0.125f;
+    private const float ToucheLegereLent = 0.20f, ToucheLegereRapide = 0.36f, ToucheLegereDuree = 0.085f;
+    private const float BlocageLent = 0.13f, BlocageRapide = 0.30f, BlocageDuree = 0.075f;
+    private const float ParadeLent = 0.30f, ParadeRapide = 0.64f, ParadeDuree = 0.10f;
+    private const float EliminationLent = 0.65f, EliminationRapide = 0.42f, EliminationDuree = 0.20f;
+
     [SerializeField] private BattleManager gestionnaire;
 
     private FighterInput entree;
@@ -89,19 +96,19 @@ public sealed class FighterHaptics : MonoBehaviour
 
     private void SurTouche()
     {
-        if (derniersDegats >= 17) Impulsion(0.44f, 0.70f, 0.125f);
-        else Impulsion(0.20f, 0.36f, 0.085f);
+        if (derniersDegats >= SeuilDegatsLourds) Impulsion(ToucheLourdeLent, ToucheLourdeRapide, ToucheLourdeDuree);
+        else Impulsion(ToucheLegereLent, ToucheLegereRapide, ToucheLegereDuree);
         derniersDegats = 0;
     }
 
-    private void SurBlocage() => Impulsion(0.13f, 0.30f, 0.075f);
-    private void SurParade() => Impulsion(0.30f, 0.64f, 0.10f);
+    private void SurBlocage() => Impulsion(BlocageLent, BlocageRapide, BlocageDuree);
+    private void SurParade() => Impulsion(ParadeLent, ParadeRapide, ParadeDuree);
 
     private void ObserverManche()
     {
         bool combatActif = gestionnaire.CombatActif;
         if (combatActifAvant && !combatActif && (!sante.EstVivant || (sortie != null && sortie.EstSortiDuRing)))
-            Impulsion(0.65f, 0.42f, 0.20f);
+            Impulsion(EliminationLent, EliminationRapide, EliminationDuree);
         combatActifAvant = combatActif;
     }
 

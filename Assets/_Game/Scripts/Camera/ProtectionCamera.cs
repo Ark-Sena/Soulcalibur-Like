@@ -66,6 +66,7 @@ public sealed class ProtectionCamera : MonoBehaviour
         return 0f;
     }
 
+    // Empêche la caméra d'entrer dans le décor tout en gardant les combattants visibles dans le cadre.
     internal Vector3 CorrigerPosition(Vector3 cible, Vector3 position, Vector3 piedsBleus, Vector3 piedsRouges,
         float tempsEcoule, RingOutCamera sortie)
     {
@@ -304,50 +305,54 @@ public sealed class ProtectionCamera : MonoBehaviour
         return EcarterDuDecor(libre < distance ? origine + direction * libre : position, rayon);
     }
 
+    private const float MargeCollision = 0.03f;
+    private const int PassesEcartement = 4;
+
     private float MesurerDistanceLibre(Vector3 origine, Vector3 direction, float distance, float rayon)
     {
         if (Physics.SphereCast(origine, rayon, direction, out RaycastHit contact,
             distance, calquesDecor, QueryTriggerInteraction.Ignore))
-            return Mathf.Max(0f, contact.distance - 0.03f);
+            return Mathf.Max(0f, contact.distance - MargeCollision);
 
         return distance;
     }
 
     private Vector3 EcarterDuDecor(Vector3 position, float rayon)
     {
-        // Plusieurs passes permettent de sortir d'un coin touchant deux ou trois surfaces.
-        for (int passe = 0; passe < 4; passe++)
-        {
-            int nombre;
-            while (true)
-            {
-                nombre = Physics.OverlapSphereNonAlloc(position, rayon, chevauchementsDecor,
-                    calquesDecor, QueryTriggerInteraction.Ignore);
-                if (nombre < chevauchementsDecor.Length) break;
-                System.Array.Resize(ref chevauchementsDecor, chevauchementsDecor.Length * 2);
-            }
+        Vector3 echelle = transform.lossyScale;
+        float echelleMax = Mathf.Max(Mathf.Abs(echelle.x), Mathf.Abs(echelle.y), Mathf.Abs(echelle.z));
+        volumeProtection.radius = rayon / Mathf.Max(0.0001f, echelleMax);
 
-            bool deplace = false;
-            for (int i = 0; i < nombre; i++)
+        // PhysX exige une forme active pour ComputePenetration. Elle est désactivée avant tout pas physique.
+        volumeProtection.enabled = true;
+        try
+        {
+            // Plusieurs passes permettent de sortir d'un coin touchant deux ou trois surfaces.
+            for (int passe = 0; passe < PassesEcartement; passe++)
             {
-                Collider obstacle = chevauchementsDecor[i];
-                Vector3 echelle = transform.lossyScale;
-                float echelleMax = Mathf.Max(Mathf.Abs(echelle.x), Mathf.Abs(echelle.y), Mathf.Abs(echelle.z));
-                volumeProtection.radius = rayon / Mathf.Max(0.0001f, echelleMax);
-                // PhysX exige une forme active pour ce calcul. Elle est désactivée avant tout pas physique.
-                volumeProtection.enabled = true;
-                try
+                int nombre;
+                while (true)
                 {
+                    nombre = Physics.OverlapSphereNonAlloc(position, rayon, chevauchementsDecor,
+                        calquesDecor, QueryTriggerInteraction.Ignore);
+                    if (nombre < chevauchementsDecor.Length) break;
+                    System.Array.Resize(ref chevauchementsDecor, chevauchementsDecor.Length * 2);
+                }
+
+                bool deplace = false;
+                for (int i = 0; i < nombre; i++)
+                {
+                    Collider obstacle = chevauchementsDecor[i];
                     if (!Physics.ComputePenetration(volumeProtection, position, Quaternion.identity,
                         obstacle, obstacle.transform.position, obstacle.transform.rotation,
                         out Vector3 direction, out float profondeur) || profondeur <= 0f) continue;
-                    position += direction * (profondeur + 0.03f);
+                    position += direction * (profondeur + MargeCollision);
                     deplace = true;
                 }
-                finally { volumeProtection.enabled = false; }
+                if (!deplace) break;
             }
-            if (!deplace) break;
         }
+        finally { volumeProtection.enabled = false; }
         return position;
     }
 }

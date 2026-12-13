@@ -62,22 +62,27 @@ public sealed class FighterGroundRecovery : MonoBehaviour
     private int repriseUkemi;
     private int etatUkemi;
 
+    private const int DureeChuteTicks = 9;
+    private const int NombreGestesParPosture = 7;
+
     public bool Actif { get; private set; }
+    public bool EnUkemi => Actif && Ukemi;
     // Le calque Sol contient sept gestes par posture, puis les ukemis de chaque type de chute.
     public int EtatAnimator
     {
         get
         {
             if (!Actif) return 0;
-            return Ukemi ? etatUkemi : 1 + (int)posture * 7 + (int)geste;
+            return Ukemi ? etatUkemi : 1 + (int)posture * NombreGestesParPosture + (int)geste;
         }
     }
     private bool Ukemi => geste == Geste.Ukemi;
     public bool BloqueCommandes => Actif && (!Ukemi || Tick < repriseUkemi);
     private int Tick => Mathf.RoundToInt((float)((Time.fixedTimeAsDouble - debut) / Time.fixedDeltaTime));
     private bool Lateral => geste == Geste.Droite || geste == Geste.Gauche;
-    public bool Couche => Actif && !Ukemi && (geste == Geste.Attente || Lateral || Tick < 9);
-    private bool PeutSeRelever => isActiveAndEnabled && sante.EstVivant && !sortie.EstSortiDuRing && combat.isActiveAndEnabled;
+    public bool Couche => Actif && !Ukemi && (geste == Geste.Attente || Lateral || Tick < DureeChuteTicks);
+    private bool PeutSeRelever => isActiveAndEnabled && sante != null && sante.EstVivant &&
+        sortie != null && !sortie.EstSortiDuRing && combat != null && combat.isActiveAndEnabled;
 
     private void Awake()
     {
@@ -168,8 +173,10 @@ public sealed class FighterGroundRecovery : MonoBehaviour
     {
         debut = Time.fixedTimeAsDouble;
         trajet = mouvementChoisi;
-        duree = Mathf.RoundToInt(trajet.clip.length / Time.fixedDeltaTime);
-        Vector3 versAdversaire = Vector3.ProjectOnPlane(combat.Adversaire.transform.position - transform.position, Vector3.up);
+        duree = trajet.clip != null ? Mathf.Max(1, Mathf.RoundToInt(trajet.clip.length / Time.fixedDeltaTime)) : 1;
+        Vector3 versAdversaire = combat != null && combat.Adversaire != null
+            ? Vector3.ProjectOnPlane(combat.Adversaire.transform.position - transform.position, Vector3.up)
+            : Vector3.zero;
         axeTrajet = versAdversaire.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(versAdversaire) : transform.rotation;
         orientationInitiale = transform.rotation;
         orientationFinale = Lateral ? axeTrajet * Quaternion.Euler(0f, 180f, 0f) : axeTrajet;
@@ -186,10 +193,12 @@ public sealed class FighterGroundRecovery : MonoBehaviour
 
         int tick = Tick;
         if (tick <= 0) return;
-        moteur.Deplacer(axeTrajet * (trajet.Position(tick) - trajet.Position(tick - 1)));
-        transform.rotation = Quaternion.Slerp(orientationInitiale, orientationFinale, (float)tick / Mathf.Min(9, duree));
+        if (moteur != null)
+            moteur.Deplacer(axeTrajet * (trajet.Position(tick) - trajet.Position(tick - 1)));
+        int dureeRotation = Mathf.Max(1, Mathf.Min(DureeChuteTicks, duree));
+        transform.rotation = Quaternion.Slerp(orientationInitiale, orientationFinale, (float)tick / dureeRotation);
         bool reprendLaMain = Ukemi && tick >= repriseUkemi &&
-            (boutonAttaque.HasValue || commandes.Guard || commandes.Deplacement != Vector2.zero);
+            (boutonAttaque.HasValue || (commandes != null && (commandes.Guard || commandes.Deplacement != Vector2.zero)));
         if (tick < duree && !reprendLaMain) return;
         if (Lateral)
         {
@@ -203,8 +212,9 @@ public sealed class FighterGroundRecovery : MonoBehaviour
         Reinitialiser();
         if (attaque.HasValue)
         {
-            moteur.OrienterVers(combat.Adversaire.transform.position);
-            combat.Attaquer(attaque.Value);
+            if (moteur != null && combat != null && combat.Adversaire != null)
+                moteur.OrienterVers(combat.Adversaire.transform.position);
+            combat?.Attaquer(attaque.Value);
         }
     }
 

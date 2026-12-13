@@ -47,7 +47,15 @@ public static class ParametresJeu
         VibrationsModifiees?.Invoke();
     }
 
-    private static int ValiderLimiteFps(int valeur) => valeur is 60 or 120 or 144 ? valeur : -1;
+    public static readonly int[] PaliersFps = { 60, 120, 144, -1 };
+
+    public static int LimiteFpsSuivante()
+    {
+        int index = Array.IndexOf(PaliersFps, LimiteFps);
+        return PaliersFps[(index + 1) % PaliersFps.Length];
+    }
+
+    private static int ValiderLimiteFps(int valeur) => Array.IndexOf(PaliersFps, valeur) >= 0 ? valeur : -1;
 
     private static void Enregistrer(string cle, int valeur)
     {

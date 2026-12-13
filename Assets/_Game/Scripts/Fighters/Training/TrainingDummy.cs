@@ -26,7 +26,7 @@ public class TrainingDummy : MonoBehaviour
         _ => "Immobile"
     };
 
-    public void DefinirComportement(TrainingBehavior nouveauComportement, bool accroupi)
+    private void DefinirComportement(TrainingBehavior nouveauComportement, bool accroupi)
     {
         comportement = nouveauComportement;
         gardeAccroupie = nouveauComportement == TrainingBehavior.Guard && accroupi;

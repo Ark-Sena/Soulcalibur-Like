@@ -1,8 +1,15 @@
+using System;
 using UnityEngine;
 
 [DefaultExecutionOrder(100), DisallowMultipleComponent]
 public sealed class LivresBibliotheque : MonoBehaviour
 {
+    private struct AbonnementBlocage
+    {
+        public FighterImpactResolver impacts;
+        public Action rappel;
+    }
+
     [SerializeField] private AnimationClip secousse;
     [SerializeField, Min(1)] private int tickSecousse = 31;
     [SerializeField, Min(1)] private int finSansChute = 19;
@@ -10,9 +17,9 @@ public sealed class LivresBibliotheque : MonoBehaviour
     [SerializeField] private AnimationClip priseB;
     [SerializeField] private AnimationClip verticaleBloquee;
 
-    private FighterCombat[] combattants;
-    private FighterReaction[] reactions;
-    private FighterProjection[] projections;
+    private FighterCombat[] combattants = Array.Empty<FighterCombat>();
+    private FighterProjection[] projections = Array.Empty<FighterProjection>();
+    private AbonnementBlocage[] abonnements = Array.Empty<AbonnementBlocage>();
     private BattleManager bataille;
     private AnimationClip lecture;
     private int tick;
@@ -21,33 +28,43 @@ public sealed class LivresBibliotheque : MonoBehaviour
     private void OnEnable()
     {
         combattants = FindObjectsByType<FighterCombat>();
-        reactions = FindObjectsByType<FighterReaction>();
-        projections = FindObjectsByType<FighterProjection>();
+        projections = new FighterProjection[combattants.Length];
+        abonnements = new AbonnementBlocage[combattants.Length];
         bataille = FindAnyObjectByType<BattleManager>();
-        foreach (FighterCombat joueur in combattants)
-            joueur.GetComponent<FighterImpactResolver>().CoupBloque += SurBlocage;
+
+        for (int i = 0; i < combattants.Length; i++)
+        {
+            FighterCombat joueur = combattants[i];
+            if (joueur == null) continue;
+            projections[i] = joueur.GetComponent<FighterProjection>();
+            if (!joueur.TryGetComponent(out FighterImpactResolver impacts)) continue;
+
+            FighterReaction cible = joueur.GetComponent<FighterReaction>();
+            Action rappel = () => SurBlocage(cible);
+            impacts.CoupBloque += rappel;
+            abonnements[i] = new AbonnementBlocage { impacts = impacts, rappel = rappel };
+        }
     }
 
     private void OnDisable()
     {
-        foreach (FighterCombat joueur in combattants)
-            if (joueur != null && joueur.TryGetComponent(out FighterImpactResolver impacts))
-                impacts.CoupBloque -= SurBlocage;
+        for (int i = 0; i < abonnements.Length; i++)
+        {
+            if (abonnements[i].impacts != null && abonnements[i].rappel != null)
+                abonnements[i].impacts.CoupBloque -= abonnements[i].rappel;
+        }
+        abonnements = Array.Empty<AbonnementBlocage>();
         Reposer();
     }
 
-    private void SurBlocage()
+    private void SurBlocage(FighterReaction cible)
     {
         if (bataille == null || !bataille.CombatActif || verticaleBloquee == null) return;
-        foreach (FighterReaction cible in reactions)
-        {
-            if (cible == null || !cible.BlockstunActif || cible.ActionImpact != CombatAction.VerticaleBasAvant) continue;
+        if (cible == null || !cible.BlockstunActif || cible.ActionImpact != CombatAction.VerticaleBasAvant) return;
 
-            // Le contact est résolu après FixedUpdate. Le tick zéro correspond au blocage du 3B.
-            Demarrer(verticaleBloquee);
-            Avancer();
-            return;
-        }
+        // Le contact est résolu après FixedUpdate. Le tick zéro correspond au blocage du 3B.
+        Demarrer(verticaleBloquee);
+        Avancer();
     }
 
     private void FixedUpdate()
@@ -77,7 +94,7 @@ public sealed class LivresBibliotheque : MonoBehaviour
         // Une déchoppe interrompt les impulsions restantes.
         if (lecture != null && (lecture == priseA || lecture == priseB)) Reposer();
 
-        // La secousse du 6B4 est visible même à vide dans les relevés PAL.
+        // La secousse du 6B4 se déclenche même à vide au tick de frappe.
         foreach (FighterCombat joueur in combattants)
         {
             if (secousse == null || joueur == null || !joueur.AttaqueEnCours ||

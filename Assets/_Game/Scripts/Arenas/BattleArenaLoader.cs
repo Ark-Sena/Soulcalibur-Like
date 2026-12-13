@@ -6,9 +6,11 @@ public sealed class BattleArenaLoader : MonoBehaviour
     [Tooltip("Arène utilisée lorsque Battle est lancée directement depuis l'éditeur.")]
     [SerializeField] private Arena areneParDefaut;
 
+    public Arena AreneSelectionnee => GameModeSelection.AreneChoisie != null ? GameModeSelection.AreneChoisie : areneParDefaut;
+
     public Arena ChargerArene(Transform bleu, Transform rouge)
     {
-        Arena modele = GameModeSelection.AreneChoisie != null ? GameModeSelection.AreneChoisie : areneParDefaut;
+        Arena modele = AreneSelectionnee;
         if (modele == null || modele.DepartBleu == null || modele.DepartRouge == null)
         {
             Debug.LogError("Le prefab d'arène doit fournir deux points de départ.", modele);

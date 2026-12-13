@@ -5,6 +5,8 @@ using UnityEngine.UI;
 [DisallowMultipleComponent]
 public sealed class PanneauOptions : MonoBehaviour
 {
+    private const float OpaciteOptionDesactivee = 0.48f;
+
     [SerializeField] private TMP_Text valeurFps;
     [SerializeField] private TMP_Text valeurVSync;
     [SerializeField] private TMP_Text valeurVibrations;
@@ -22,14 +24,7 @@ public sealed class PanneauOptions : MonoBehaviour
     {
         if (ParametresJeu.VSync) return;
 
-        int suivante = ParametresJeu.LimiteFps switch
-        {
-            60 => 120,
-            120 => 144,
-            144 => -1,
-            _ => 60
-        };
-        ParametresJeu.DefinirLimiteFps(suivante);
+        ParametresJeu.DefinirLimiteFps(ParametresJeu.LimiteFpsSuivante());
         Confirmer();
     }
 
@@ -57,7 +52,7 @@ public sealed class PanneauOptions : MonoBehaviour
         premiereOption.interactable = !vsync;
         // Un clic sur la ligne grisée doit laisser le focus sur l'option courante.
         ligneFps.blocksRaycasts = !vsync;
-        ligneFps.alpha = vsync ? 0.48f : 1f;
+        ligneFps.alpha = vsync ? OpaciteOptionDesactivee : 1f;
         informationVSync.text = vsync
             ? "Désactivez la VSync pour régler la limite FPS."
             : "La limite FPS s'applique quand la VSync est désactivée.";

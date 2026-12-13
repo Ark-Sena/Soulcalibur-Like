@@ -29,7 +29,7 @@ public class FighterHealth : MonoBehaviour
     }
 #endif
 
-    public void DefinirPointsVie(int valeur)
+    private void DefinirPointsVie(int valeur)
     {
         pointsVie = Mathf.Clamp(valeur, 0, pointsVieMaximum);
         VieModifiee?.Invoke();

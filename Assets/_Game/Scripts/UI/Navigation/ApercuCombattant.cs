@@ -8,11 +8,14 @@ public sealed class ApercuCombattant : MonoBehaviour
     [SerializeField] private RawImage image;
     [SerializeField] private Vector2Int resolution = new Vector2Int(640, 768);
 
+    private const int ProfondeurTamponBits = 24;
+
     private RenderTexture texture;
 
     private void OnEnable()
     {
-        texture = new RenderTexture(resolution.x, resolution.y, 24, RenderTextureFormat.ARGB32)
+        if (cameraApercu == null || image == null || resolution.x <= 0 || resolution.y <= 0) return;
+        texture = new RenderTexture(resolution.x, resolution.y, ProfondeurTamponBits, RenderTextureFormat.ARGB32)
         {
             name = $"Apercu_{name}",
             hideFlags = HideFlags.DontSave,

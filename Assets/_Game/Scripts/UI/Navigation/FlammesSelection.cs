@@ -4,13 +4,13 @@ using UnityEngine.UI;
 [DisallowMultipleComponent]
 public sealed class FlammesSelection : MonoBehaviour
 {
-    // Atlas de 30 images PAL, rangées de gauche à droite et de haut en bas.
+    // Atlas de 30 images (6 × 5), lues de gauche à droite et de haut en bas.
     private const int Colonnes = 6;
     private const int Lignes = 5;
 
     [SerializeField] private RawImage gauche;
     [SerializeField] private RawImage droite;
-    [SerializeField, Min(1f)] private float imagesParSeconde = 25f; // Cadence de présentation provisoire.
+    [SerializeField, Min(1f)] private float imagesParSeconde = 25f; // Cadence d'animation de l'atlas des flammes.
 
     private int derniereImage = -1;
 

@@ -35,12 +35,27 @@ public class ListeCoups : MonoBehaviour, IMoveHandler
     private int categorie;
     private int selection;
     private int Page => lignes != null && lignes.Length > 0 ? selection / lignes.Length : 0;
+    public int NombreTotalCoups => repertoire != null ? repertoire.NombreTotalCoups : 0;
 
     public void Ouvrir()
     {
         if (bandeauCommandes != null)
-            bandeauCommandes.text = "Xbox/Clavier   A=B/Z  -  B=X/X  -  K=Y/C  -  G=A,LT,RT/V  -  Prises A+G, B+G";
+            bandeauCommandes.text = ConstruireBandeauCommandes();
         ChoisirCategorie(0, silencieux: true);
+    }
+
+    private static string ConstruireBandeauCommandes()
+    {
+        PanneauCommandes commandes = FindAnyObjectByType<PanneauCommandes>(FindObjectsInactive.Include);
+        UnityEngine.InputSystem.InputActionAsset actions = commandes != null ? commandes.ActionsEntree : null;
+        if (actions == null)
+            return "Xbox/Clavier   A=B/Z  -  B=X/X  -  K=Y/C  -  G=A,LT,RT/V  -  Prises A+G, B+G";
+
+        string a = $"{PanneauCommandes.FormaterTouche(actions, "Player", "Horizontal", "Gamepad", true)}/{PanneauCommandes.FormaterTouche(actions, "Player", "Horizontal", "Keyboard&Mouse", true)}";
+        string b = $"{PanneauCommandes.FormaterTouche(actions, "Player", "Vertical", "Gamepad", true)}/{PanneauCommandes.FormaterTouche(actions, "Player", "Vertical", "Keyboard&Mouse", true)}";
+        string k = $"{PanneauCommandes.FormaterTouche(actions, "Player", "Kick", "Gamepad", true)}/{PanneauCommandes.FormaterTouche(actions, "Player", "Kick", "Keyboard&Mouse", true)}";
+        string g = $"{PanneauCommandes.FormaterTouche(actions, "Player", "Guard", "Gamepad", true)}/{PanneauCommandes.FormaterTouche(actions, "Player", "Guard", "Keyboard&Mouse", true)}";
+        return $"Xbox/Clavier   A={a}  -  B={b}  -  K={k}  -  G={g}  -  Prises A+G, B+G";
     }
 
     public void ChoisirCategorie(int index) => ChoisirCategorie(index, silencieux: false);
@@ -163,9 +178,13 @@ public class ListeCoups : MonoBehaviour, IMoveHandler
         }
 
         int totalPages = NombrePages();
-        pagination.text = $"{Page + 1} / {totalPages}";
-        precedent.interactable = suivant.interactable = totalPages > 1;
-        ascenseur.size = coups.Length > 0 ? Mathf.Min(1f, (float)lignes.Length / coups.Length) : 1f;
-        ascenseur.SetValueWithoutNotify(totalPages > 1 ? 1f - (float)Page / (totalPages - 1) : 1f);
+        if (pagination != null) pagination.text = $"{Page + 1} / {totalPages}";
+        if (precedent != null) precedent.interactable = totalPages > 1;
+        if (suivant != null) suivant.interactable = totalPages > 1;
+        if (ascenseur != null)
+        {
+            ascenseur.size = coups.Length > 0 ? Mathf.Min(1f, (float)lignes.Length / coups.Length) : 1f;
+            ascenseur.SetValueWithoutNotify(totalPages > 1 ? 1f - (float)Page / (totalPages - 1) : 1f);
+        }
     }
 }

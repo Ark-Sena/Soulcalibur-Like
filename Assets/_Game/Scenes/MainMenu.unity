@@ -1869,7 +1869,7 @@ RectTransform:
   m_AnchorMin: {x: 0.244, y: 0.03}
   m_AnchorMax: {x: 0.756, y: 0.97}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_SizeDelta: {x: 683.56, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1384548889
 MonoBehaviour:
@@ -1891,7 +1891,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: APPUYEZ SUR START
+  m_text: "APPUYEZ SUR START OU ENTR\xC9E"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c22480b5309cc7f48ae6308dbb17e958, type: 2}
   m_sharedMaterial: {fileID: 4762024557615452100, guid: c22480b5309cc7f48ae6308dbb17e958, type: 2}

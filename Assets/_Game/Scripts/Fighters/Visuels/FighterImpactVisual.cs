@@ -1,4 +1,3 @@
-using System.Collections;
 using UnityEngine;
 
 public class FighterImpactVisual : MonoBehaviour
@@ -11,7 +10,8 @@ public class FighterImpactVisual : MonoBehaviour
 
     private FighterImpactResolver impacts;
     private MaterialPropertyBlock proprietes;
-    private Coroutine flashCorps;
+    private float finFlash = float.NegativeInfinity;
+    private bool flashActif;
 
     private void Awake()
     {
@@ -25,23 +25,22 @@ public class FighterImpactVisual : MonoBehaviour
         impacts.DegatsRecus += AfficherDegats;
     }
 
-    public void AfficherDegats()
+    private void AfficherDegats()
     {
         if (!isActiveAndEnabled || corps == null) return;
-        if (flashCorps != null) StopCoroutine(flashCorps);
-        flashCorps = StartCoroutine(FaireClignoterCorps());
-    }
-
-    private IEnumerator FaireClignoterCorps()
-    {
         proprietes.Clear();
         proprietes.SetColor(BaseColor, CouleurFlash);
         corps.SetPropertyBlock(proprietes);
         // L'échéance part de l'impact et suit le temps du jeu, y compris pendant la pause.
-        float fin = Time.time + dureeFlash;
-        yield return new WaitUntil(() => Time.time >= fin);
+        finFlash = Time.time + dureeFlash;
+        flashActif = true;
+    }
+
+    private void LateUpdate()
+    {
+        if (!flashActif || Time.time < finFlash) return;
+        flashActif = false;
         if (corps != null) corps.SetPropertyBlock(null);
-        flashCorps = null;
     }
 
     private void OnDisable()
@@ -49,8 +48,8 @@ public class FighterImpactVisual : MonoBehaviour
         if (impacts != null)
             impacts.DegatsRecus -= AfficherDegats;
 
-        StopAllCoroutines();
-        flashCorps = null;
+        flashActif = false;
+        finFlash = float.NegativeInfinity;
         if (corps != null) corps.SetPropertyBlock(null);
     }
 }

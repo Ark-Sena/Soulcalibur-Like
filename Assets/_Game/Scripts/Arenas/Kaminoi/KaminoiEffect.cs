@@ -3,7 +3,7 @@ using UnityEngine.Serialization;
 
 namespace Kaminoi
 {
-    /// <summary>Anime les effets du décor au rythme PAL de 50 Hz.</summary>
+    /// <summary>Anime les effets du décor de Kaminoi au rythme de 50 Hz.</summary>
     [DisallowMultipleComponent, RequireComponent(typeof(Renderer))]
     [DefaultExecutionOrder(60)] // Les flammes suivent la pose affichée par BattleCamera (ordre 50).
     public sealed class KaminoiEffect : MonoBehaviour

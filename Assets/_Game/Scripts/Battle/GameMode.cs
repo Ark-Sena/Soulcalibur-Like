@@ -40,7 +40,7 @@ public static class GameModeSelection
     };
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void Reinitialiser()
+    public static void Reinitialiser()
     {
         ModeChoisi = GameMode.Versus;
         ComportementChoisi = null;

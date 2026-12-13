@@ -1,14 +1,20 @@
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
+[DefaultExecutionOrder(-10)]
 [DisallowMultipleComponent]
 public sealed class PanneauCommandes : MonoBehaviour
 {
-    [System.Serializable]
-    private class Ligne
+    private const float AncreColonneUnique = 0.98f;
+    private const float AncreColonneDouble = 0.67f;
+    private const int PageBasesCombat = 2;
+
+    [Serializable]
+    private struct Ligne
     {
         public TMP_Text action;
         public TMP_Text joueur1;
@@ -19,26 +25,32 @@ public sealed class PanneauCommandes : MonoBehaviour
     [SerializeField] private Button[] onglets;
     [SerializeField] private Sprite ongletActif;
     [SerializeField] private Sprite ongletInactif;
-    [SerializeField] private Button retour;
     [SerializeField] private Ligne[] lignes;
+    [SerializeField] private Button retour;
 
     private int page;
+
+    public InputActionAsset ActionsEntree => actionsEntree;
 
     public void Ouvrir()
     {
         gameObject.SetActive(true);
         Afficher(0);
-        EventSystem.current.SetSelectedGameObject(onglets[0].gameObject);
+        if (onglets != null && onglets.Length > 0 && onglets[0] != null)
+            EventSystem.current?.SetSelectedGameObject(onglets[0].gameObject);
     }
 
-    // Les boutons gèrent les directions, la répétition et le clic via l'EventSystem.
-    private void LateUpdate()
+    // Détecté avant MenuAudio/BattleAudio pour remplacer le son de curseur par un seul son d'onglet.
+    private void Update()
     {
-        GameObject selection = EventSystem.current.currentSelectedGameObject;
+        EventSystem systeme = EventSystem.current;
+        if (systeme == null || onglets == null) return;
+        GameObject selection = systeme.currentSelectedGameObject;
         for (int i = 0; i < onglets.Length; i++)
         {
-            if (i != page && onglets[i].gameObject == selection)
+            if (i != page && onglets[i] != null && onglets[i].gameObject == selection)
             {
+                MenuAudio.IgnorerCurseurCetteFrame();
                 MenuAudio.JouerSon(TypeSonMenu.ChangementPage);
                 Afficher(i);
                 return;
@@ -48,17 +60,22 @@ public sealed class PanneauCommandes : MonoBehaviour
 
     private void Afficher(int index)
     {
-        page = index;
+        if (onglets == null || onglets.Length == 0) return;
+        page = Mathf.Clamp(index, 0, onglets.Length - 1);
         for (int i = 0; i < onglets.Length; i++)
-            onglets[i].GetComponent<Image>().sprite = i == page ? ongletActif : ongletInactif;
+            if (onglets[i] != null && onglets[i].image != null)
+                onglets[i].image.sprite = i == page ? ongletActif : ongletInactif;
 
-        Navigation navigation = retour.navigation;
-        navigation.selectOnUp = navigation.selectOnDown = onglets[page];
-        navigation.selectOnLeft = onglets[page].navigation.selectOnLeft;
-        navigation.selectOnRight = onglets[page].navigation.selectOnRight;
-        retour.navigation = navigation;
+        if (retour != null && onglets[page] != null)
+        {
+            Navigation navigation = retour.navigation;
+            navigation.selectOnUp = navigation.selectOnDown = onglets[page];
+            navigation.selectOnLeft = onglets[page].navigation.selectOnLeft;
+            navigation.selectOnRight = onglets[page].navigation.selectOnRight;
+            retour.navigation = navigation;
+        }
 
-        if (page == 2)
+        if (page == PageBasesCombat)
         {
             Ecrire(0, "Situation", "Commande");
             Ecrire(1, "Garde haute", "G  -  Bloque les coups hauts et moyens");
@@ -82,18 +99,25 @@ public sealed class PanneauCommandes : MonoBehaviour
     private void Commande(int ligne, string nom, string action)
     {
         if (page == 0)
-            Ecrire(ligne, nom, Touche("Player", action, "Gamepad"));
+            Ecrire(ligne, nom, FormaterTouche(actionsEntree, "Player", action, "Gamepad"));
         else
-            Ecrire(ligne, nom, Touche("Player", action, "Keyboard&Mouse"),
-                Touche("PlayerRed", action, "Keyboard&Mouse"));
+            Ecrire(ligne, nom, FormaterTouche(actionsEntree, "Player", action, "Keyboard&Mouse"),
+                FormaterTouche(actionsEntree, "PlayerRed", action, "Keyboard&Mouse"));
     }
 
-    private string Touche(string joueur, string action, string groupe)
+    public static string FormaterTouche(InputActionAsset actions, string joueur, string action, string groupe, bool compact = false)
     {
+        if (actions == null) return "-";
         string carte = action == "Pause" ? "UI" : joueur;
-        string touche = actionsEntree.FindAction($"{carte}/{action}", true)
-            .GetBindingDisplayString(InputBinding.DisplayStringOptions.DontIncludeInteractions, group: groupe);
+        InputAction entree = actions.FindAction($"{carte}/{action}", false);
+        if (entree == null) return "-";
+
+        string touche = entree.GetBindingDisplayString(
+            InputBinding.DisplayStringOptions.DontIncludeInteractions, group: groupe);
         if (string.IsNullOrWhiteSpace(touche)) return "-";
+
+        if (compact)
+            return touche.Replace(" | ", ",").Replace("Num ", "Pavé ");
 
         return touche switch
         {
@@ -106,11 +130,18 @@ public sealed class PanneauCommandes : MonoBehaviour
 
     private void Ecrire(int index, string action, string valeur, string seconde = null)
     {
+        if (lignes == null || index < 0 || index >= lignes.Length) return;
         Ligne ligne = lignes[index];
-        ligne.action.text = action;
-        ligne.joueur1.text = valeur;
-        ligne.joueur2.gameObject.SetActive(seconde != null);
-        ligne.joueur2.text = seconde ?? string.Empty;
-        ligne.joueur1.rectTransform.anchorMax = new Vector2(seconde == null ? 0.98f : 0.67f, 1f);
+        if (ligne.action != null) ligne.action.text = action;
+        if (ligne.joueur1 != null)
+        {
+            ligne.joueur1.text = valeur;
+            ligne.joueur1.rectTransform.anchorMax = new Vector2(seconde == null ? AncreColonneUnique : AncreColonneDouble, 1f);
+        }
+        if (ligne.joueur2 != null)
+        {
+            ligne.joueur2.gameObject.SetActive(seconde != null);
+            ligne.joueur2.text = seconde ?? string.Empty;
+        }
     }
 }

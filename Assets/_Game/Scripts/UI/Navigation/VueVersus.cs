@@ -4,6 +4,9 @@ using UnityEngine;
 
 public sealed class VueVersus : MonoBehaviour
 {
+    private const float FractionDepartBandeaux = 0.65f;
+    private const float DureeFonduBandeaux = 0.24f;
+
     [SerializeField] private TMP_Text varianteJoueur1;
     [SerializeField] private TMP_Text varianteJoueur2;
     [SerializeField] private TMP_Text arene;
@@ -25,7 +28,7 @@ public sealed class VueVersus : MonoBehaviour
         varianteJoueur1.text = GameModeSelection.NomVariante(GameModeSelection.VarianteJoueur1);
         varianteJoueur2.text = GameModeSelection.NomVariante(GameModeSelection.VarianteJoueur2);
         roleJoueur2.text = GameModeSelection.ModeChoisi == GameMode.Training ? "MANNEQUIN" : "JOUEUR 2";
-        arene.text = nomArene.ToUpperInvariant();
+        arene.text = (nomArene ?? string.Empty).ToUpperInvariant();
 
         // Les caméras d'aperçu travaillent en unités de scène, hors du Canvas mis à l'échelle.
         plateau.transform.SetParent(null, false);
@@ -41,11 +44,11 @@ public sealed class VueVersus : MonoBehaviour
     private IEnumerator AfficherBandeaux()
     {
         // Les noms apparaissent pendant la décélération des portraits.
-        double debut = Time.unscaledTimeAsDouble + delaiEntree + dureeEntree * 0.65f;
+        double debut = Time.unscaledTimeAsDouble + delaiEntree + dureeEntree * FractionDepartBandeaux;
         float progression = 0f;
         while (progression < 1f)
         {
-            progression = Mathf.Clamp01((float)(Time.unscaledTimeAsDouble - debut) / 0.24f);
+            progression = Mathf.Clamp01((float)(Time.unscaledTimeAsDouble - debut) / DureeFonduBandeaux);
             float alpha = Mathf.SmoothStep(0f, 1f, progression);
             bandeauJoueur1.alpha = alpha;
             bandeauJoueur2.alpha = alpha;
