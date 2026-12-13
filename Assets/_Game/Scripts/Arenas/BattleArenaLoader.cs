@@ -21,6 +21,8 @@ public sealed class BattleArenaLoader : MonoBehaviour
 
         PlacerCombattant(bleu, arene.DepartBleu);
         PlacerCombattant(rouge, arene.DepartRouge);
+        if (TryGetComponent(out AmbianceArene ambiance))
+            ambiance.Jouer(arene, bleu, rouge);
         return arene;
     }
 

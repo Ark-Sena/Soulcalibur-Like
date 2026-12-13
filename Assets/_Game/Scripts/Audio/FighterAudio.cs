@@ -224,11 +224,12 @@ public sealed class FighterAudio : MonoBehaviour
     {
         if (sol == null) return;
         bool actif = sol.Actif;
-        // Un état sol compris entre 1 et 14 correspond à la retombée/attente au sol (au-delà : ukemi).
-        if (actif && !dernierSolActif && sol.EtatAnimator > 0 && sol.EtatAnimator <= 14)
+        if (sol.Couche && !dernierSolActif)
         {
-            AudioClip chute = BanqueAudioCombat.ChoisirSansRepetition(banque.chutesSol, ref dernierIndexChute);
-            JouerEffet(chute, 0.85f);
+            if (TryGetComponent(out SonsSurface surface))
+                surface.JouerChute();
+            else
+                JouerEffet(BanqueAudioCombat.ChoisirSansRepetition(banque.chutesSol, ref dernierIndexChute), 0.85f);
         }
         dernierSolActif = actif;
     }

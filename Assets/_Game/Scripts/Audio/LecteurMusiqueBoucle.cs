@@ -28,7 +28,7 @@ public sealed class LecteurMusiqueBoucle : MonoBehaviour
         sourceBoucle.loop = true;
     }
 
-    public void Jouer(BanqueAudioCombat.MusiqueBoucle piste)
+    public void Jouer(BanqueAudioCombat.MusiqueBoucle piste, double debutIntro = 0)
     {
         if (piste.clip == null)
         {
@@ -54,7 +54,7 @@ public sealed class LecteurMusiqueBoucle : MonoBehaviour
             return;
         }
 
-        double debutIntro = AudioSettings.dspTime + DelaiPlanification;
+        if (debutIntro <= 0) debutIntro = AudioSettings.dspTime + DelaiPlanification;
         double debutBoucle = debutIntro + (double)piste.debutBoucleEchantillons / piste.clip.frequency;
         if (piste.debutBoucleEchantillons > 0)
         {

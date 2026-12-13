@@ -9594,6 +9594,7 @@ GameObject:
   - component: {fileID: 1215761013}
   - component: {fileID: 1215761014}
   - component: {fileID: 1215761015}
+  - component: {fileID: 1215761016}
   m_Layer: 0
   m_Name: GestionnaireCombat
   m_TagString: Untagged
@@ -9664,6 +9665,720 @@ MonoBehaviour:
   combattantBleu: {fileID: 1460356439}
   combattantRouge: {fileID: 1191152519}
   facteurVolumePause: 0.35
+--- !u!114 &1215761016
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1215761010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 679d36ca82ac4d58f5a3163957cdb2d8, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AmbianceArene
+  arenes:
+  - nomPrefab: Ayutthaya
+    pistes:
+    - boucle:
+        clip: {fileID: 8300000, guid: 183074e158f804beb3ce8e71d6b467c5, type: 3}
+        debutBoucleEchantillons: 286
+        finBoucleEchantillons: 40499
+        volume: 0.7874
+      panoramique: 0
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: 0
+    - boucle:
+        clip: {fileID: 8300000, guid: 20fe6ecdd201e5b49bd6a0878f0ca533, type: 3}
+        debutBoucleEchantillons: 286
+        finBoucleEchantillons: 40499
+        volume: 0.7874
+      panoramique: 1
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: 0
+    effets: []
+    terrain:
+      principal:
+        pas: {fileID: 8300000, guid: e5c9dec390312de98d1ca7d99526fa80, type: 3}
+        pasCourt: {fileID: 8300000, guid: c25c9bef051844f8bdaf6e53dc56171a, type: 3}
+        courseDroite: {fileID: 8300000, guid: abf1dbd04f622587495dbc89c3fca343, type: 3}
+        chute: {fileID: 8300000, guid: 051f8095c169f686be03162aaa175014, type: 3}
+      autreSol: SolSecondaire_0
+      secondaire:
+        pas: {fileID: 8300000, guid: 525ce7d6f96c2d22c24cc44bb471072f, type: 3}
+        pasCourt: {fileID: 8300000, guid: d090e55ae84a10dff952c90bcf7142e2, type: 3}
+        courseDroite: {fileID: 8300000, guid: 188db2e08148824ff31e511546660e5d, type: 3}
+        chute: {fileID: 8300000, guid: 5886228d1508088773179aac44e9ee78, type: 3}
+      glissade: {fileID: 8300000, guid: 0448788c0ceaef4c4aaa2f5fa5f0fc2d, type: 3}
+      eau: {fileID: 8300000, guid: f8ffb47b15795f84681ab6b329237a40, type: 3}
+  - nomPrefab: Bibliotheque
+    pistes:
+    - boucle:
+        clip: {fileID: 8300000, guid: 36debdb025710be0a059f7e3d9350188, type: 3}
+        debutBoucleEchantillons: 82
+        finBoucleEchantillons: 29194
+        volume: 1.0
+      panoramique: 0
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: 0
+    effets: []
+    terrain:
+      principal:
+        pas: {fileID: 8300000, guid: 0fbf7f953b6d364c858b035a371d4f91, type: 3}
+        pasCourt: {fileID: 8300000, guid: 1e0d9cb01cf81a1d0470c2a11e8a3de9, type: 3}
+        courseDroite: {fileID: 8300000, guid: 57ebbe3f2342f8b617689fe41bb9a77f, type: 3}
+        chute: {fileID: 8300000, guid: e1f0fb4ec6de5517c7d85cdc78416691, type: 3}
+      autreSol: SolSecondaire_8
+      secondaire:
+        pas: {fileID: 8300000, guid: 39613d6b08bc4f54501ca29d8dbf17ce, type: 3}
+        pasCourt: {fileID: 8300000, guid: f9c24ab8aea1d1148428d0c181dac274, type: 3}
+        courseDroite: {fileID: 8300000, guid: 061f8610879eda82dde37d9efac2eb93, type: 3}
+        chute: {fileID: 8300000, guid: d533c1b65d2ff4d84d7f34abe8c3b776, type: 3}
+      glissade: {fileID: 8300000, guid: da2d46d86595f6cc6280a0197e3cc89c, type: 3}
+      projectionB: {fileID: 8300000, guid: 636dd77bf819532cb22af6341fbcca1e, type: 3}
+  - nomPrefab: CrypteGlace
+    pistes:
+    - boucle:
+        clip: {fileID: 8300000, guid: 36debdb025710be0a059f7e3d9350188, type: 3}
+        debutBoucleEchantillons: 82
+        finBoucleEchantillons: 29194
+        volume: 0.7874
+      panoramique: -1
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: 0
+    - boucle:
+        clip: {fileID: 8300000, guid: e7a8323dbbcd90c1432bf387a717a34d, type: 3}
+        debutBoucleEchantillons: 82
+        finBoucleEchantillons: 29194
+        volume: 0.7874
+      panoramique: 1
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: 0
+    effets: []
+    terrain:
+      principal:
+        pas: {fileID: 8300000, guid: 525ce7d6f96c2d22c24cc44bb471072f, type: 3}
+        pasCourt: {fileID: 8300000, guid: d090e55ae84a10dff952c90bcf7142e2, type: 3}
+        courseDroite: {fileID: 8300000, guid: 188db2e08148824ff31e511546660e5d, type: 3}
+        chute: {fileID: 8300000, guid: 5886228d1508088773179aac44e9ee78, type: 3}
+      glissade: {fileID: 8300000, guid: 0448788c0ceaef4c4aaa2f5fa5f0fc2d, type: 3}
+  - nomPrefab: CrypteLave
+    pistes:
+    - boucle:
+        clip: {fileID: 8300000, guid: 393a0e7541bd2d83140358ca1685d3e3, type: 3}
+        debutBoucleEchantillons: 0
+        finBoucleEchantillons: 73648
+        volume: 0.9843
+      panoramique: -1
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: 0
+    - boucle:
+        clip: {fileID: 8300000, guid: db7ff13d7809fb3e0d3cbf987920f79a, type: 3}
+        debutBoucleEchantillons: 0
+        finBoucleEchantillons: 73648
+        volume: 0.9843
+      panoramique: 1
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: 0
+    effets: []
+    terrain:
+      principal:
+        pas: {fileID: 8300000, guid: 2b5a020071d176e12530312ab3b803d7, type: 3}
+        pasCourt: {fileID: 8300000, guid: 2b5a020071d176e12530312ab3b803d7, type: 3}
+        courseDroite: {fileID: 8300000, guid: 2b5a020071d176e12530312ab3b803d7, type: 3}
+        chute: {fileID: 8300000, guid: dd4a1c77a6b940ededb4b7304e9ceb43, type: 3}
+      autreSol: SolSecondaire_A
+      secondaire:
+        pas: {fileID: 8300000, guid: 384fad3a1d12953b3b90461d28d9115c, type: 3}
+        pasCourt: {fileID: 8300000, guid: 384fad3a1d12953b3b90461d28d9115c, type: 3}
+        courseDroite: {fileID: 8300000, guid: 384fad3a1d12953b3b90461d28d9115c, type: 3}
+        chute: {fileID: 8300000, guid: a6f188d032c9b349656015541aba136c, type: 3}
+      glissade: {fileID: 8300000, guid: 691457f9ae93bbafe4b0cf32f0ffb10e, type: 3}
+  - nomPrefab: CrypteSable
+    pistes:
+    - boucle:
+        clip: {fileID: 8300000, guid: 36debdb025710be0a059f7e3d9350188, type: 3}
+        debutBoucleEchantillons: 82
+        finBoucleEchantillons: 29194
+        volume: 0.7874
+      panoramique: -1
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: 0
+    - boucle:
+        clip: {fileID: 8300000, guid: e7a8323dbbcd90c1432bf387a717a34d, type: 3}
+        debutBoucleEchantillons: 82
+        finBoucleEchantillons: 29194
+        volume: 0.7874
+      panoramique: 1
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: 0
+    effets: []
+    terrain:
+      principal:
+        pas: {fileID: 8300000, guid: 525ce7d6f96c2d22c24cc44bb471072f, type: 3}
+        pasCourt: {fileID: 8300000, guid: d090e55ae84a10dff952c90bcf7142e2, type: 3}
+        courseDroite: {fileID: 8300000, guid: 188db2e08148824ff31e511546660e5d, type: 3}
+        chute: {fileID: 8300000, guid: 5886228d1508088773179aac44e9ee78, type: 3}
+      autreSol: SolSecondaire_0
+      secondaire:
+        pas: {fileID: 8300000, guid: 525ce7d6f96c2d22c24cc44bb471072f, type: 3}
+        pasCourt: {fileID: 8300000, guid: d090e55ae84a10dff952c90bcf7142e2, type: 3}
+        courseDroite: {fileID: 8300000, guid: 188db2e08148824ff31e511546660e5d, type: 3}
+        chute: {fileID: 8300000, guid: 5886228d1508088773179aac44e9ee78, type: 3}
+      glissade: {fileID: 8300000, guid: 0448788c0ceaef4c4aaa2f5fa5f0fc2d, type: 3}
+  - nomPrefab: Eurydice
+    pistes:
+    - boucle:
+        clip: {fileID: 8300000, guid: 71dbf85c073e891c7ec6a824a83ca8a5, type: 3}
+        debutBoucleEchantillons: 168
+        finBoucleEchantillons: 40696
+        volume: 0.9449
+      panoramique: 0
+      position: {x: -9, y: 0, z: 0}
+      portee: 1.2
+      axeZ: 0
+    - boucle:
+        clip: {fileID: 8300000, guid: 32bfa172e192691dedbccff5a153ed34, type: 3}
+        debutBoucleEchantillons: 97
+        finBoucleEchantillons: 62970
+        volume: 0.8661
+      panoramique: 0
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: 0
+    effets: []
+    terrain:
+      principal:
+        pas: {fileID: 8300000, guid: 525ce7d6f96c2d22c24cc44bb471072f, type: 3}
+        pasCourt: {fileID: 8300000, guid: d090e55ae84a10dff952c90bcf7142e2, type: 3}
+        courseDroite: {fileID: 8300000, guid: 188db2e08148824ff31e511546660e5d, type: 3}
+        chute: {fileID: 8300000, guid: 5886228d1508088773179aac44e9ee78, type: 3}
+      glissade: {fileID: 8300000, guid: 0448788c0ceaef4c4aaa2f5fa5f0fc2d, type: 3}
+      chocMur: {fileID: 8300000, guid: 1efceb8ef5e569b132995fca068129cb, type: 3}
+      retombeeMur: {fileID: 8300000, guid: 91d6ee4effd6d15a29aea13c11b07990, type: 3}
+  - nomPrefab: Hwangseo
+    pistes:
+    - boucle:
+        clip: {fileID: 8300000, guid: 36debdb025710be0a059f7e3d9350188, type: 3}
+        debutBoucleEchantillons: 82
+        finBoucleEchantillons: 29194
+        volume: 0.7874
+      panoramique: -1
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: 0
+    - boucle:
+        clip: {fileID: 8300000, guid: e7a8323dbbcd90c1432bf387a717a34d, type: 3}
+        debutBoucleEchantillons: 82
+        finBoucleEchantillons: 29194
+        volume: 0.7874
+      panoramique: 1
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: 0
+    effets: []
+    terrain:
+      principal:
+        pas: {fileID: 8300000, guid: 0fbf7f953b6d364c858b035a371d4f91, type: 3}
+        pasCourt: {fileID: 8300000, guid: 1e0d9cb01cf81a1d0470c2a11e8a3de9, type: 3}
+        courseDroite: {fileID: 8300000, guid: 57ebbe3f2342f8b617689fe41bb9a77f, type: 3}
+        chute: {fileID: 8300000, guid: e1f0fb4ec6de5517c7d85cdc78416691, type: 3}
+      autreSol: SolSecondaire_0
+      secondaire:
+        pas: {fileID: 8300000, guid: 525ce7d6f96c2d22c24cc44bb471072f, type: 3}
+        pasCourt: {fileID: 8300000, guid: d090e55ae84a10dff952c90bcf7142e2, type: 3}
+        courseDroite: {fileID: 8300000, guid: 188db2e08148824ff31e511546660e5d, type: 3}
+        chute: {fileID: 8300000, guid: 5886228d1508088773179aac44e9ee78, type: 3}
+      glissade: {fileID: 8300000, guid: 0448788c0ceaef4c4aaa2f5fa5f0fc2d, type: 3}
+  - nomPrefab: HwangseoNuit
+    pistes:
+    - boucle:
+        clip: {fileID: 8300000, guid: 36debdb025710be0a059f7e3d9350188, type: 3}
+        debutBoucleEchantillons: 82
+        finBoucleEchantillons: 29194
+        volume: 0.7874
+      panoramique: -1
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: 0
+    - boucle:
+        clip: {fileID: 8300000, guid: e7a8323dbbcd90c1432bf387a717a34d, type: 3}
+        debutBoucleEchantillons: 82
+        finBoucleEchantillons: 29194
+        volume: 0.7874
+      panoramique: 1
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: 0
+    effets: []
+    terrain:
+      principal:
+        pas: {fileID: 8300000, guid: 0fbf7f953b6d364c858b035a371d4f91, type: 3}
+        pasCourt: {fileID: 8300000, guid: 1e0d9cb01cf81a1d0470c2a11e8a3de9, type: 3}
+        courseDroite: {fileID: 8300000, guid: 57ebbe3f2342f8b617689fe41bb9a77f, type: 3}
+        chute: {fileID: 8300000, guid: e1f0fb4ec6de5517c7d85cdc78416691, type: 3}
+      autreSol: SolSecondaire_0
+      secondaire:
+        pas: {fileID: 8300000, guid: 525ce7d6f96c2d22c24cc44bb471072f, type: 3}
+        pasCourt: {fileID: 8300000, guid: d090e55ae84a10dff952c90bcf7142e2, type: 3}
+        courseDroite: {fileID: 8300000, guid: 188db2e08148824ff31e511546660e5d, type: 3}
+        chute: {fileID: 8300000, guid: 5886228d1508088773179aac44e9ee78, type: 3}
+      glissade: {fileID: 8300000, guid: 0448788c0ceaef4c4aaa2f5fa5f0fc2d, type: 3}
+  - nomPrefab: Kaminoi
+    pistes:
+    - boucle:
+        clip: {fileID: 8300000, guid: 3123a762b1df640985b2ed56f1f66f5f, type: 3}
+        debutBoucleEchantillons: 52
+        finBoucleEchantillons: 62662
+        volume: 0.4724
+      panoramique: 0
+      position: {x: 18.5, y: 0, z: 3}
+      portee: 3
+      axeZ: 0
+    - boucle:
+        clip: {fileID: 8300000, guid: 3123a762b1df640985b2ed56f1f66f5f, type: 3}
+        debutBoucleEchantillons: 52
+        finBoucleEchantillons: 62662
+        volume: 0.4724
+      panoramique: 0
+      position: {x: 18.5, y: 0, z: -3}
+      portee: 3
+      axeZ: 0
+    - boucle:
+        clip: {fileID: 8300000, guid: 349479126f03610c5e2dcc6ac3303c6b, type: 3}
+        debutBoucleEchantillons: 53
+        finBoucleEchantillons: 32666
+        volume: 0.8661
+      panoramique: 0
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: 0
+    effets: []
+    terrain:
+      principal:
+        pas: {fileID: 8300000, guid: 525ce7d6f96c2d22c24cc44bb471072f, type: 3}
+        pasCourt: {fileID: 8300000, guid: d090e55ae84a10dff952c90bcf7142e2, type: 3}
+        courseDroite: {fileID: 8300000, guid: 188db2e08148824ff31e511546660e5d, type: 3}
+        chute: {fileID: 8300000, guid: 5886228d1508088773179aac44e9ee78, type: 3}
+      autreSol: SolSecondaire
+      secondaire:
+        pas: {fileID: 8300000, guid: 8d9fa04fcc213b7b4a11779bf307a480, type: 3}
+        pasCourt: {fileID: 8300000, guid: c49a4ed6ade6de89dd52ee5afc1c7a10, type: 3}
+        courseDroite: {fileID: 8300000, guid: b02a7c9c5eff794379f30573d8b00b9d, type: 3}
+        chute: {fileID: 8300000, guid: d5c799dc1754035a70935812a26ad59e, type: 3}
+      glissade: {fileID: 8300000, guid: 0448788c0ceaef4c4aaa2f5fa5f0fc2d, type: 3}
+  - nomPrefab: LabyrintheTriangle
+    pistes:
+    - boucle:
+        clip: {fileID: 8300000, guid: 183074e158f804beb3ce8e71d6b467c5, type: 3}
+        debutBoucleEchantillons: 286
+        finBoucleEchantillons: 40499
+        volume: 1.0
+      panoramique: -1
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: 0
+    - boucle:
+        clip: {fileID: 8300000, guid: 20fe6ecdd201e5b49bd6a0878f0ca533, type: 3}
+        debutBoucleEchantillons: 286
+        finBoucleEchantillons: 40499
+        volume: 1.0
+      panoramique: 1
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: 0
+    effets: []
+    terrain:
+      principal:
+        pas: {fileID: 8300000, guid: 525ce7d6f96c2d22c24cc44bb471072f, type: 3}
+        pasCourt: {fileID: 8300000, guid: d090e55ae84a10dff952c90bcf7142e2, type: 3}
+        courseDroite: {fileID: 8300000, guid: 188db2e08148824ff31e511546660e5d, type: 3}
+        chute: {fileID: 8300000, guid: 5886228d1508088773179aac44e9ee78, type: 3}
+      glissade: {fileID: 8300000, guid: 0448788c0ceaef4c4aaa2f5fa5f0fc2d, type: 3}
+      eau: {fileID: 8300000, guid: f8ffb47b15795f84681ab6b329237a40, type: 3}
+  - nomPrefab: Lakeside
+    pistes:
+    - boucle:
+        clip: {fileID: 8300000, guid: 183074e158f804beb3ce8e71d6b467c5, type: 3}
+        debutBoucleEchantillons: 286
+        finBoucleEchantillons: 40499
+        volume: 0.9449
+      panoramique: -1
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: 0
+    - boucle:
+        clip: {fileID: 8300000, guid: 20fe6ecdd201e5b49bd6a0878f0ca533, type: 3}
+        debutBoucleEchantillons: 286
+        finBoucleEchantillons: 40499
+        volume: 0.9449
+      panoramique: 1
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: 0
+    effets: []
+    terrain:
+      principal:
+        pas: {fileID: 8300000, guid: 525ce7d6f96c2d22c24cc44bb471072f, type: 3}
+        pasCourt: {fileID: 8300000, guid: d090e55ae84a10dff952c90bcf7142e2, type: 3}
+        courseDroite: {fileID: 8300000, guid: 188db2e08148824ff31e511546660e5d, type: 3}
+        chute: {fileID: 8300000, guid: 5886228d1508088773179aac44e9ee78, type: 3}
+      glissade: {fileID: 8300000, guid: 0448788c0ceaef4c4aaa2f5fa5f0fc2d, type: 3}
+      eau: {fileID: 8300000, guid: f8ffb47b15795f84681ab6b329237a40, type: 3}
+  - nomPrefab: LakesideCage
+    pistes:
+    - boucle:
+        clip: {fileID: 8300000, guid: 183074e158f804beb3ce8e71d6b467c5, type: 3}
+        debutBoucleEchantillons: 286
+        finBoucleEchantillons: 40499
+        volume: 0.9449
+      panoramique: -1
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: 0
+    - boucle:
+        clip: {fileID: 8300000, guid: 20fe6ecdd201e5b49bd6a0878f0ca533, type: 3}
+        debutBoucleEchantillons: 286
+        finBoucleEchantillons: 40499
+        volume: 0.9449
+      panoramique: 1
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: 0
+    effets: []
+    terrain:
+      principal:
+        pas: {fileID: 8300000, guid: 525ce7d6f96c2d22c24cc44bb471072f, type: 3}
+        pasCourt: {fileID: 8300000, guid: d090e55ae84a10dff952c90bcf7142e2, type: 3}
+        courseDroite: {fileID: 8300000, guid: 188db2e08148824ff31e511546660e5d, type: 3}
+        chute: {fileID: 8300000, guid: 5886228d1508088773179aac44e9ee78, type: 3}
+      glissade: {fileID: 8300000, guid: 0448788c0ceaef4c4aaa2f5fa5f0fc2d, type: 3}
+      chocMur: {fileID: 8300000, guid: 1efceb8ef5e569b132995fca068129cb, type: 3}
+      retombeeMur: {fileID: 8300000, guid: 91d6ee4effd6d15a29aea13c11b07990, type: 3}
+  - nomPrefab: MoneyPit
+    pistes:
+    - boucle:
+        clip: {fileID: 8300000, guid: 9ad001200fac11faa11ff860ccce2c41, type: 3}
+        debutBoucleEchantillons: 0
+        finBoucleEchantillons: 35379
+        volume: 0.2362
+      panoramique: 0
+      position: {x: -0, y: 0, z: 20}
+      portee: 14
+      axeZ: 0
+    - boucle:
+        clip: {fileID: 8300000, guid: 631a22b85a05f0c16088e3436260fa58, type: 3}
+        debutBoucleEchantillons: 0
+        finBoucleEchantillons: 63808
+        volume: 0.7087
+      panoramique: -1
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: 0
+    - boucle:
+        clip: {fileID: 8300000, guid: 6bb7701ceac2a34778d3b5e6b7e345ec, type: 3}
+        debutBoucleEchantillons: 0
+        finBoucleEchantillons: 63808
+        volume: 0.7087
+      panoramique: 1
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: 0
+    effets: []
+    terrain:
+      principal:
+        pas: {fileID: 8300000, guid: 2b5a020071d176e12530312ab3b803d7, type: 3}
+        pasCourt: {fileID: 8300000, guid: 2b5a020071d176e12530312ab3b803d7, type: 3}
+        courseDroite: {fileID: 8300000, guid: 2b5a020071d176e12530312ab3b803d7, type: 3}
+        chute: {fileID: 8300000, guid: dd4a1c77a6b940ededb4b7304e9ceb43, type: 3}
+      glissade: {fileID: 8300000, guid: 691457f9ae93bbafe4b0cf32f0ffb10e, type: 3}
+  - nomPrefab: MoneyPitCage
+    pistes:
+    - boucle:
+        clip: {fileID: 8300000, guid: 9ad001200fac11faa11ff860ccce2c41, type: 3}
+        debutBoucleEchantillons: 0
+        finBoucleEchantillons: 35379
+        volume: 0.2362
+      panoramique: 0
+      position: {x: -0, y: 0, z: 20}
+      portee: 14
+      axeZ: 0
+    - boucle:
+        clip: {fileID: 8300000, guid: 631a22b85a05f0c16088e3436260fa58, type: 3}
+        debutBoucleEchantillons: 0
+        finBoucleEchantillons: 63808
+        volume: 0.7087
+      panoramique: -1
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: 0
+    - boucle:
+        clip: {fileID: 8300000, guid: 6bb7701ceac2a34778d3b5e6b7e345ec, type: 3}
+        debutBoucleEchantillons: 0
+        finBoucleEchantillons: 63808
+        volume: 0.7087
+      panoramique: 1
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: 0
+    effets: []
+    terrain:
+      principal:
+        pas: {fileID: 8300000, guid: 2b5a020071d176e12530312ab3b803d7, type: 3}
+        pasCourt: {fileID: 8300000, guid: 2b5a020071d176e12530312ab3b803d7, type: 3}
+        courseDroite: {fileID: 8300000, guid: 2b5a020071d176e12530312ab3b803d7, type: 3}
+        chute: {fileID: 8300000, guid: dd4a1c77a6b940ededb4b7304e9ceb43, type: 3}
+      glissade: {fileID: 8300000, guid: 691457f9ae93bbafe4b0cf32f0ffb10e, type: 3}
+      chocMur: {fileID: 8300000, guid: 1efceb8ef5e569b132995fca068129cb, type: 3}
+      retombeeMur: {fileID: 8300000, guid: 4fec879605e80161aa7630e4ddfbcbd3, type: 3}
+  - nomPrefab: Ostrheinsburg
+    pistes:
+    - boucle:
+        clip: {fileID: 8300000, guid: 36debdb025710be0a059f7e3d9350188, type: 3}
+        debutBoucleEchantillons: 82
+        finBoucleEchantillons: 29194
+        volume: 0.8661
+      panoramique: 0
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: 0
+    effets: []
+    terrain:
+      principal:
+        pas: {fileID: 8300000, guid: 525ce7d6f96c2d22c24cc44bb471072f, type: 3}
+        pasCourt: {fileID: 8300000, guid: d090e55ae84a10dff952c90bcf7142e2, type: 3}
+        courseDroite: {fileID: 8300000, guid: 188db2e08148824ff31e511546660e5d, type: 3}
+        chute: {fileID: 8300000, guid: 5886228d1508088773179aac44e9ee78, type: 3}
+      glissade: {fileID: 8300000, guid: 0448788c0ceaef4c4aaa2f5fa5f0fc2d, type: 3}
+  - nomPrefab: Palgaea
+    pistes:
+    - boucle:
+        clip: {fileID: 8300000, guid: 183074e158f804beb3ce8e71d6b467c5, type: 3}
+        debutBoucleEchantillons: 286
+        finBoucleEchantillons: 40499
+        volume: 0.9055
+      panoramique: -1
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: 0
+    - boucle:
+        clip: {fileID: 8300000, guid: 20fe6ecdd201e5b49bd6a0878f0ca533, type: 3}
+        debutBoucleEchantillons: 286
+        finBoucleEchantillons: 40499
+        volume: 0.9055
+      panoramique: 1
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: 0
+    effets: []
+    terrain:
+      principal:
+        pas: {fileID: 8300000, guid: 525ce7d6f96c2d22c24cc44bb471072f, type: 3}
+        pasCourt: {fileID: 8300000, guid: d090e55ae84a10dff952c90bcf7142e2, type: 3}
+        courseDroite: {fileID: 8300000, guid: 188db2e08148824ff31e511546660e5d, type: 3}
+        chute: {fileID: 8300000, guid: 5886228d1508088773179aac44e9ee78, type: 3}
+      autreSol: SolSecondaire_7
+      secondaire:
+        pas: {fileID: 8300000, guid: 2b5a020071d176e12530312ab3b803d7, type: 3}
+        pasCourt: {fileID: 8300000, guid: 2b5a020071d176e12530312ab3b803d7, type: 3}
+        courseDroite: {fileID: 8300000, guid: 2b5a020071d176e12530312ab3b803d7, type: 3}
+        chute: {fileID: 8300000, guid: dd4a1c77a6b940ededb4b7304e9ceb43, type: 3}
+      glissade: {fileID: 8300000, guid: 0448788c0ceaef4c4aaa2f5fa5f0fc2d, type: 3}
+      eau: {fileID: 8300000, guid: f8ffb47b15795f84681ab6b329237a40, type: 3}
+  - nomPrefab: RepairePirate
+    pistes:
+    - boucle:
+        clip: {fileID: 8300000, guid: 183074e158f804beb3ce8e71d6b467c5, type: 3}
+        debutBoucleEchantillons: 286
+        finBoucleEchantillons: 40499
+        volume: 1.0
+      panoramique: -1
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: 0
+    - boucle:
+        clip: {fileID: 8300000, guid: 20fe6ecdd201e5b49bd6a0878f0ca533, type: 3}
+        debutBoucleEchantillons: 286
+        finBoucleEchantillons: 40499
+        volume: 1.0
+      panoramique: 1
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: 0
+    effets: []
+    terrain:
+      principal:
+        pas: {fileID: 8300000, guid: 525ce7d6f96c2d22c24cc44bb471072f, type: 3}
+        pasCourt: {fileID: 8300000, guid: d090e55ae84a10dff952c90bcf7142e2, type: 3}
+        courseDroite: {fileID: 8300000, guid: 188db2e08148824ff31e511546660e5d, type: 3}
+        chute: {fileID: 8300000, guid: 5886228d1508088773179aac44e9ee78, type: 3}
+      autreSol: SolSecondaire_2
+      secondaire:
+        pas: {fileID: 8300000, guid: 0fbf7f953b6d364c858b035a371d4f91, type: 3}
+        pasCourt: {fileID: 8300000, guid: 1e0d9cb01cf81a1d0470c2a11e8a3de9, type: 3}
+        courseDroite: {fileID: 8300000, guid: 57ebbe3f2342f8b617689fe41bb9a77f, type: 3}
+        chute: {fileID: 8300000, guid: e1f0fb4ec6de5517c7d85cdc78416691, type: 3}
+      glissade: {fileID: 8300000, guid: da2d46d86595f6cc6280a0197e3cc89c, type: 3}
+      eau: {fileID: 8300000, guid: f8ffb47b15795f84681ab6b329237a40, type: 3}
+  - nomPrefab: RuinesEgyptiennes
+    pistes:
+    - boucle:
+        clip: {fileID: 8300000, guid: 36debdb025710be0a059f7e3d9350188, type: 3}
+        debutBoucleEchantillons: 82
+        finBoucleEchantillons: 29194
+        volume: 0.8661
+      panoramique: 0
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: 0
+    effets:
+    - tick: 164
+      son: {fileID: 8300000, guid: 3ba14bf243acb3ecfb17c76863f71e6d, type: 3}
+    - tick: 194
+      son: {fileID: 8300000, guid: 4f3a16d09da385e5360d835e3d91b5d7, type: 3}
+    - tick: 648
+      son: {fileID: 8300000, guid: 459103d203f4b8835000408f9dd0616f, type: 3}
+    - tick: 780
+      son: {fileID: 8300000, guid: 459103d203f4b8835000408f9dd0616f, type: 3}
+    - tick: 1016
+      son: {fileID: 8300000, guid: 4f3a16d09da385e5360d835e3d91b5d7, type: 3}
+    - tick: 1461
+      son: {fileID: 8300000, guid: 459103d203f4b8835000408f9dd0616f, type: 3}
+    - tick: 1722
+      son: {fileID: 8300000, guid: 459103d203f4b8835000408f9dd0616f, type: 3}
+    terrain:
+      principal:
+        pas: {fileID: 8300000, guid: 525ce7d6f96c2d22c24cc44bb471072f, type: 3}
+        pasCourt: {fileID: 8300000, guid: d090e55ae84a10dff952c90bcf7142e2, type: 3}
+        courseDroite: {fileID: 8300000, guid: 188db2e08148824ff31e511546660e5d, type: 3}
+        chute: {fileID: 8300000, guid: 5886228d1508088773179aac44e9ee78, type: 3}
+      autreSol: SolSecondaire_3
+      secondaire:
+        pas: {fileID: 8300000, guid: 4c7753d4c3d3db3986fc5e2165ea96d0, type: 3}
+        pasCourt: {fileID: 8300000, guid: 6de0c9cffd6b6c330fed513eb3d94333, type: 3}
+        courseDroite: {fileID: 8300000, guid: 12b318492d6ae654d87db08c608d2954, type: 3}
+        chute: {fileID: 8300000, guid: 8d3b98f8cf50a4592f0d7c3f30197c2c, type: 3}
+      glissade: {fileID: 8300000, guid: 0448788c0ceaef4c4aaa2f5fa5f0fc2d, type: 3}
+  - nomPrefab: Tartaros
+    pistes:
+    - boucle:
+        clip: {fileID: 8300000, guid: 1623f7c4fa839319327fe2fc071235a2, type: 3}
+        debutBoucleEchantillons: 57
+        finBoucleEchantillons: 29717
+        volume: 0.6299
+      panoramique: -1
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: 0
+    - boucle:
+        clip: {fileID: 8300000, guid: 3468df98190fc974ad6e54a77c02670f, type: 3}
+        debutBoucleEchantillons: 57
+        finBoucleEchantillons: 29717
+        volume: 0.6299
+      panoramique: 1
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: 0
+    - boucle:
+        clip: {fileID: 8300000, guid: 47dbd2ef74aeb32c9fc3fbf4d7424143, type: 3}
+        debutBoucleEchantillons: 1002
+        finBoucleEchantillons: 55674
+        volume: 0.6299
+      panoramique: -1
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: 0
+    - boucle:
+        clip: {fileID: 8300000, guid: 982a99704f2831f07313afff08632b5f, type: 3}
+        debutBoucleEchantillons: 1002
+        finBoucleEchantillons: 55674
+        volume: 0.6299
+      panoramique: 1
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: 0
+    effets: []
+    terrain:
+      principal:
+        pas: {fileID: 8300000, guid: 830e604be17c300d60516508085ad615, type: 3}
+        pasCourt: {fileID: 8300000, guid: 830e604be17c300d60516508085ad615, type: 3}
+        courseDroite: {fileID: 8300000, guid: 830e604be17c300d60516508085ad615, type: 3}
+        chute: {fileID: 8300000, guid: dd1f56a442a3f0a2fd8421a402db6a0a, type: 3}
+      glissade: {fileID: 8300000, guid: 830e604be17c300d60516508085ad615, type: 3}
+  - nomPrefab: VillageDuVent
+    pistes:
+    - boucle:
+        clip: {fileID: 8300000, guid: 3005fb9e450677b1390925ae8bc97976, type: 3}
+        debutBoucleEchantillons: 66
+        finBoucleEchantillons: 26210
+        volume: 0.5512
+      panoramique: 0
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: -1
+    - boucle:
+        clip: {fileID: 8300000, guid: be29a488b05373fe1d0bcf765f8f2e9f, type: 3}
+        debutBoucleEchantillons: 137
+        finBoucleEchantillons: 42400
+        volume: 0.7874
+      panoramique: 0
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: -1
+    - boucle:
+        clip: {fileID: 8300000, guid: 36debdb025710be0a059f7e3d9350188, type: 3}
+        debutBoucleEchantillons: 82
+        finBoucleEchantillons: 29194
+        volume: 0.8661
+      panoramique: 0
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: 1
+    effets: []
+    terrain:
+      principal:
+        pas: {fileID: 8300000, guid: 0fbf7f953b6d364c858b035a371d4f91, type: 3}
+        pasCourt: {fileID: 8300000, guid: 1e0d9cb01cf81a1d0470c2a11e8a3de9, type: 3}
+        courseDroite: {fileID: 8300000, guid: 57ebbe3f2342f8b617689fe41bb9a77f, type: 3}
+        chute: {fileID: 8300000, guid: e1f0fb4ec6de5517c7d85cdc78416691, type: 3}
+      glissade: {fileID: 8300000, guid: da2d46d86595f6cc6280a0197e3cc89c, type: 3}
+  - nomPrefab: Xiwei
+    pistes:
+    - boucle:
+        clip: {fileID: 8300000, guid: 36debdb025710be0a059f7e3d9350188, type: 3}
+        debutBoucleEchantillons: 82
+        finBoucleEchantillons: 29194
+        volume: 0.7874
+      panoramique: 0
+      position: {x: 0, y: 0, z: 0}
+      portee: 0
+      axeZ: 0
+    effets: []
+    terrain:
+      principal:
+        pas: {fileID: 8300000, guid: 525ce7d6f96c2d22c24cc44bb471072f, type: 3}
+        pasCourt: {fileID: 8300000, guid: d090e55ae84a10dff952c90bcf7142e2, type: 3}
+        courseDroite: {fileID: 8300000, guid: 188db2e08148824ff31e511546660e5d, type: 3}
+        chute: {fileID: 8300000, guid: 5886228d1508088773179aac44e9ee78, type: 3}
+      autreSol: SolSecondaire_2
+      secondaire:
+        pas: {fileID: 8300000, guid: 0fbf7f953b6d364c858b035a371d4f91, type: 3}
+        pasCourt: {fileID: 8300000, guid: 1e0d9cb01cf81a1d0470c2a11e8a3de9, type: 3}
+        courseDroite: {fileID: 8300000, guid: 57ebbe3f2342f8b617689fe41bb9a77f, type: 3}
+        chute: {fileID: 8300000, guid: e1f0fb4ec6de5517c7d85cdc78416691, type: 3}
+      glissade: {fileID: 8300000, guid: 0448788c0ceaef4c4aaa2f5fa5f0fc2d, type: 3}
+  volumeAmbiance: 0.12
+  volumeContacts: 0.24
+  facteurPause: 0.35
 --- !u!114 &1215761015
 MonoBehaviour:
   m_ObjectHideFlags: 0
