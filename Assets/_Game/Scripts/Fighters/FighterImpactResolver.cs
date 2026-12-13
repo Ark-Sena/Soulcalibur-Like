@@ -128,7 +128,10 @@ public class FighterImpactResolver : MonoBehaviour
         else
             reaction.RecevoirCoup(action, coup, accroupi, arrivee, variante);
 
-        deplacement.AppliquerPoussee(Poussee(attaquant, coup.reculTouche, coup), coup.peutEjecter);
+        bool ejection = coup.peutEjecter && !enChute &&
+            deplacement.EssayerEjection(attaquant.forward, coup.ejection);
+        if (!ejection)
+            deplacement.AppliquerPoussee(Poussee(attaquant, coup.reculTouche, coup));
         DegatsRecus?.Invoke();
         EssayerPriseSurTouche(attaquant, coup.priseSurTouche, enChute, accroupi);
     }

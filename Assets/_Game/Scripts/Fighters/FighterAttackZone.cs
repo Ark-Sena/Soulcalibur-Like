@@ -53,6 +53,18 @@ public sealed class FighterAttackZone : MonoBehaviour
 
     public event Action PoseEvaluee;
 
+    // Position affichée, indépendante des poses fixes utilisées pour les impacts.
+    internal Vector3 ExtremiteAffichee
+    {
+        get
+        {
+            foreach (Forme forme in formes)
+                if (forme.groupe == GroupeFrappe.Lame && forme.os != null)
+                    return forme.os.TransformPoint(forme.fin);
+            return transform.position;
+        }
+    }
+
     private void OnEnable()
     {
         precedente = new PoseForme[formes.Length];

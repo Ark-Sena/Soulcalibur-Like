@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FighterThrowProfile
   finAttaquant: 121
   finDefenseur: 149
+  tickEjection: 62
   impacts:
   - tick: 25
     degats: 30

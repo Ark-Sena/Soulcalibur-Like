@@ -60,7 +60,7 @@ public sealed class FighterProjection : MonoBehaviour
     public bool PeutRecevoirCoupDebout => !EnPaire && !Subie;
     public float ProgressionRecuperation => !EnCours || Subie ? 1f :
         Mathf.Clamp01((float)Tick / (etat == EtatProjection.Tentative ? finTentative : prise.FinAttaquant));
-    private int Tick => Mathf.RoundToInt((float)((Time.fixedTimeAsDouble - debut) / Time.fixedDeltaTime));
+    public int Tick => Mathf.RoundToInt((float)((Time.fixedTimeAsDouble - debut) / Time.fixedDeltaTime));
     public EtatProjection EtatAnimator => EnPaire && Tick < 0
         ? (Subie || prise.SurTouche ? EtatProjection.Libre : EtatProjection.Tentative) : etat;
 
@@ -172,6 +172,9 @@ public sealed class FighterProjection : MonoBehaviour
         origine += Placer(prise.Attaquant, tick);
         origine.y = (transform.position.y + partenaire.transform.position.y) * 0.5f;
         partenaire.origine = origine;
+
+        if (prise.TickEjection > 0 && tick == prise.TickEjection)
+            partenaire.moteur.AutoriserFranchissement();
 
         // Si le défenseur bute contre un mur, décale le repère partagé pour garder l'écart intact.
         Vector3 obstacle = partenaire.Placer(prise.Defenseur, tick);

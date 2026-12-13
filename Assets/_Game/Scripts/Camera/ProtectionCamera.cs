@@ -29,6 +29,11 @@ public sealed class ProtectionCamera : MonoBehaviour
     private int calquesDecor;
     private float rapprochementDecor;
     private float elevationDecor;
+    private float margeVolume;
+    private FighterAttackZone equipementBleu, equipementRouge;
+    private float reculEquipement;
+    private bool cadrerBleu, cadrerRouge;
+    private float transitionSortie;
 
     internal bool EstConfiguree => volumeProtection != null;
 
@@ -38,12 +43,35 @@ public sealed class ProtectionCamera : MonoBehaviour
         calquesDecor = calquesSol & Physics.DefaultRaycastLayers;
         formeBleue = combattantBleu.GetComponent<CharacterController>();
         formeRouge = combattantRouge.GetComponent<CharacterController>();
+        ParoisCamera parois = FindAnyObjectByType<ParoisCamera>();
+        margeVolume = parois != null ? Mathf.Min(margeEquipement, parois.MargeCadrage) : margeEquipement;
+        equipementBleu = parois != null ? combattantBleu.GetComponent<FighterAttackZone>() : null;
+        equipementRouge = parois != null ? combattantRouge.GetComponent<FighterAttackZone>() : null;
+        reculEquipement = 0f;
         rapprochementDecor = 0f;
         elevationDecor = 0f;
     }
 
-    internal Vector3 CorrigerPosition(Vector3 cible, Vector3 position, Vector3 piedsBleus, Vector3 piedsRouges, float tempsEcoule)
+    // Au départ du plan, anticiper un pilier dans le sens de l'orbite plutôt que monter dessus.
+    internal float DegagementOrbite(Vector3 centre, Vector3 axe, float sens)
     {
+        float distance = axe.magnitude;
+        float rayon = CalculerRayonProtection();
+        for (int angle = 0; angle <= 20; angle += 5)
+        {
+            Vector3 direction = Quaternion.AngleAxis(sens * angle, Vector3.up) * axe.normalized;
+            if (MesurerDistanceLibre(centre, direction, distance, rayon) >= distance)
+                return angle / 360f;
+        }
+        return 0f;
+    }
+
+    internal Vector3 CorrigerPosition(Vector3 cible, Vector3 position, Vector3 piedsBleus, Vector3 piedsRouges,
+        float tempsEcoule, RingOutCamera sortie)
+    {
+        cadrerBleu = sortie == null || !sortie.SortieBleue;
+        cadrerRouge = sortie == null || sortie.SortieBleue;
+        transitionSortie = sortie?.Transition ?? 0f;
         float rayon = CalculerRayonProtection();
         // Un balayage seul ne suffit pas si son origine chevauche déjà une paroi.
         Vector3 origine = EcarterDuDecor(cible, rayon);
@@ -60,6 +88,23 @@ public sealed class ProtectionCamera : MonoBehaviour
 
         // Lors d'un croisement, le combattant le plus proche peut sortir du cadre même en terrain libre.
         float reculMinimum = DistancePourCadrer(cible, direction);
+        if (equipementBleu != null && equipementRouge != null)
+        {
+            // N'élargir un plan serré que si une extrémité sort réellement du cadre.
+            Quaternion inverse = Quaternion.Inverse(Quaternion.LookRotation(-direction, Vector3.up));
+            float tangente = Mathf.Tan(cameraVue.fieldOfView * 0.5f * Mathf.Deg2Rad);
+            float necessaire = Mathf.Max(cadrerBleu ? ReculExtremite(equipementBleu) : 0f,
+                cadrerRouge ? ReculExtremite(equipementRouge) : 0f);
+            reculEquipement = Mathf.Max(necessaire, reculEquipement - vitesseRetour * tempsEcoule);
+            reculMinimum = Mathf.Max(reculMinimum, reculEquipement);
+
+            float ReculExtremite(FighterAttackZone zone)
+            {
+                Vector3 p = inverse * (zone.ExtremiteAffichee - cible);
+                // La pointe visible dépasse le segment de frappe d'environ quatre centimètres.
+                return (Mathf.Max(Mathf.Abs(p.y), Mathf.Abs(p.x) / cameraVue.aspect) + 0.06f) / tangente - p.z;
+            }
+        }
         if (distance < reculMinimum)
         {
             distance = reculMinimum;
@@ -87,6 +132,13 @@ public sealed class ProtectionCamera : MonoBehaviour
 
         bool cadreTrouve = RechercherElevationLibre(in cadre, out Vector3 positionLibre,
             out float reculSouhaite, out float elevationNecessaire);
+        if (!cadreTrouve)
+        {
+            // Une marche sous une cheville peut invalider tous les angles. Garder les corps dans le cadre.
+            pointPiedsBleus += Vector3.up * 0.2f;
+            pointPiedsRouges += Vector3.up * 0.2f;
+            cadreTrouve = RechercherElevationLibre(in cadre, out positionLibre, out reculSouhaite, out elevationNecessaire);
+        }
         return AppliquerRetourProgressif(in cadre, positionInitialeProtegee, cadreTrouve,
             positionLibre, reculSouhaite, elevationNecessaire, tempsEcoule);
     }
@@ -148,7 +200,9 @@ public sealed class ProtectionCamera : MonoBehaviour
         }
         else
         {
-            float retourAngulaire = vitesseRetour / Mathf.Max(cadre.distance, 1f) * Mathf.Rad2Deg * tempsEcoule;
+            // Après la sortie, redescendre dès que le pilier est dépassé et que le gagnant est visible.
+            float vitesse = cadrerBleu && cadrerRouge ? vitesseRetour : vitesseRetour * 2.5f;
+            float retourAngulaire = vitesse / Mathf.Max(cadre.distance, 1f) * Mathf.Rad2Deg * tempsEcoule;
             float angleRetour = Mathf.MoveTowards(elevationDecor, elevationNecessaire, retourAngulaire);
             elevationDecor = elevationNecessaire;
             // Sous une corniche, ne retenir l’angle du retour progressif que si la vue reste dégagée.
@@ -193,16 +247,17 @@ public sealed class ProtectionCamera : MonoBehaviour
 
     private bool CombattantsVisiblesDepuis(Vector3 point)
     {
-        return VueDegagee(point, volumesCombattants[0].center) && VueDegagee(point, pointPiedsBleus) &&
-            VueDegagee(point, volumesCombattants[1].center) && VueDegagee(point, pointPiedsRouges);
+        return (!cadrerBleu || VueDegagee(point, volumesCombattants[0].center) && VueDegagee(point, pointPiedsBleus)) &&
+            (!cadrerRouge || VueDegagee(point, volumesCombattants[1].center) && VueDegagee(point, pointPiedsRouges));
     }
 
     private Bounds LireVolumeCombattant(Vector3 pieds, CharacterController forme)
     {
         Bounds volume = forme != null ? forme.bounds : new Bounds(pieds + Vector3.up, new Vector3(1f, 2f, 1f));
-        // Une marge fixe garde de la place pour le katana pendant toute la frappe.
-        Vector3 margeAuSol = new Vector3(margeEquipement, 0f, margeEquipement);
-        volume.SetMinMax(volume.min - margeAuSol, volume.max + Vector3.one * margeEquipement);
+        // Pendant l'orbite, resserrer progressivement le plan sur le vainqueur.
+        float marge = margeVolume * (1f - transitionSortie);
+        Vector3 margeAuSol = new Vector3(marge, 0f, marge);
+        volume.SetMinMax(volume.min - margeAuSol, volume.max + Vector3.one * marge);
         return volume;
     }
 
@@ -214,15 +269,21 @@ public sealed class ProtectionCamera : MonoBehaviour
         float tangenteY = Mathf.Tan(cameraVue.fieldOfView * 0.5f * Mathf.Deg2Rad) * 0.92f;
         float tangenteX = tangenteY * cameraVue.aspect;
         float distance = cameraVue.nearClipPlane;
-        foreach (Bounds volume in volumesCombattants)
+        for (int joueur = 0; joueur < volumesCombattants.Length; joueur++)
+        {
+            if (joueur == 0 ? !cadrerBleu : !cadrerRouge) continue;
+            Bounds volume = volumesCombattants[joueur];
             for (int i = 0; i < 8; i++)
             {
                 Vector3 coin = volume.center + Vector3.Scale(volume.extents,
                     new Vector3((i & 1) == 0 ? -1f : 1f, (i & 2) == 0 ? -1f : 1f, (i & 4) == 0 ? -1f : 1f));
                 Vector3 local = inverse * (coin - cible);
-                float distanceCoin = Mathf.Max(Mathf.Abs(local.x) / tangenteX, Mathf.Abs(local.y) / tangenteY) - local.z;
+                // Dans les cages, conserver la portée latérale sans ajouter cette marge au-dessus de la tête.
+                float largeur = Mathf.Abs(local.x) + (margeEquipement - margeVolume);
+                float distanceCoin = Mathf.Max(largeur / tangenteX, Mathf.Abs(local.y) / tangenteY) - local.z;
                 distance = Mathf.Max(distance, Mathf.Max(distanceCoin, cameraVue.nearClipPlane - local.z));
             }
+        }
         return distance;
     }
 

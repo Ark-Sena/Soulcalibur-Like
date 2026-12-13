@@ -10,6 +10,7 @@ public sealed class FighterMotor : MonoBehaviour
     private const float FrequencePal = 50f;
     private const float VitessePlaquageSol = -2f;
     private const float VitesseChuteMaximale = -50f;
+    private const float VitesseGlissadeParoi = 2f;
 
     [Header("Bords franchissables lors d'un recul")]
     [SerializeField] private LayerMask limitesFranchissables;
@@ -20,10 +21,23 @@ public sealed class FighterMotor : MonoBehaviour
     private float vitesseVerticale;
     private int exclusionsInitiales;
     private bool franchissementEnCours;
+    private bool bordFranchi;
     private float finFranchissement;
+    private float hauteurDuBord;
+    private Vector3 normaleBord;
+    private Vector3 glissementParoi;
+
+    // Au-delà d'une marche, la capsule a quitté le plateau, même si elle frôle un mur incliné.
+    public bool BasculeHorsRing => (sortieRing != null && sortieRing.EstSortiDuRing) ||
+        (franchissementEnCours && transform.position.y < hauteurDuBord - controleur.stepOffset);
+
+    // Le centre franchit le bord avant que la capsule perde complètement son appui.
+    public bool BordFranchi => bordFranchi || BasculeHorsRing;
+    public event System.Action Repositionne;
 
     // Recul d'impact ou de blocage (courbe analytique interpolée entre ticks PAL).
     private Vector3 trajetRecul;
+    private AnimationCurve trajetSortie;
     private double debutRecul;
     private float progressionRecul;
 
@@ -45,7 +59,8 @@ public sealed class FighterMotor : MonoBehaviour
         AvancerRecul();
         AppliquerGravite();
 
-        if (franchissementEnCours && Time.time >= finFranchissement && controleur.isGrounded)
+        if (franchissementEnCours && trajetRecul == Vector3.zero && Time.time >= finFranchissement &&
+            controleur.isGrounded && !BasculeHorsRing)
             RestaurerLimites();
     }
 
@@ -54,8 +69,11 @@ public sealed class FighterMotor : MonoBehaviour
 
     public void Deplacer(Vector3 deplacement)
     {
-        if (controleur != null && controleur.enabled && gameObject.activeInHierarchy)
-            controleur.Move(deplacement);
+        if (controleur == null || !controleur.enabled || !gameObject.activeInHierarchy) return;
+        Vector3 avant = transform.position;
+        controleur.Move(deplacement);
+        if (franchissementEnCours && !bordFranchi)
+            bordFranchi = Physics.Linecast(avant, transform.position, limitesFranchissables, QueryTriggerInteraction.Ignore);
     }
 
     public void PousserAuSol(Vector3 deplacement)
@@ -81,9 +99,10 @@ public sealed class FighterMotor : MonoBehaviour
         vitesseVerticale = 0f;
         ArreterRecul();
         controleur.enabled = etaitActif;
+        Repositionne?.Invoke();
     }
 
-    public void Reculer(Vector3 deplacement, bool autoriseEjection = false)
+    public void Reculer(Vector3 deplacement)
     {
         ArreterRecul();
         deplacement.y = 0f;
@@ -92,14 +111,86 @@ public sealed class FighterMotor : MonoBehaviour
         trajetRecul = deplacement;
         debutRecul = Time.timeAsDouble;
         progressionRecul = 0f;
+    }
 
-        // Seul un coup autorisé peut franchir les bords du ring ; les murs restent solides.
-        if (autoriseEjection)
+    public bool EssayerEjection(Vector3 axe, float distanceBord, AnimationCurve sortie)
+    {
+        // Au centre et contre un mur, conserver la poussée habituelle du coup.
+        if (distanceBord <= 0f || sortie == null || sortie.length < 2) return false;
+        // Les parois ignorées par la caméra (Ignore Raycast) restent des murs pour les joueurs.
+        int decor = ~LayerMask.GetMask("Combattants");
+        // À 60° de la normale, le rayon parcourt deux fois la distance perpendiculaire.
+        if (!Physics.Raycast(controleur.bounds.center, axe, out RaycastHit bord, 2f * distanceBord,
+            decor, QueryTriggerInteraction.Ignore)) return false;
+        if ((limitesFranchissables & (1 << bord.collider.gameObject.layer)) == 0) return false;
+
+        Vector3 normale = Vector3.ProjectOnPlane(-bord.normal, Vector3.up).normalized;
+        float distanceNormale = bord.distance * Vector3.Dot(axe, normale);
+        float distance = sortie[sortie.length - 1].value;
+        if (distanceNormale <= 0f || distanceNormale > distanceBord || distance <= distanceNormale) return false;
+
+        // Compléter seulement le déplacement perpendiculaire au bord, sans allonger la glissade latérale.
+        float marge = controleur.radius + controleur.skinWidth;
+        Vector3 trajet = axe * distance;
+        trajet += normale * Mathf.Max(0f, distanceNormale + marge - Vector3.Dot(trajet, normale));
+
+        int solides = decor & ~limitesFranchissables.value;
+        trajet = DegagerRebord(trajet, normale, solides);
+
+        // Le dégagement ne doit pas permettre de contourner un mur sur l'axe du coup.
+        // Après le bord, le contrôleur gère les contacts réels avec le décor en contrebas.
+        Vector3 centre = controleur.bounds.center;
+        float demiHauteur = controleur.bounds.extents.y;
+        Vector3 hauteur = Vector3.up * (demiHauteur - controleur.radius);
+        Vector3 bas = centre - hauteur + Vector3.up * controleur.stepOffset;
+        bool MurAvantBord(Vector3 direction, float passage) =>
+            Physics.CapsuleCast(bas, centre + hauteur, controleur.radius, direction,
+                out _, passage, solides, QueryTriggerInteraction.Ignore);
+
+        if (MurAvantBord(axe, bord.distance)) return false;
+        Vector3 direction = trajet.normalized;
+        if (direction != axe && MurAvantBord(direction, distanceNormale / Vector3.Dot(direction, normale)))
+            return false;
+
+        Reculer(trajet / distance);
+        trajetSortie = sortie;
+        normaleBord = normale;
+        AutoriserFranchissement();
+        return true;
+    }
+
+    private Vector3 DegagerRebord(Vector3 trajet, Vector3 normale, int solides)
+    {
+        // Sonder le volume des pieds par pas de 5 cm, jusqu'à 40 cm de débord.
+        Vector3 centre = controleur.bounds.center;
+        float profondeur = controleur.height / 2f + controleur.stepOffset;
+        for (int i = 0; i < 8; i++)
         {
-            franchissementEnCours = true;
-            finFranchissement = Time.time + dureeFranchissement;
-            controleur.excludeLayers = exclusionsInitiales | limitesFranchissables.value;
+            if (!Physics.SphereCast(centre + trajet, controleur.radius, Vector3.down, out _,
+                profondeur, solides, QueryTriggerInteraction.Ignore)) break;
+
+            trajet += normale * 0.05f;
         }
+        return trajet;
+    }
+
+    private void OnControllerColliderHit(ControllerColliderHit contact)
+    {
+        if (!franchissementEnCours || !BordFranchi || contact.normal.y <= 0f || contact.normal.y >= 0.7f)
+            return;
+
+        // Après le bord, une paroi inclinée peut retenir les pieds. Glisser le long
+        // du bord tant que le contact persiste, sans repousser le joueur sur le plateau.
+        Vector3 tangente = Vector3.Cross(Vector3.up, normaleBord);
+        glissementParoi = Vector3.Project(contact.normal, tangente).normalized;
+    }
+
+    public void AutoriserFranchissement()
+    {
+        franchissementEnCours = true;
+        hauteurDuBord = transform.position.y;
+        finFranchissement = Time.time + dureeFranchissement;
+        controleur.excludeLayers = exclusionsInitiales | limitesFranchissables.value;
     }
 
     public void OrienterVers(Vector3 cible, float angleMaximal = 180f, float proportion = 1f)
@@ -115,6 +206,7 @@ public sealed class FighterMotor : MonoBehaviour
     public void ArreterRecul()
     {
         trajetRecul = Vector3.zero;
+        trajetSortie = null;
         pasInertie = Vector3.zero;
         RestaurerLimites();
     }
@@ -125,7 +217,14 @@ public sealed class FighterMotor : MonoBehaviour
         vitesseVerticale = controleur.isGrounded && vitesseVerticale < 0f
             ? VitessePlaquageSol
             : Mathf.Max(vitesseVerticale + Physics.gravity.y * Time.deltaTime, VitesseChuteMaximale);
-        Deplacer(Vector3.up * (vitesseVerticale * Time.deltaTime));
+        Vector3 glissement = glissementParoi * VitesseGlissadeParoi;
+        glissementParoi = Vector3.zero;
+        Deplacer((Vector3.up * vitesseVerticale + glissement) * Time.deltaTime);
+
+        // Tant que les pieds accrochent après le passage du centre, aider la capsule
+        // à quitter le rebord à 1 m/s, uniquement pendant la poussée d'éjection.
+        if (bordFranchi && controleur.isGrounded && !BasculeHorsRing && trajetRecul != Vector3.zero)
+            Deplacer(normaleBord * Time.deltaTime);
     }
 
     private void AvancerRecul()
@@ -133,6 +232,16 @@ public sealed class FighterMotor : MonoBehaviour
         if (trajetRecul == Vector3.zero) return;
 
         float ticks = (float)((Time.timeAsDouble - debutRecul) * FrequencePal);
+        if (trajetSortie != null)
+        {
+            float distance = trajetSortie.Evaluate(ticks);
+            Deplacer(trajetRecul * (distance - progressionRecul));
+            progressionRecul = distance;
+            if (ticks >= trajetSortie[trajetSortie.length - 1].time)
+                trajetRecul = Vector3.zero;
+            return;
+        }
+
         int tick = Mathf.FloorToInt(ticks);
         // Somme des impulsions à 50 Hz, interpolée entre deux positions de simulation.
         float restant = Mathf.Pow(AmortissementRecul, tick) * Mathf.Lerp(1f, AmortissementRecul, ticks - tick);
@@ -166,6 +275,9 @@ public sealed class FighterMotor : MonoBehaviour
     private void RestaurerLimites()
     {
         franchissementEnCours = false;
+        bordFranchi = false;
+        normaleBord = Vector3.zero;
+        glissementParoi = Vector3.zero;
         if (controleur != null) controleur.excludeLayers = exclusionsInitiales;
     }
 

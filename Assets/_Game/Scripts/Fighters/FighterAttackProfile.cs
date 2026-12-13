@@ -8,6 +8,17 @@ public sealed class FighterAttackProfile : ScriptableObject
 {
     public enum Reception { Dos, Ventre, Debout }
 
+    [Serializable]
+    public struct Ejection
+    {
+        [Tooltip("Distance du centre au bord couverte par les essais PAL, en mètres.")]
+        [Min(0f)] public float distanceBord;
+        [Tooltip("Direction par rapport à l'attaquant. 0 devant, 90 à droite.")]
+        public float angle;
+        [Tooltip("Distance depuis la touche en mètres, en ticks PAL à 50 Hz.")]
+        public AnimationCurve trajet;
+    }
+
     [Flags]
     public enum Trajectoire { Aucune = 0, Laterale = 1, Descendante = 2, Montante = 4, Estoc = 8 }
 
@@ -129,6 +140,7 @@ public sealed class FighterAttackProfile : ScriptableObject
         public bool reculRadial;
         [Tooltip("Autorise une sortie du ring sur une touche. Les blocages restent dans le ring.")]
         public bool peutEjecter;
+        public Ejection ejection;
         public bool faitChuter;
         [Tooltip("Position au sol après une chute infligée à une cible sur ses appuis.")]
         public PostureAuSol postureApresChute;

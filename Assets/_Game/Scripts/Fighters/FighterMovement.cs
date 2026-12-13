@@ -102,10 +102,17 @@ public class FighterMovement : MonoBehaviour
         DeplacerAutourAdversaire(immobile ? Vector2.zero : commandes.Deplacement, Time.fixedDeltaTime);
     }
 
-    public void AppliquerPoussee(Vector3 trajet, bool autoriseEjection = false)
+    public bool EssayerEjection(Vector3 avantAttaquant, FighterAttackProfile.Ejection sortie)
+    {
+        if (!isActiveAndEnabled) return false;
+        Vector3 axe = Quaternion.AngleAxis(sortie.angle, Vector3.up) * avantAttaquant;
+        return moteur.EssayerEjection(axe, sortie.distanceBord, sortie.trajet);
+    }
+
+    public void AppliquerPoussee(Vector3 trajet)
     {
         if (!isActiveAndEnabled || (sortieRing != null && sortieRing.EstSortiDuRing)) return;
-        moteur.Reculer(trajet, autoriseEjection);
+        moteur.Reculer(trajet);
     }
 
     private void DeplacerAutourAdversaire(Vector2 entree, float tempsEcoule)

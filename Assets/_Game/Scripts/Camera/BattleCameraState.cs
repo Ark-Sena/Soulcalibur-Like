@@ -37,20 +37,19 @@ public sealed class BattleCameraState
     public float BiaisEcartement;
     public float PasRotationMaximal;
 
-    public Vector3 Position
+    public Vector3 Position => CalculerPosition(InclinaisonTours);
+
+    public Vector3 CalculerPosition(float inclinaisonTours)
     {
-        get
-        {
-            float angle = AngleTours * Mathf.PI * 2f;
-            float inclinaison = InclinaisonTours * Mathf.PI * 2f;
-            Vector3 direction = new Vector3(
-                Mathf.Sin(angle) * Mathf.Cos(inclinaison),
-                Mathf.Sin(inclinaison),
-                Mathf.Cos(angle) * Mathf.Cos(inclinaison));
-            Vector3 position = Cible + Distance * direction;
-            position.y = Mathf.Max(0.3f, position.y);
-            return position;
-        }
+        float angle = AngleTours * Mathf.PI * 2f;
+        float inclinaison = inclinaisonTours * Mathf.PI * 2f;
+        Vector3 direction = new Vector3(
+            Mathf.Sin(angle) * Mathf.Cos(inclinaison),
+            Mathf.Sin(inclinaison),
+            Mathf.Cos(angle) * Mathf.Cos(inclinaison));
+        Vector3 position = Cible + Distance * direction;
+        position.y = Mathf.Max(0.3f, position.y);
+        return position;
     }
 
     public void Reinitialiser(CibleCombattant bleu, CibleCombattant rouge)
@@ -68,7 +67,7 @@ public sealed class BattleCameraState
         PasRotationMaximal = 1f / 360f;
     }
 
-    public void Avancer(CibleCombattant bleu, CibleCombattant rouge)
+    public void Avancer(CibleCombattant bleu, CibleCombattant rouge, bool rotationAutomatique = true)
     {
         Vector3 milieu = bleu.Ancrage + (rouge.Ancrage - bleu.Ancrage) * 0.5f;
         Vector3 axe = rouge.Ancrage - bleu.Ancrage;
@@ -102,6 +101,7 @@ public sealed class BattleCameraState
         Cible.y = CalculerHauteur(ecart);
 
         // 5. Rotation orbitale hors zone morte.
+        if (!rotationAutomatique) return;
         bool chevauchement = bleu.IntervalleVertical.x <= rouge.IntervalleVertical.y &&
             rouge.IntervalleVertical.x <= bleu.IntervalleVertical.y;
         if (ecart <= (chevauchement ? 0.4f : 1f)) return;

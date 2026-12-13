@@ -3506,7 +3506,79 @@ MonoBehaviour:
       angleBlocageSpecifique: 1
       angleBlocage: 75
       reculRadial: 0
-      peutEjecter: 0
+      peutEjecter: 1
+      ejection:
+        distanceBord: 0.39
+        angle: 0
+        trajet:
+          serializedVersion: 2
+          m_Curve:
+          - serializedVersion: 3
+            time: 0
+            value: 0.0
+            inSlope: 0
+            outSlope: 0.0414
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 2
+            value: 0.0828
+            inSlope: 0.0414
+            outSlope: 0.0229
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 4
+            value: 0.1286
+            inSlope: 0.0229
+            outSlope: 0.018005
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 24
+            value: 0.4887
+            inSlope: 0.018005
+            outSlope: 0.009
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 26
+            value: 0.5067
+            inSlope: 0.009
+            outSlope: 0.0343889
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 35
+            value: 0.8162
+            inSlope: 0.0343889
+            outSlope: 0.031
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 38
+            value: 0.9092
+            inSlope: 0.031
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
       faitChuter: 1
       postureApresChute: 0
       retablitAccroupi: 0
@@ -3722,7 +3794,88 @@ MonoBehaviour:
       angleBlocageSpecifique: 0
       angleBlocage: 0
       reculRadial: 0
-      peutEjecter: 0
+      peutEjecter: 1
+      ejection:
+        distanceBord: 0.41
+        angle: 0
+        trajet:
+          serializedVersion: 2
+          m_Curve:
+          - serializedVersion: 3
+            time: 0
+            value: 0.0
+            inSlope: 0
+            outSlope: 0.08095
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 2
+            value: 0.1619
+            inSlope: 0.08095
+            outSlope: 0.02175
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 4
+            value: 0.2054
+            inSlope: 0.02175
+            outSlope: 0.0054385
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 17
+            value: 0.2761
+            inSlope: 0.0054385
+            outSlope: 0.01136
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 22
+            value: 0.3329
+            inSlope: 0.01136
+            outSlope: 0.018625
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 26
+            value: 0.4074
+            inSlope: 0.018625
+            outSlope: 0.005475
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 38
+            value: 0.4731
+            inSlope: 0.005475
+            outSlope: 0.0077143
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 45
+            value: 0.5271
+            inSlope: 0.0077143
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
       faitChuter: 1
       postureApresChute: 0
       retablitAccroupi: 0
@@ -5594,7 +5747,70 @@ MonoBehaviour:
       angleBlocageSpecifique: 0
       angleBlocage: 0
       reculRadial: 0
-      peutEjecter: 0
+      peutEjecter: 1
+      ejection:
+        distanceBord: 0.6
+        angle: 0
+        trajet:
+          serializedVersion: 2
+          m_Curve:
+          - serializedVersion: 3
+            time: 0
+            value: 0.0
+            inSlope: 0
+            outSlope: 0.0758875
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 8
+            value: 0.6071
+            inSlope: 0.0758875
+            outSlope: 0.05
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 10
+            value: 0.7071
+            inSlope: 0.05
+            outSlope: 0.0486429
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 24
+            value: 1.3881
+            inSlope: 0.0486429
+            outSlope: 0.031
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 29
+            value: 1.5431
+            inSlope: 0.031
+            outSlope: 0.0423333
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 35
+            value: 1.7971
+            inSlope: 0.0423333
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
       faitChuter: 1
       postureApresChute: 0
       retablitAccroupi: 0
@@ -24863,7 +25079,79 @@ MonoBehaviour:
       angleBlocageSpecifique: 0
       angleBlocage: 0
       reculRadial: 0
-      peutEjecter: 0
+      peutEjecter: 1
+      ejection:
+        distanceBord: 0.66
+        angle: 0
+        trajet:
+          serializedVersion: 2
+          m_Curve:
+          - serializedVersion: 3
+            time: 0
+            value: 0.0
+            inSlope: 0
+            outSlope: 0.0998667
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 3
+            value: 0.2996
+            inSlope: 0.0998667
+            outSlope: 0.0884667
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 6
+            value: 0.565
+            inSlope: 0.0884667
+            outSlope: 0.0699875
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 14
+            value: 1.1249
+            inSlope: 0.0699875
+            outSlope: 0.07
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 24
+            value: 1.8249
+            inSlope: 0.07
+            outSlope: 0.03092
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 29
+            value: 1.9795
+            inSlope: 0.03092
+            outSlope: 0.0309
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 34
+            value: 2.134
+            inSlope: 0.0309
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
       faitChuter: 1
       postureApresChute: 0
       retablitAccroupi: 0
@@ -33395,7 +33683,79 @@ MonoBehaviour:
       angleBlocageSpecifique: 1
       angleBlocage: 40
       reculRadial: 0
-      peutEjecter: 0
+      peutEjecter: 1
+      ejection:
+        distanceBord: 1.01
+        angle: 90
+        trajet:
+          serializedVersion: 2
+          m_Curve:
+          - serializedVersion: 3
+            time: 0
+            value: 0.0
+            inSlope: 0
+            outSlope: 0.26005
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 2
+            value: 0.5201
+            inSlope: 0.26005
+            outSlope: 0.2144
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 3
+            value: 0.7345
+            inSlope: 0.2144
+            outSlope: 0.1102
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 5
+            value: 0.9549
+            inSlope: 0.1102
+            outSlope: 0.07485
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 9
+            value: 1.2543
+            inSlope: 0.07485
+            outSlope: 0.0435
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 17
+            value: 1.6023
+            inSlope: 0.0435
+            outSlope: 0.0249917
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 29
+            value: 1.9022
+            inSlope: 0.0249917
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
       faitChuter: 0
       postureApresChute: 0
       retablitAccroupi: 0
@@ -34430,7 +34790,79 @@ MonoBehaviour:
       angleBlocageSpecifique: 0
       angleBlocage: 0
       reculRadial: 0
-      peutEjecter: 0
+      peutEjecter: 1
+      ejection:
+        distanceBord: 0.83
+        angle: 0
+        trajet:
+          serializedVersion: 2
+          m_Curve:
+          - serializedVersion: 3
+            time: 0
+            value: 0.0
+            inSlope: 0
+            outSlope: 0.0738
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 1
+            value: 0.0738
+            inSlope: 0.0738
+            outSlope: 0.1247333
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 4
+            value: 0.448
+            inSlope: 0.1247333
+            outSlope: 0.141975
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 8
+            value: 1.0159
+            inSlope: 0.141975
+            outSlope: 0.03625
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 12
+            value: 1.1609
+            inSlope: 0.03625
+            outSlope: 0.0339333
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 15
+            value: 1.2627
+            inSlope: 0.0339333
+            outSlope: 0.1243
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 17
+            value: 1.5113
+            inSlope: 0.1243
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
       faitChuter: 0
       postureApresChute: 0
       retablitAccroupi: 0
@@ -49667,7 +50099,70 @@ MonoBehaviour:
       angleBlocageSpecifique: 0
       angleBlocage: 0
       reculRadial: 0
-      peutEjecter: 0
+      peutEjecter: 1
+      ejection:
+        distanceBord: 0.49
+        angle: 0
+        trajet:
+          serializedVersion: 2
+          m_Curve:
+          - serializedVersion: 3
+            time: 0
+            value: 0.0
+            inSlope: 0
+            outSlope: 0.06526
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 5
+            value: 0.3263
+            inSlope: 0.06526
+            outSlope: 0.06045
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 11
+            value: 0.689
+            inSlope: 0.06045
+            outSlope: 0.06195
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 15
+            value: 0.9368
+            inSlope: 0.06195
+            outSlope: 0.0499778
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 24
+            value: 1.3866
+            inSlope: 0.0499778
+            outSlope: 0.0309444
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 33
+            value: 1.6651
+            inSlope: 0.0309444
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0.33333334
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
       faitChuter: 1
       postureApresChute: 0
       retablitAccroupi: 0

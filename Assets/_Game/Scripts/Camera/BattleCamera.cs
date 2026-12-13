@@ -24,6 +24,9 @@ public class BattleCamera : MonoBehaviour
     private CharacterController formeBleue;
     private CharacterController formeRouge;
     private readonly BattleCameraState suivi = new BattleCameraState();
+    private FighterMotor moteurBleu, moteurRouge;
+    private BattleManager bataille;
+    private RingOutCamera sortie;
     private readonly RaycastHit[] contactsSol = new RaycastHit[16];
     private Vector3 ancrageBleu;
     private Vector3 ancrageRouge;
@@ -36,6 +39,10 @@ public class BattleCamera : MonoBehaviour
     private float tempsAccumule;
     private bool initialise;
     private int calquesSol;
+
+    // Les plans d'occultation visent les deux points animés avant le lissage du suivi.
+    internal Vector3 CibleBleue => sortie?.AncrageBleu ?? LirePointCorps(combattantBleu, formeBleue, pointAnimeBleu);
+    internal Vector3 CibleRouge => sortie?.AncrageRouge ?? LirePointCorps(combattantRouge, formeRouge, pointAnimeRouge);
 
     private void Awake()
     {
@@ -50,6 +57,9 @@ public class BattleCamera : MonoBehaviour
         cameraVue = GetComponent<Camera>();
         formeBleue = combattantBleu.GetComponent<CharacterController>();
         formeRouge = combattantRouge.GetComponent<CharacterController>();
+        moteurBleu = combattantBleu.GetComponent<FighterMotor>();
+        moteurRouge = combattantRouge.GetComponent<FighterMotor>();
+        bataille = FindAnyObjectByType<BattleManager>();
         calquesSol = ~LayerMask.GetMask("Combattants", "LimitesArene");
     }
 
@@ -59,6 +69,17 @@ public class BattleCamera : MonoBehaviour
     {
         if (combattantBleu == null || combattantRouge == null || tempsEcoule <= 0f) return;
         if (!initialise) ReinitialiserCadrage();
+        if (sortie != null && bataille != null && bataille.MatchTermine) return;
+
+        bool bleuSort = moteurBleu != null && moteurBleu.BordFranchi;
+        bool rougeSort = moteurRouge != null && moteurRouge.BordFranchi;
+        if (sortie == null && (bleuSort || rougeSort))
+        {
+            sortie = new RingOutCamera(suivi, protection, bleuSort, bleuSort ? formeBleue : formeRouge,
+                CibleBleue, CibleRouge, Mathf.Max(echelleCadrageBleu, echelleCadrageRouge));
+        }
+        else if (sortie != null && !bleuSort && !rougeSort)
+            ReinitialiserCadrage();
 
         tempsAccumule += tempsEcoule;
         // Les règles PAL sont définies par pas de 20 ms, y compris leurs zones mortes.
@@ -74,6 +95,7 @@ public class BattleCamera : MonoBehaviour
 
     public void ReinitialiserCadrage()
     {
+        sortie = null;
         if (cameraVue == null || combattantBleu == null || combattantRouge == null) return;
         protection.Reinitialiser(cameraVue, combattantBleu, combattantRouge, calquesSol);
         ancrageBleu = LirePointCorps(combattantBleu, formeBleue, pointAnimeBleu);
@@ -92,10 +114,15 @@ public class BattleCamera : MonoBehaviour
         positionPrecedente = positionCourante;
         ciblePrecedente = cibleCourante;
         rotationPrecedente = rotationCourante;
-        ancrageBleu = FiltrerAncrage(ancrageBleu, LirePointCorps(combattantBleu, formeBleue, pointAnimeBleu));
-        ancrageRouge = FiltrerAncrage(ancrageRouge, LirePointCorps(combattantRouge, formeRouge, pointAnimeRouge));
-        suivi.Avancer(LireCible(true), LireCible(false));
-        positionCourante = suivi.Position;
+        if (sortie != null)
+            positionCourante = sortie.Avancer(suivi);
+        else
+        {
+            ancrageBleu = FiltrerAncrage(ancrageBleu, CibleBleue);
+            ancrageRouge = FiltrerAncrage(ancrageRouge, CibleRouge);
+            suivi.Avancer(LireCible(true), LireCible(false));
+            positionCourante = suivi.Position;
+        }
         cibleCourante = suivi.Cible;
         rotationCourante = Quaternion.LookRotation(suivi.Cible - positionCourante, Vector3.up);
     }
@@ -140,7 +167,6 @@ public class BattleCamera : MonoBehaviour
 
     private static Vector3 LirePointCorps(Transform combattant, CharacterController forme, Transform pointAnime)
     {
-        // Le point natif animé sera fourni par le personnage. Le prototype reprend le point de remise en place.
         return pointAnime != null ? pointAnime.position : LirePieds(combattant, forme) + Vector3.up * 1.2f;
     }
 
@@ -151,7 +177,7 @@ public class BattleCamera : MonoBehaviour
         // Corrige chaque image après interpolation, sans modifier le noyau natif à 50 Hz.
         Vector3 piedsBleus = LirePieds(combattantBleu, formeBleue);
         Vector3 piedsRouges = LirePieds(combattantRouge, formeRouge);
-        Vector3 positionProtegee = protection.CorrigerPosition(cible, position, piedsBleus, piedsRouges, tempsEcoule);
+        Vector3 positionProtegee = protection.CorrigerPosition(cible, position, piedsBleus, piedsRouges, tempsEcoule, sortie);
         Quaternion rotation = Quaternion.Slerp(rotationPrecedente, rotationCourante, interpolation);
         if ((positionProtegee - position).sqrMagnitude > 0.0000001f &&
             (cible - positionProtegee).sqrMagnitude > 0.0001f)

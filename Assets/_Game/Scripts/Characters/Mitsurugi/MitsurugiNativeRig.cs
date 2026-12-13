@@ -15,6 +15,7 @@ public sealed class MitsurugiNativeRig : MonoBehaviour
     private static readonly int ParamPas = Animator.StringToHash("Pas");
     private static readonly int ParamProjection = Animator.StringToHash("Projection");
     private static readonly int ParamSol = Animator.StringToHash("Sol");
+    private static readonly int ParamSortieRing = Animator.StringToHash("SortieRing");
     private static readonly int ParamPostureArme = Animator.StringToHash("PostureArme");
     private static readonly int ParamGarde = Animator.StringToHash("Garde");
     private static readonly int ParamGardeBasse = Animator.StringToHash("GardeBasse");
@@ -39,12 +40,16 @@ public sealed class MitsurugiNativeRig : MonoBehaviour
     [SerializeField] private Transform piedGauche;
     [SerializeField] private LayerMask solDesAppuis = 1;
 
+    public Transform PiedDroit => piedDroit;
+    public Transform PiedGauche => piedGauche;
+
     private FighterCombat combat;
     private FighterProjection projection;
     private FighterGroundRecovery sol;
     private FighterGuard garde;
     private FighterReaction reaction;
     private FighterMovement mouvement;
+    private FighterMotor moteur;
     private uint derniereAttaque;
     private uint dernierImpact;
     private Transform[] os;
@@ -68,6 +73,8 @@ public sealed class MitsurugiNativeRig : MonoBehaviour
         garde = GetComponentInParent<FighterGuard>();
         reaction = GetComponentInParent<FighterReaction>();
         mouvement = GetComponentInParent<FighterMovement>();
+        moteur = GetComponentInParent<FighterMotor>();
+        if (moteur != null) moteur.Repositionne += ReinitialiserSortieRing;
         os = surface.bones;
         precedente = new Pose[os.Length];
         courante = new Pose[os.Length];
@@ -88,6 +95,7 @@ public sealed class MitsurugiNativeRig : MonoBehaviour
         animator.SetInteger(ParamPas, mouvement != null ? (int)mouvement.PasActuel : 0);
         animator.SetInteger(ParamProjection, projection != null ? (int)projection.EtatAnimator : 0);
         animator.SetInteger(ParamSol, sol != null ? sol.EtatAnimator : 0);
+        animator.SetBool(ParamSortieRing, moteur != null && moteur.BasculeHorsRing);
         animator.SetInteger(ParamPostureArme, combat != null ? (int)combat.Posture : 0);
 
         PostureGarde posture = garde != null ? garde.Posture : PostureGarde.Aucune;
@@ -97,6 +105,18 @@ public sealed class MitsurugiNativeRig : MonoBehaviour
 
         ActualiserAttaque();
         ActualiserReaction();
+    }
+
+    private void ReinitialiserSortieRing()
+    {
+        if (!poseDisponible || !animator.GetBool(ParamSortieRing)) return;
+
+        // La remise en place peut tomber entre deux ticks. Afficher la pose neutre dès cette image.
+        RestaurerPoseAnimator();
+        poseDisponible = false;
+        animator.SetBool(ParamSortieRing, false);
+        animator.Update(0f);
+        AlignerSurLesAppuis();
     }
 
     // La capsule peut chevaucher deux dalles. Le corps prend appui sur la plus basse sous les pieds.
@@ -207,6 +227,7 @@ public sealed class MitsurugiNativeRig : MonoBehaviour
 
     private void OnDisable()
     {
+        if (moteur != null) moteur.Repositionne -= ReinitialiserSortieRing;
         StopAllCoroutines();
         RestaurerAncrage();
         RestaurerPoseAnimator();

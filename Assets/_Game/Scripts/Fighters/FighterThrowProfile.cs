@@ -26,6 +26,8 @@ public sealed class FighterThrowProfile : ScriptableObject
     [SerializeField, Min(1)] private int finAttaquant;
     [SerializeField, Min(1)] private int finDefenseur;
     [SerializeField] private Impact[] impacts = Array.Empty<Impact>();
+    [Tooltip("Tick où la victime peut franchir un bord ouvert. Zéro désactive la sortie.")]
+    [SerializeField, Min(0)] private int tickEjection;
     [Header("Trajets au sol dans le repère de la prise")]
     [SerializeField] private Trajet attaquant = new();
     [SerializeField] private Trajet defenseur = new();
@@ -45,6 +47,7 @@ public sealed class FighterThrowProfile : ScriptableObject
     public bool SurTouche => porteeSurTouche > 0f && gesteAttaquant != EtatProjection.Libre;
     public int FinAttaquant => finAttaquant;
     public int FinDefenseur => finDefenseur;
+    public int TickEjection => tickEjection;
     public Trajet Attaquant => attaquant;
     public Trajet Defenseur => defenseur;
 
