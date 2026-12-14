@@ -111,7 +111,16 @@ public sealed class FighterMotor : MonoBehaviour
 
     public void Reculer(Vector3 deplacement)
     {
-        ArreterRecul();
+        // Si le combattant a déjà franchi un bord ouvert, ne pas refermer la limite en plein vol.
+        if (BordFranchi)
+        {
+            trajetSortie = null;
+            pasInertie = Vector3.zero;
+        }
+        else
+        {
+            ArreterRecul();
+        }
         deplacement.y = 0f;
         if (deplacement.sqrMagnitude < 0.00000001f) return;
 
@@ -125,21 +134,57 @@ public sealed class FighterMotor : MonoBehaviour
     {
         // Au centre et contre un mur, conserver la poussée habituelle du coup.
         if (distanceBord <= 0f || sortie == null || sortie.length < 2) return false;
+        float distance = sortie[sortie.length - 1].value;
+        // À 60° de la normale, le rayon parcourt deux fois la distance perpendiculaire.
+        if (!PreparerTrajetSortie(axe, distance, distanceBord, 2f * distanceBord, 0f,
+            out Vector3 trajet, out Vector3 normale))
+            return false;
+
+        Reculer(trajet / distance);
+        trajetSortie = sortie;
+        normaleBord = normale;
+        AutoriserFranchissement();
+        return true;
+    }
+
+    // Autorise la sortie hors du ring lorsque le recul naturel d'un impact dépasse un bord ouvert.
+    public bool EssayerEjectionParRecul(Vector3 poussee)
+    {
+        poussee.y = 0f;
+        float distance = poussee.magnitude;
+        if (distance <= 0.001f) return false;
+        Vector3 axe = poussee / distance;
+        // Évite qu'une glissade presque parallèle au bord (> ~70°) n'aspire le combattant dans le vide.
+        if (!PreparerTrajetSortie(axe, distance, distance, distance, 0.35f,
+            out Vector3 trajet, out Vector3 normale))
+            return false;
+
+        Reculer(trajet);
+        normaleBord = normale;
+        AutoriserFranchissement();
+        return true;
+    }
+
+    private bool PreparerTrajetSortie(Vector3 axe, float distance, float distanceBord, float porteeRayon,
+        float cosAngleMin, out Vector3 trajet, out Vector3 normale)
+    {
+        trajet = Vector3.zero;
+        normale = Vector3.zero;
         // Les parois ignorées par la caméra (Ignore Raycast) restent des murs pour les joueurs.
         int decor = calquesDecor;
-        // À 60° de la normale, le rayon parcourt deux fois la distance perpendiculaire.
-        if (!Physics.Raycast(controleur.bounds.center, axe, out RaycastHit bord, 2f * distanceBord,
+        if (!Physics.Raycast(controleur.bounds.center, axe, out RaycastHit bord, porteeRayon,
             decor, QueryTriggerInteraction.Ignore)) return false;
         if ((limitesFranchissables & (1 << bord.collider.gameObject.layer)) == 0) return false;
 
-        Vector3 normale = Vector3.ProjectOnPlane(-bord.normal, Vector3.up).normalized;
-        float distanceNormale = bord.distance * Vector3.Dot(axe, normale);
-        float distance = sortie[sortie.length - 1].value;
-        if (distanceNormale <= 0f || distanceNormale > distanceBord || distance <= distanceNormale) return false;
+        normale = Vector3.ProjectOnPlane(-bord.normal, Vector3.up).normalized;
+        float alignement = Vector3.Dot(axe, normale);
+        float distanceNormale = bord.distance * alignement;
+        if (alignement <= cosAngleMin || distanceNormale <= 0f || distanceNormale > distanceBord || distance <= distanceNormale)
+            return false;
 
         // Compléter seulement le déplacement perpendiculaire au bord, sans allonger la glissade latérale.
         float marge = controleur.radius + controleur.skinWidth;
-        Vector3 trajet = axe * distance;
+        trajet = axe * distance;
         trajet += normale * Mathf.Max(0f, distanceNormale + marge - Vector3.Dot(trajet, normale));
 
         int solides = decor & ~limitesFranchissables.value;
@@ -160,10 +205,6 @@ public sealed class FighterMotor : MonoBehaviour
         if (direction != axe && MurAvantBord(direction, distanceNormale / Vector3.Dot(direction, normale)))
             return false;
 
-        Reculer(trajet / distance);
-        trajetSortie = sortie;
-        normaleBord = normale;
-        AutoriserFranchissement();
         return true;
     }
 

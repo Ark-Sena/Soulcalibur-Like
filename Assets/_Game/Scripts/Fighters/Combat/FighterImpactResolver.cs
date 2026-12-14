@@ -10,6 +10,10 @@ public class FighterImpactResolver : MonoBehaviour
     private const float FractionReculDefenseurBlocage = 0.75f;
     private const float FractionReculAttaquantBlocage = -0.25f;
 
+    [Header("Sorties d'arène")]
+    [Tooltip("Recul minimal en mètres pour qu'un coup debout sans chute puisse faire franchir un bord ouvert.")]
+    [SerializeField, Min(0f)] private float seuilReculSortieDebout = 0.92f;
+
     private FighterHealth sante;
     private FighterGuard garde;
     private FighterCombat combat;
@@ -126,10 +130,13 @@ public class FighterImpactResolver : MonoBehaviour
         else
             reaction.RecevoirCoup(action, coup, accroupi, arrivee, variante);
 
+        Vector3 poussee = Poussee(attaquant, coup.reculTouche, coup);
         bool ejection = coup.peutEjecter && !enChute &&
             deplacement.EssayerEjection(attaquant.forward, coup.ejection);
+        if (!ejection && (coup.faitChuter || enChute || poussee.magnitude >= seuilReculSortieDebout))
+            ejection = deplacement.EssayerEjectionParRecul(poussee);
         if (!ejection)
-            deplacement.AppliquerPoussee(Poussee(attaquant, coup.reculTouche, coup));
+            deplacement.AppliquerPoussee(poussee);
         DegatsRecus?.Invoke();
         EssayerPriseSurTouche(attaquant, coup.priseSurTouche, enChute, accroupi);
     }

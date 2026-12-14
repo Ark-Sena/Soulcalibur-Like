@@ -109,6 +109,12 @@ public class FighterMovement : MonoBehaviour
         return moteur.EssayerEjection(axe, sortie.distanceBord, sortie.trajet);
     }
 
+    public bool EssayerEjectionParRecul(Vector3 trajet)
+    {
+        if (!isActiveAndEnabled || (sortieRing != null && sortieRing.EstSortiDuRing)) return false;
+        return moteur.EssayerEjectionParRecul(trajet);
+    }
+
     public void AppliquerPoussee(Vector3 trajet)
     {
         if (!isActiveAndEnabled || (sortieRing != null && sortieRing.EstSortiDuRing)) return;
