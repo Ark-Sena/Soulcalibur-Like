@@ -4506,6 +4506,13 @@ MonoBehaviour:
   pastilleJoueur2: {fileID: 910250630}
   apercuJoueur1: {fileID: 697203828}
   apercuJoueur2: {fileID: 121813850}
+  parcoursArcade: {fileID: 11400000, guid: 6573ed3f44f31b744bb208f9963c7b6a, type: 2}
+  presentationVersus: {fileID: 8229925474251634291, guid: c667ec3a588e00949b4d8e307a5eaf39, type: 3}
+  precedenteJoueur1: {fileID: 45135062}
+  suivanteJoueur1: {fileID: 481174490}
+  flechesJoueur2:
+  - {fileID: 594768508}
+  - {fileID: 1726474705}
   cadreJoueur1: {fileID: 1497816100}
   cadreJoueur2: {fileID: 1169959763}
   dureeEntree: 0.55

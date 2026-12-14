@@ -4918,6 +4918,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2145119242796513627, guid: 2d885bd431d013240a95387a815ce138, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1191152531}
+    - targetCorrespondingSourceObject: {fileID: 2145119242796513627, guid: 2d885bd431d013240a95387a815ce138, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1191152532}
   m_SourcePrefab: {fileID: 100100000, guid: 2d885bd431d013240a95387a815ce138, type: 3}
 --- !u!4 &659153592 stripped
 Transform:
@@ -9122,6 +9125,9 @@ MonoBehaviour:
   - {fileID: 972817294}
   - {fileID: 415261121}
   revanche: {fileID: 1860433585}
+  libelleRevanche: {fileID: 1899205750}
+  titreManches: {fileID: 1825676111}
+  presentationVersus: {fileID: 8229925474251634291, guid: c667ec3a588e00949b4d8e307a5eaf39, type: 3}
   plateau: {fileID: 3924842599382072362}
   palette: {fileID: 2956142865834401613}
   modele: {fileID: 7089570369305024816}
@@ -9581,6 +9587,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FighterHaptics
   gestionnaire: {fileID: 1215761011}
+--- !u!114 &1191152532
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1191152514}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 85c709b368aae154e8610cd2686ffc2f, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::FighterAI
 --- !u!1 &1215761010
 GameObject:
   m_ObjectHideFlags: 0
@@ -9616,6 +9634,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BattleManager
   combattantBleu: {fileID: 1460356439}
   combattantRouge: {fileID: 1191152519}
+  intelligenceRouge: {fileID: 1191152532}
   dureeRound: 60
   pauseDebut: 1
   pauseFin: 2

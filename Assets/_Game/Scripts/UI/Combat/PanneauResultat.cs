@@ -7,7 +7,7 @@ using UnityEngine.UI;
 [DisallowMultipleComponent]
 public sealed class PanneauResultat : MonoBehaviour
 {
-    [Header("Résultat du Versus")]
+    [Header("Résultat du match")]
     [SerializeField] private TMP_Text annonce;
     [SerializeField] private TMP_Text variante;
     [SerializeField] private Image pastille;
@@ -17,6 +17,11 @@ public sealed class PanneauResultat : MonoBehaviour
     [SerializeField] private Image[] pointsGagnant;
     [SerializeField] private Image[] pointsAdversaire;
     [SerializeField] private Button revanche;
+    [SerializeField] private TMP_Text libelleRevanche;
+    [SerializeField] private TMP_Text titreManches;
+    [SerializeField] private VueVersus presentationVersus;
+
+    private bool victoireJ1;
 
     [Header("Portrait")]
     [SerializeField] private GameObject plateau;
@@ -28,7 +33,7 @@ public sealed class PanneauResultat : MonoBehaviour
 
     public void Afficher(BattleManager match)
     {
-        bool victoireJ1 = match.VictoiresBleues > match.VictoiresRouges;
+        victoireJ1 = match.VictoiresBleues > match.VictoiresRouges;
         VarianteArmure armure = victoireJ1 ? GameModeSelection.VarianteJoueur1 : GameModeSelection.VarianteJoueur2;
         annonce.text = match.MessageRound;
         variante.text = GameModeSelection.NomVariante(armure);
@@ -37,11 +42,13 @@ public sealed class PanneauResultat : MonoBehaviour
         // Le gagnant est toujours à gauche, même pour une victoire de J2.
         int gagnes = victoireJ1 ? match.VictoiresBleues : match.VictoiresRouges;
         int perdus = victoireJ1 ? match.VictoiresRouges : match.VictoiresBleues;
-        joueurGagnant.text = victoireJ1 ? "J1" : "J2";
-        adversaire.text = victoireJ1 ? "J2" : "J1";
+        string rouge = GameModeSelection.ContreIA ? "CPU" : "J2";
+        joueurGagnant.text = victoireJ1 ? "J1" : rouge;
+        adversaire.text = victoireJ1 ? rouge : "J1";
         score.text = $"{gagnes} - {perdus}";
         InterfaceCombat.ActualiserMarqueurs(pointsGagnant, gagnes);
         InterfaceCombat.ActualiserMarqueurs(pointsAdversaire, perdus);
+        if (GameModeSelection.ModeChoisi == GameMode.Arcade) AfficherBilanArcade();
 
         gameObject.SetActive(true);
         plateau.SetActive(true);
@@ -64,7 +71,42 @@ public sealed class PanneauResultat : MonoBehaviour
         cameraPortrait.enabled = false;
     }
 
-    public void Rejouer() => Choisir(ScenesJeu.Battle);
+    private void AfficherBilanArcade()
+    {
+        titreManches.text = GameModeSelection.TitreStage;
+        if (!victoireJ1)
+            libelleRevanche.text = "CONTINUER";
+        else if (!GameModeSelection.DernierStage)
+        {
+            string prochain = GameModeSelection.Stages[GameModeSelection.IndexStage + 1].Titre;
+            libelleRevanche.text = $"COMBAT SUIVANT ({prochain})";
+        }
+        else
+        {
+            annonce.text = "ARCADE TERMINÉ";
+            titreManches.text = $"<size=70%>5/5 STAGES</size>\n<size=60%>CONTINUES : {GameModeSelection.Continues}</size>";
+            libelleRevanche.text = "REJOUER ARCADE";
+        }
+    }
+
+    public void Rejouer()
+    {
+        if (TransitionScene.EnCours) return;
+        if (GameModeSelection.ModeChoisi != GameMode.Arcade)
+        {
+            Choisir(ScenesJeu.Battle);
+            return;
+        }
+
+        bool pret;
+        if (!victoireJ1) pret = GameModeSelection.ContinuerArcade();
+        else if (GameModeSelection.DernierStage) pret = GameModeSelection.RejouerArcade();
+        else pret = GameModeSelection.StageSuivant();
+
+        if (pret && TransitionScene.Charger(ScenesJeu.Battle, presentationVersus, GameModeSelection.AreneChoisie.NomArene))
+            MenuAudio.JouerSon(TypeSonMenu.Valider);
+    }
+
     public void RetourMenuPrincipal() => Choisir(ScenesJeu.MainMenu);
 
     private static void Choisir(string scene)

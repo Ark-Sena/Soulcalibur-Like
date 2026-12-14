@@ -89,7 +89,14 @@ public sealed class BattleAudio : MonoBehaviour
             ReprendreAnnonces(debutPauseDsp.Value);
 
         if (lecteurMusique != null)
-            lecteurMusique.DefinirAttenuation(enPause ? facteurVolumePause : 1f);
+        {
+            float volume = enPause ? facteurVolumePause : 1f;
+            // Le jingle du prochain duel démarre avant que la scène de victoire soit déchargée.
+            if (GameModeSelection.ModeChoisi == GameMode.Arcade && gestionnaire != null &&
+                gestionnaire.MatchTermine && TransitionScene.EnCours)
+                volume = 0f;
+            lecteurMusique.DefinirAttenuation(volume);
+        }
 
         bool menuActif = enPause || (gestionnaire != null && gestionnaire.MatchTermine);
         if (!menuActif)

@@ -12,6 +12,12 @@ public class TrainingSelectionMenu : MonoBehaviour
     [SerializeField] private GameObject choixTraining;
     [SerializeField] private GameObject boutonTraining;
     [SerializeField] private GameObject boutonIdle;
+    [SerializeField] private GameObject choixCpu;
+    [SerializeField] private GameObject boutonCpu;
+    [SerializeField] private GameObject boutonFacile;
+    [SerializeField] private ProfilIA profilFacile;
+    [SerializeField] private ProfilIA profilNormal;
+    [SerializeField] private ProfilIA profilDifficile;
     [SerializeField] private SceneNavigation navigation;
     [SerializeField] private InputActionReference actionRetour;
     [SerializeField] private TMP_Text aide;
@@ -23,7 +29,7 @@ public class TrainingSelectionMenu : MonoBehaviour
     {
         if (enTransition || TransitionScene.EnCours || actionRetour == null || actionRetour.action == null ||
             !actionRetour.action.WasPerformedThisFrame()) return;
-        if (choixTraining != null && choixTraining.activeSelf)
+        if (!choixModes.activeSelf)
         {
             RetourModes();
         }
@@ -35,30 +41,38 @@ public class TrainingSelectionMenu : MonoBehaviour
 
     public void AfficherTraining()
     {
-        if (enTransition || TransitionScene.EnCours) return;
-        MenuAudio.JouerSon(TypeSonMenu.Valider);
-        StartCoroutine(AfficherChoix(true));
+        ChangerPanneau(choixModes, choixTraining, boutonIdle, "Choisissez le comportement du mannequin.");
+    }
+
+    public void AfficherCpu()
+    {
+        ChangerPanneau(choixModes, choixCpu, boutonFacile, "Choisissez la difficulté du CPU.");
     }
 
     public void RetourModes()
     {
-        if (enTransition || TransitionScene.EnCours) return;
-        MenuAudio.JouerSon(TypeSonMenu.Retour);
-        StartCoroutine(AfficherChoix(false));
+        bool cpu = choixCpu.activeSelf;
+        ChangerPanneau(cpu ? choixCpu : choixTraining, choixModes, cpu ? boutonCpu : boutonTraining,
+            "Choisissez votre mode de jeu.");
     }
 
-    private IEnumerator AfficherChoix(bool entrainement)
+    private void ChangerPanneau(GameObject sortant, GameObject entrant, GameObject selection, string message)
+    {
+        if (enTransition || TransitionScene.EnCours) return;
+        MenuAudio.JouerSon(entrant == choixModes ? TypeSonMenu.Retour : TypeSonMenu.Valider);
+        StartCoroutine(AfficherChoix(sortant, entrant, selection, message));
+    }
+
+    private IEnumerator AfficherChoix(GameObject sortant, GameObject entrant, GameObject selection, string message)
     {
         enTransition = true;
-        CanvasGroup sortant = (entrainement ? choixModes : choixTraining).GetComponent<CanvasGroup>();
-        CanvasGroup entrant = (entrainement ? choixTraining : choixModes).GetComponent<CanvasGroup>();
-        float sens = entrainement ? 1f : -1f;
-        yield return Animer(sortant, false, sens);
-        sortant.gameObject.SetActive(false);
-        aide.text = entrainement ? "Choisissez le comportement du mannequin." : "Choisissez votre mode de jeu.";
-        entrant.gameObject.SetActive(true);
-        EventSystem.current?.SetSelectedGameObject(entrainement ? boutonIdle : boutonTraining);
-        yield return Animer(entrant, true, sens);
+        float sens = entrant == choixModes ? -1f : 1f;
+        yield return Animer(sortant.GetComponent<CanvasGroup>(), false, sens);
+        sortant.SetActive(false);
+        aide.text = message;
+        entrant.SetActive(true);
+        EventSystem.current?.SetSelectedGameObject(selection);
+        yield return Animer(entrant.GetComponent<CanvasGroup>(), true, sens);
         enTransition = false;
     }
 
@@ -84,4 +98,7 @@ public class TrainingSelectionMenu : MonoBehaviour
     public void LancerIdle() => navigation.LancerTraining(TrainingBehavior.Idle);
     public void LancerGuard() => navigation.LancerTraining(TrainingBehavior.Guard);
     public void LancerAttack() => navigation.LancerTraining(TrainingBehavior.Attack);
+    public void LancerFacile() => navigation.LancerVsCpu(DifficulteIA.Facile, profilFacile);
+    public void LancerNormal() => navigation.LancerVsCpu(DifficulteIA.Normal, profilNormal);
+    public void LancerDifficile() => navigation.LancerVsCpu(DifficulteIA.Difficile, profilDifficile);
 }

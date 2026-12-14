@@ -8,6 +8,9 @@ public class BattleManager : MonoBehaviour
     [Header("Références")]
     [SerializeField] private FighterHealth combattantBleu;
     [SerializeField] private FighterHealth combattantRouge;
+    [SerializeField] private FighterAI intelligenceRouge;
+
+    private static string NomRouge => GameModeSelection.ContreIA ? "CPU" : "JOUEUR 2";
 
     [Header("Rounds")]
     [SerializeField, Min(1f)] private float dureeRound = 60f;
@@ -159,7 +162,7 @@ public class BattleManager : MonoBehaviour
             if (victoiresBleues >= 2 || victoiresRouges >= 2)
             {
                 MatchTermine = true;
-                annonceRound = victoiresBleues >= 2 ? "JOUEUR 1 GAGNE" : "JOUEUR 2 GAGNE";
+                annonceRound = victoiresBleues >= 2 ? "JOUEUR 1 GAGNE" : $"{NomRouge} GAGNE";
                 EtatModifie?.Invoke();
                 yield break;
             }
@@ -220,7 +223,7 @@ public class BattleManager : MonoBehaviour
         else if (victoireRouge)
         {
             victoiresRouges++;
-            annonceRound = RingOutSurvenu() ? "RING OUT : POINT JOUEUR 2" : "POINT JOUEUR 2";
+            annonceRound = RingOutSurvenu() ? $"RING OUT : POINT {NomRouge}" : $"POINT {NomRouge}";
         }
         else
         {
@@ -242,5 +245,7 @@ public class BattleManager : MonoBehaviour
             if (commande != null)
                 commande.enabled = actives;
         }
+        if (intelligenceRouge != null)
+            intelligenceRouge.enabled = actives && GameModeSelection.ContreIA;
     }
 }

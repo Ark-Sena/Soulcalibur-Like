@@ -134,9 +134,11 @@ public class InterfaceCombat : MonoBehaviour
 
     private string LibelleDebutManche()
     {
-        if (gestionnaire.VictoiresBleues == 1 && gestionnaire.VictoiresRouges == 1)
-            return "FINAL BATTLE";
-        return $"BATTLE {gestionnaire.NumeroRound}";
+        bool finale = gestionnaire.VictoiresBleues == 1 && gestionnaire.VictoiresRouges == 1;
+        string manche = finale ? "FINAL BATTLE" : $"BATTLE {gestionnaire.NumeroRound}";
+        return GameModeSelection.ModeChoisi == GameMode.Arcade
+            ? $"<size=62%>{GameModeSelection.TitreStage}</size>\n{manche}"
+            : manche;
     }
 
     private string LibelleFinManche(bool training)

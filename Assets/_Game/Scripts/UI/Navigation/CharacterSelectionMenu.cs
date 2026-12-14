@@ -19,6 +19,13 @@ public sealed class CharacterSelectionMenu : MonoBehaviour
     [SerializeField] private FighterPaletteVisual apercuJoueur1;
     [SerializeField] private FighterPaletteVisual apercuJoueur2;
 
+    [Header("Arcade")]
+    [SerializeField] private ParcoursArcade parcoursArcade;
+    [SerializeField] private VueVersus presentationVersus;
+    [SerializeField] private Button precedenteJoueur1;
+    [SerializeField] private Button suivanteJoueur1;
+    [SerializeField] private Button[] flechesJoueur2;
+
     [Header("Entrée des combattants")]
     [SerializeField] private RectTransform cadreJoueur1;
     [SerializeField] private RectTransform cadreJoueur2;
@@ -27,9 +34,28 @@ public sealed class CharacterSelectionMenu : MonoBehaviour
     private void Start()
     {
         mode.text = SceneNavigation.LibelleMode("  -  ");
-        titreJoueur2.text = GameModeSelection.ModeChoisi == GameMode.Training ? "MANNEQUIN" : "JOUEUR 2";
+        titreJoueur2.text = GameModeSelection.ModeChoisi == GameMode.VsCpu
+            ? $"CPU ({GameModeSelection.Difficulte.ToString().ToUpperInvariant()})"
+            : SceneNavigation.RoleJoueur2;
+        if (GameModeSelection.ModeChoisi == GameMode.Arcade) ConfigurerChoixSolo();
         Actualiser();
         StartCoroutine(EntreeDuoUI.Glisser(cadreJoueur1, cadreJoueur2, 0f, dureeEntree));
+    }
+
+    private void ConfigurerChoixSolo()
+    {
+        foreach (Button fleche in flechesJoueur2)
+            fleche.gameObject.SetActive(false);
+
+        // En navigation explicite, masquer une flèche ne détourne pas les liens vers elle.
+        foreach (Button bouton in GetComponentsInChildren<Button>(true))
+        {
+            Navigation navigation = bouton.navigation;
+            if (Array.IndexOf(flechesJoueur2, navigation.selectOnRight) >= 0) navigation.selectOnRight = precedenteJoueur1;
+            if (Array.IndexOf(flechesJoueur2, navigation.selectOnLeft) >= 0) navigation.selectOnLeft = suivanteJoueur1;
+            if (Array.IndexOf(flechesJoueur2, navigation.selectOnDown) >= 0) navigation.selectOnDown = suivanteJoueur1;
+            bouton.navigation = navigation;
+        }
     }
 
     private void Update()
@@ -44,8 +70,15 @@ public sealed class CharacterSelectionMenu : MonoBehaviour
 
     public void Confirmer()
     {
-        if (TransitionScene.Charger(ScenesJeu.ArenaSelection))
-            MenuAudio.Instance?.ConfirmerPersonnage();
+        if (TransitionScene.EnCours) return;
+        if (GameModeSelection.ModeChoisi == GameMode.Arcade)
+        {
+            if (!GameModeSelection.LancerArcade(parcoursArcade)) return;
+            if (!TransitionScene.Charger(ScenesJeu.Battle, presentationVersus, GameModeSelection.AreneChoisie.NomArene)) return;
+        }
+        else if (!TransitionScene.Charger(ScenesJeu.ArenaSelection)) return;
+
+        MenuAudio.Instance?.ConfirmerPersonnage();
     }
 
     public void Retour()
@@ -67,6 +100,8 @@ public sealed class CharacterSelectionMenu : MonoBehaviour
 
     private void Actualiser()
     {
+        if (GameModeSelection.ModeChoisi == GameMode.Arcade)
+            GameModeSelection.AjusterArmureArcade();
         VarianteArmure j1 = GameModeSelection.VarianteJoueur1;
         VarianteArmure j2 = GameModeSelection.VarianteJoueur2;
         varianteJoueur1.text = GameModeSelection.NomVariante(j1);

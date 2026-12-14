@@ -27,7 +27,7 @@ public sealed class VueVersus : MonoBehaviour
     {
         varianteJoueur1.text = GameModeSelection.NomVariante(GameModeSelection.VarianteJoueur1);
         varianteJoueur2.text = GameModeSelection.NomVariante(GameModeSelection.VarianteJoueur2);
-        roleJoueur2.text = GameModeSelection.ModeChoisi == GameMode.Training ? "MANNEQUIN" : "JOUEUR 2";
+        roleJoueur2.text = SceneNavigation.RoleJoueur2;
         arene.text = (nomArene ?? string.Empty).ToUpperInvariant();
 
         // Les caméras d'aperçu travaillent en unités de scène, hors du Canvas mis à l'échelle.
