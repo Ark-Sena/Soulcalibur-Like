@@ -24,6 +24,7 @@ GameObject:
   - component: {fileID: 5797325815558128813}
   - component: {fileID: 7051902217872869679}
   - component: {fileID: 7990388400017057718}
+  - component: {fileID: 6537910579970385532}
   m_Layer: 9
   m_Name: Combattant
   m_TagString: Untagged
@@ -4668,6 +4669,21 @@ MonoBehaviour:
         m_PostInfinity: 2
         m_RotationOrder: 4
   anticipationAttaqueUkemi: 8
+--- !u!114 &6537910579970385532
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2145119242796513627}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f9ebf2a102b30d46a345c22681638af, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::FighterPaletteVisual
+  catalogue: {fileID: 11400000, guid: 4d0c0d82d1acdea49b64882a9ab78756, type: 2}
+  estJoueur2: 0
+  surface: {fileID: 2380451573513063795}
 --- !u!1 &2417913137207658971
 GameObject:
   m_ObjectHideFlags: 0

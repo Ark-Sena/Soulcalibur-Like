@@ -8,6 +8,7 @@ using UnityEngine.UI;
 public sealed class PanneauResultat : MonoBehaviour
 {
     [Header("Résultat du match")]
+    [SerializeField] private CatalogueArmures catalogue;
     [SerializeField] private TMP_Text annonce;
     [SerializeField] private TMP_Text variante;
     [SerializeField] private Image pastille;
@@ -34,10 +35,11 @@ public sealed class PanneauResultat : MonoBehaviour
     public void Afficher(BattleManager match)
     {
         victoireJ1 = match.VictoiresBleues > match.VictoiresRouges;
-        VarianteArmure armure = victoireJ1 ? GameModeSelection.VarianteJoueur1 : GameModeSelection.VarianteJoueur2;
+        int armure = victoireJ1 ? GameModeSelection.VarianteJoueur1 : GameModeSelection.VarianteJoueur2;
         annonce.text = match.MessageRound;
-        variante.text = GameModeSelection.NomVariante(armure);
-        pastille.color = GameModeSelection.CouleurPastille(armure);
+        CatalogueArmures.Coloris choix = catalogue.Lire(armure);
+        variante.text = choix.nom;
+        pastille.color = choix.couleurPastille;
 
         // Le gagnant est toujours à gauche, même pour une victoire de J2.
         int gagnes = victoireJ1 ? match.VictoiresBleues : match.VictoiresRouges;

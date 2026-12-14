@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5cc53e017f3dbf489088e42029ec45f, type: 3}
   m_Name: ParcoursArcade
   m_EditorClassIdentifier: Assembly-CSharp::ParcoursArcade
+  catalogue: {fileID: 11400000, guid: 4d0c0d82d1acdea49b64882a9ab78756, type: 2}
   arenes:
   - {fileID: 3352723263651282585, guid: 2192d38716ab7b44f8b1b2d81bdff3de, type: 3}
   - {fileID: 6857944466812872628, guid: 0a1f10eadd97e3342aa7b71ad1f5393c, type: 3}

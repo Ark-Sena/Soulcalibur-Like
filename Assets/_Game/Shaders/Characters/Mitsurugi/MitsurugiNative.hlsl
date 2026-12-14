@@ -9,6 +9,7 @@ CBUFFER_START(UnityPerMaterial)
     float4 _BaseColor;
     float4 _CouleurVarianteArmure;
     float _LuminositeVariante;
+    float _MetalliqueVariante;
     float4 _MaterialAmbient, _MaterialDiffuse, _MaterialSpecular;
     float _TevStages, _GXShininess, _AlphaThreshold;
 CBUFFER_END
@@ -28,11 +29,11 @@ struct Interpolated
     float4 raster : TEXCOORD2;
 };
 
-// Les couleurs et les textures originales sont des valeurs RGB encodees sur 8 bits.
-int3 Product8(int3 multiplier, int3 coefficient, int scale)
+// Les produits 8 bits restent exacts en float. floor conserve la troncature du calcul GX.
+float3 Product8(float3 multiplier, float3 coefficient, float scale)
 {
-    int3 fraction = coefficient + coefficient / 128;
-    return (multiplier * fraction * scale + 128) / 256;
+    float3 fraction = coefficient + floor(coefficient / 128.0);
+    return floor((multiplier * fraction * scale + 128.0) / 256.0);
 }
 
 float3 CostumeLight(Light source, float3 normalWorld, float3 viewDirection)
@@ -90,11 +91,22 @@ Interpolated Vertex(Input vertex)
     return result;
 }
 
+float3 PlaqueMetallique(float3 fond, float3 reflet, float3 teinte, float rougeOrigine)
+{
+    // L'éclairage peut saturer l'or. La texture d'origine conserve le relief des plaques.
+    float3 plaque = fond * lerp(0.62, 1.0, smoothstep(0.34, 0.84, rougeOrigine));
+    // Le même reflet GX suit la vue. Les hautes lumières gardent une part de blanc.
+    float3 eclat = reflet * lerp(1.0, teinte, 0.65) * 5.2;
+    return plaque + (1.0 - plaque) * (eclat / (1.0 + eclat));
+}
+
 float4 NativeColour(Interpolated pixel)
 {
     float4 sampleTex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, pixel.uv);
-    // Adaptation prototype pour distinguer J1/J2 sans modifier le maillage 1P :
-    // recolore uniquement les pixels rouges de l'armure en préservant l'or, le métal et le tissu neutre.
+    float masque = 0.0;
+    float3 teinte = 1.0;
+    float rougeOrigine = 0.0;
+    // Le masque est calculé sur la texture d’origine, avant la recoloration.
     if (_CouleurVarianteArmure.a > 0.001)
     {
         float3 texel = sampleTex.rgb;
@@ -104,16 +116,17 @@ float4 NativeColour(Interpolated pixel)
             couleur = LinearToSRGB(couleur);
         #endif
 
-        float rouge = max(texel.r, 0.001);
+        rougeOrigine = max(texel.r, 0.001);
         float ecart = texel.r - max(texel.g, texel.b);
-        float dominante = smoothstep(0.018, 0.075, ecart) * smoothstep(0.10, 0.30, ecart / rouge);
-        float horsOr = 1.0 - smoothstep(0.62, 0.76, texel.g / rouge);
-        float masque = dominante * horsOr * _CouleurVarianteArmure.a;
+        float dominante = smoothstep(0.018, 0.075, ecart) * smoothstep(0.10, 0.30, ecart / rougeOrigine);
+        float horsOr = 1.0 - smoothstep(0.62, 0.76, texel.g / rougeOrigine);
+        masque = dominante * horsOr * _CouleurVarianteArmure.a;
         if (masque > 0.0)
         {
             // Une courbe à épaule conserve les écarts des plis et des reflets au lieu d'écrêter les tons clairs.
             float valeur = texel.r * _LuminositeVariante / (1.0 + texel.r * max(0.0, _LuminositeVariante - 1.0));
             float maximum = max(0.001, max(couleur.r, max(couleur.g, couleur.b)));
+            teinte = couleur / maximum;
             float3 recolore = lerp(texel, couleur * (valeur / maximum), masque);
             #if !defined(UNITY_COLORSPACE_GAMMA)
                 recolore = SRGBToLinear(recolore);
@@ -122,20 +135,26 @@ float4 NativeColour(Interpolated pixel)
         }
     }
 
-    int4 textureValue = (int4)round(sampleTex * 255.0);
-    int4 raster = (int4)round(pixel.raster);
-    int3 diffuse = clamp(Product8(raster.rgb, textureValue.rgb, 2), 0, 255);
-    int alphaTexture = textureValue.a;
+    float4 textureValue = round(sampleTex * 255.0);
+    float4 raster = round(pixel.raster);
+    float3 diffuse = clamp(Product8(raster.rgb, textureValue.rgb, 2.0), 0.0, 255.0);
+    float alphaTexture = textureValue.a;
     if (_TevStages > 1.5)
-        alphaTexture = (int)round(SAMPLE_TEXTURE2D(_MaskMap, sampler_MaskMap, pixel.uv).r * 255.0);
+        alphaTexture = round(SAMPLE_TEXTURE2D(_MaskMap, sampler_MaskMap, pixel.uv).r * 255.0);
+    float3 rgb = diffuse / 255.0;
     if (_TevStages > 2.5)
     {
-        int3 reflection = (int3)round(SAMPLE_TEXTURE2D(_ReflectionMap, sampler_ReflectionMap, pixel.reflectionUV).rgb * 255.0);
-        diffuse = clamp(diffuse + Product8(alphaTexture.xxx, reflection, 1), 0, 255);
+        float3 reflet = SAMPLE_TEXTURE2D(_ReflectionMap, sampler_ReflectionMap, pixel.reflectionUV).rgb;
+        float3 reflection = round(reflet * 255.0);
+        rgb = clamp(diffuse + Product8(alphaTexture.xxx, reflection, 1.0), 0.0, 255.0) / 255.0;
+        if (_MetalliqueVariante > 0.001 && masque > 0.0)
+        {
+            float3 metal = PlaqueMetallique(rgb, reflet * sqrt(alphaTexture / 255.0), teinte, rougeOrigine);
+            rgb = lerp(rgb, metal, masque * _MetalliqueVariante);
+        }
     }
-    float alpha = ((raster.a * (alphaTexture + alphaTexture / 128) + 128) / 256) / 255.0;
+    float alpha = Product8(raster.aaa, alphaTexture.xxx, 1.0).x / 255.0;
     clip(alpha - _AlphaThreshold);
-    float3 rgb = diffuse / 255.0;
     return float4(rgb, alpha);
 }
 

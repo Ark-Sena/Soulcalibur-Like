@@ -6,6 +6,7 @@ public sealed class ParcoursArcade : ScriptableObject
 {
     public const int NombreStages = 5;
 
+    [SerializeField] private CatalogueArmures catalogue;
     [SerializeField] private Arena[] arenes = new Arena[20];
     [SerializeField] private Arena finale;
     [SerializeField] private ProfilIA[] profils = new ProfilIA[NombreStages];
@@ -14,11 +15,11 @@ public sealed class ParcoursArcade : ScriptableObject
     public readonly struct Etape
     {
         public readonly Arena Arene;
-        public readonly VarianteArmure Armure;
+        public readonly int Armure;
         public readonly ProfilIA Profil;
         public readonly string Titre;
 
-        public Etape(Arena arene, VarianteArmure armure, ProfilIA profil, string titre)
+        public Etape(Arena arene, int armure, ProfilIA profil, string titre)
         {
             Arene = arene;
             Armure = armure;
@@ -27,7 +28,7 @@ public sealed class ParcoursArcade : ScriptableObject
         }
     }
 
-    public Etape[] Tirer(VarianteArmure joueur, VarianteArmure? premierCpu = null)
+    public Etape[] Tirer(int joueur, int? premierCpu = null)
     {
         var disponibles = new List<Arena>();
         foreach (Arena arene in arenes)
@@ -36,11 +37,12 @@ public sealed class ParcoursArcade : ScriptableObject
                 disponibles.Add(arene);
         }
 
-        if (finale == null || disponibles.Count < NombreStages - 1 ||
+        if (catalogue == null || catalogue.Nombre <= NombreStages ||
+            finale == null || disponibles.Count < NombreStages - 1 ||
             profils.Length != NombreStages || titres.Length != NombreStages)
             return System.Array.Empty<Etape>();
 
-        var armures = TirerArmures(joueur, premierCpu);
+        var armures = TirerArmures(catalogue.Borner(joueur), premierCpu);
         var stages = new Etape[NombreStages];
         for (int i = 0; i < NombreStages; i++)
         {
@@ -55,22 +57,20 @@ public sealed class ParcoursArcade : ScriptableObject
                 disponibles.RemoveAt(index);
             }
 
-            stages[i] = new Etape(arene, armures[i % armures.Count], profils[i], titres[i]);
+            stages[i] = new Etape(arene, armures[i], profils[i], titres[i]);
         }
         return stages;
     }
 
-    // On utilise les trois autres couleurs avant de reprendre le cycle.
-    private static List<VarianteArmure> TirerArmures(VarianteArmure joueur, VarianteArmure? premierCpu)
+    private List<int> TirerArmures(int joueur, int? premierCpu)
     {
-        var armures = new List<VarianteArmure>();
-        foreach (VarianteArmure couleur in System.Enum.GetValues(typeof(VarianteArmure)))
-        {
-            if (couleur != joueur) armures.Add(couleur);
-        }
+        var armures = new List<int>();
+        for (int i = 0; i < catalogue.Nombre; i++)
+            if (i != joueur) armures.Add(i);
 
-        int apercu = armures.IndexOf(premierCpu ?? joueur);
-        for (int i = 0; i < armures.Count - 1; i++)
+        // Le premier adversaire conserve la couleur visible sur l’écran de sélection.
+        int apercu = armures.IndexOf(premierCpu ?? -1);
+        for (int i = 0; i < NombreStages; i++)
         {
             int index = i == 0 && apercu >= 0 ? apercu : Random.Range(i, armures.Count);
             (armures[i], armures[index]) = (armures[index], armures[i]);

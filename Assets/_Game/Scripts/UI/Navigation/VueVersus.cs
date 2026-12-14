@@ -7,6 +7,7 @@ public sealed class VueVersus : MonoBehaviour
     private const float FractionDepartBandeaux = 0.65f;
     private const float DureeFonduBandeaux = 0.24f;
 
+    [SerializeField] private CatalogueArmures catalogue;
     [SerializeField] private TMP_Text varianteJoueur1;
     [SerializeField] private TMP_Text varianteJoueur2;
     [SerializeField] private TMP_Text arene;
@@ -25,8 +26,8 @@ public sealed class VueVersus : MonoBehaviour
 
     public void Afficher(string nomArene)
     {
-        varianteJoueur1.text = GameModeSelection.NomVariante(GameModeSelection.VarianteJoueur1);
-        varianteJoueur2.text = GameModeSelection.NomVariante(GameModeSelection.VarianteJoueur2);
+        varianteJoueur1.text = catalogue.Lire(GameModeSelection.VarianteJoueur1).nom;
+        varianteJoueur2.text = catalogue.Lire(GameModeSelection.VarianteJoueur2).nom;
         roleJoueur2.text = SceneNavigation.RoleJoueur2;
         arene.text = (nomArene ?? string.Empty).ToUpperInvariant();
 

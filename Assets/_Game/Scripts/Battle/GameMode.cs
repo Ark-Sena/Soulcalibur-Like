@@ -16,14 +16,6 @@ public enum DifficulteIA
     Difficile
 }
 
-public enum VarianteArmure
-{
-    RougeOriginal,
-    BleuIndigo,
-    NoirEtOr,
-    BlancEtArgent
-}
-
 // Choix du combat conservés entre les scènes de la session.
 public static class GameModeSelection
 {
@@ -32,8 +24,8 @@ public static class GameModeSelection
     public static GameMode ModeChoisi { get; set; } = GameMode.Versus;
     public static TrainingBehavior? ComportementChoisi { get; set; }
     public static Arena AreneChoisie { get; set; }
-    public static VarianteArmure VarianteJoueur1 { get; set; } = VarianteArmure.RougeOriginal;
-    public static VarianteArmure VarianteJoueur2 { get; set; } = VarianteArmure.BleuIndigo;
+    public static int VarianteJoueur1 { get; private set; }
+    public static int VarianteJoueur2 { get; private set; } = 1;
     public static DifficulteIA Difficulte { get; set; } = DifficulteIA.Normal;
     public static ProfilIA ProfilActif { get; set; }
     public static bool ContreIA => ModeChoisi == GameMode.VsCpu || ModeChoisi == GameMode.Arcade;
@@ -43,18 +35,19 @@ public static class GameModeSelection
     public static bool DernierStage => Stages.Count > 0 && IndexStage == Stages.Count - 1;
     public static string TitreStage => Stages.Count == 0 ? "STAGE 1/5" : Stages[IndexStage].Titre;
 
-    public static void AjusterArmureArcade()
+    public static void ChoisirArmures(CatalogueArmures catalogue, int joueur1, int joueur2)
     {
-        if (VarianteJoueur2 == VarianteJoueur1)
-            VarianteJoueur2 = VarianteJoueur1 == VarianteArmure.BleuIndigo
-                ? VarianteArmure.RougeOriginal : VarianteArmure.BleuIndigo;
+        VarianteJoueur1 = catalogue.Borner(joueur1);
+        VarianteJoueur2 = catalogue.Borner(joueur2);
+        if (ModeChoisi == GameMode.Arcade && catalogue.Nombre > 1 && VarianteJoueur1 == VarianteJoueur2)
+            VarianteJoueur2 = (VarianteJoueur1 + 1) % catalogue.Nombre;
     }
 
     public static bool LancerArcade(ParcoursArcade parcours) => CommencerArcade(parcours, VarianteJoueur2);
 
     public static bool RejouerArcade() => CommencerArcade(parcoursActif, null);
 
-    private static bool CommencerArcade(ParcoursArcade parcours, VarianteArmure? apercu)
+    private static bool CommencerArcade(ParcoursArcade parcours, int? apercu)
     {
         if (parcours == null) return false;
         ParcoursArcade.Etape[] stages = parcours.Tirer(VarianteJoueur1, apercu);
@@ -93,30 +86,14 @@ public static class GameModeSelection
         ProfilActif = stage.Profil;
     }
 
-    public static string NomVariante(VarianteArmure variante) => variante switch
-    {
-        VarianteArmure.BleuIndigo => "Bleu indigo",
-        VarianteArmure.NoirEtOr => "Noir et or",
-        VarianteArmure.BlancEtArgent => "Blanc et argent",
-        _ => "Rouge 1P"
-    };
-
-    public static Color CouleurPastille(VarianteArmure variante) => variante switch
-    {
-        VarianteArmure.BleuIndigo => new Color(0.18f, 0.42f, 0.92f, 1f),
-        VarianteArmure.NoirEtOr => new Color(0.16f, 0.16f, 0.20f, 1f),
-        VarianteArmure.BlancEtArgent => new Color(0.86f, 0.89f, 0.94f, 1f),
-        _ => new Color(0.78f, 0.16f, 0.14f, 1f)
-    };
-
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     public static void Reinitialiser()
     {
         ModeChoisi = GameMode.Versus;
         ComportementChoisi = null;
         AreneChoisie = null;
-        VarianteJoueur1 = VarianteArmure.RougeOriginal;
-        VarianteJoueur2 = VarianteArmure.BleuIndigo;
+        VarianteJoueur1 = 0;
+        VarianteJoueur2 = 1;
         Difficulte = DifficulteIA.Normal;
         ProfilActif = null;
         parcoursActif = null;

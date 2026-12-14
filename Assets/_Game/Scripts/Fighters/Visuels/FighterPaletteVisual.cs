@@ -7,26 +7,32 @@ public sealed class FighterPaletteVisual : MonoBehaviour
 {
     private static readonly int PropCouleurVariante = Shader.PropertyToID("_CouleurVarianteArmure");
     private static readonly int PropLuminositeVariante = Shader.PropertyToID("_LuminositeVariante");
+    private static readonly int PropMetalliqueVariante = Shader.PropertyToID("_MetalliqueVariante");
 
-    private static readonly string[] PrefixesArmure =
+    private static readonly string[] PrefixesPlaques =
     {
         "Mitsurugi_RedArmour01",
         "Mitsurugi_RedArmourTrim",
-        "Mitsurugi_RedLacing",
-        "Mitsurugi_DarkTrousers",
-        "Mitsurugi_ChestLacing",
-        "Mitsurugi_RedFabric",
-        "Mitsurugi_ArmourLacing",
-        "Mitsurugi_ArmourAtlas"
+        "Mitsurugi_ArmourAtlas",
+        "Mitsurugi_DarkTrousers"
     };
 
+    private static readonly string[] PrefixesTissu =
+    {
+        "Mitsurugi_RedFabric",
+        "Mitsurugi_RedLacing",
+        "Mitsurugi_ChestLacing",
+        "Mitsurugi_ArmourLacing"
+    };
+
+    [SerializeField] private CatalogueArmures catalogue;
     [SerializeField] private bool estJoueur2;
     [SerializeField] private SkinnedMeshRenderer surface;
 
     private readonly Dictionary<Material, Material> materiauxClones = new();
     private Material[] materiauxOrigine;
     private Material[] materiauxTeintes;
-    private VarianteArmure varianteCourante = VarianteArmure.RougeOriginal;
+    private int varianteCourante = -1;
 
     private void Awake()
     {
@@ -38,34 +44,40 @@ public sealed class FighterPaletteVisual : MonoBehaviour
 
     private void Start()
     {
-        VarianteArmure variante = estJoueur2
+        int variante = estJoueur2
             ? GameModeSelection.VarianteJoueur2
             : GameModeSelection.VarianteJoueur1;
         AppliquerVariante(variante);
     }
 
-    public void AppliquerVariante(VarianteArmure variante)
+    public void AppliquerVariante(int index)
     {
-        if (surface == null || materiauxOrigine == null || varianteCourante == variante) return;
+        if (surface == null || materiauxOrigine == null || catalogue == null || catalogue.Nombre == 0) return;
+        index = catalogue.Borner(index);
+        if (varianteCourante == index) return;
 
-        if (variante == VarianteArmure.RougeOriginal)
+        CatalogueArmures.Coloris choix = catalogue.Lire(index);
+        if (choix.utiliseTextureOrigine)
         {
-            surface.sharedMaterials = materiauxOrigine;
-            varianteCourante = variante;
-            return;
+            if (varianteCourante >= 0) surface.sharedMaterials = materiauxOrigine;
         }
-
-        if (materiauxTeintes == null)
-            CreerMateriauxTeintes();
-        LireReglagesVariante(variante, out Color couleur, out float luminosite);
-        foreach (Material copie in materiauxClones.Values)
+        else
         {
-            copie.SetColor(PropCouleurVariante, couleur);
-            copie.SetFloat(PropLuminositeVariante, luminosite);
+            if (materiauxTeintes == null) CreerMateriauxTeintes();
+            foreach (var paire in materiauxClones)
+            {
+                bool tissu = Correspond(paire.Key.name, PrefixesTissu);
+                bool teinteSeparee = tissu && choix.teinteTissu.a > 0.001f;
+                Material copie = paire.Value;
+                copie.SetColor(PropCouleurVariante, teinteSeparee ? choix.teinteTissu : choix.teinteShader);
+                copie.SetFloat(PropLuminositeVariante, teinteSeparee ? choix.luminositeTissu : choix.luminosite);
+                // Certains laçages possèdent aussi une carte de réflexion native.
+                copie.SetFloat(PropMetalliqueVariante, tissu ? 0f : choix.metallique);
+            }
+            if (varianteCourante < 0 || catalogue.Lire(varianteCourante).utiliseTextureOrigine)
+                surface.sharedMaterials = materiauxTeintes;
         }
-        if (varianteCourante == VarianteArmure.RougeOriginal)
-            surface.sharedMaterials = materiauxTeintes;
-        varianteCourante = variante;
+        varianteCourante = index;
     }
 
     private void CreerMateriauxTeintes()
@@ -74,7 +86,9 @@ public sealed class FighterPaletteVisual : MonoBehaviour
         for (int i = 0; i < materiauxOrigine.Length; i++)
         {
             Material original = materiauxOrigine[i];
-            if (original == null || !EstMateriauArmure(original.name) || !original.HasProperty(PropCouleurVariante))
+            if (original == null || !original.HasProperty(PropCouleurVariante))
+                continue;
+            if (!Correspond(original.name, PrefixesPlaques) && !Correspond(original.name, PrefixesTissu))
                 continue;
 
             if (!materiauxClones.TryGetValue(original, out Material copie))
@@ -88,7 +102,7 @@ public sealed class FighterPaletteVisual : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (surface != null && materiauxOrigine != null && varianteCourante != VarianteArmure.RougeOriginal)
+        if (surface != null && materiauxOrigine != null && materiauxTeintes != null)
             surface.sharedMaterials = materiauxOrigine;
         foreach (Material copie in materiauxClones.Values)
         {
@@ -97,36 +111,13 @@ public sealed class FighterPaletteVisual : MonoBehaviour
         materiauxClones.Clear();
     }
 
-    private static bool EstMateriauArmure(string nom)
+    private static bool Correspond(string nom, string[] prefixes)
     {
-        for (int i = 0; i < PrefixesArmure.Length; i++)
+        foreach (string prefixe in prefixes)
         {
-            if (nom.StartsWith(PrefixesArmure[i], System.StringComparison.OrdinalIgnoreCase))
+            if (nom.StartsWith(prefixe, System.StringComparison.OrdinalIgnoreCase))
                 return true;
         }
         return false;
-    }
-
-    private static void LireReglagesVariante(VarianteArmure variante, out Color couleur, out float luminosite)
-    {
-        switch (variante)
-        {
-            case VarianteArmure.BleuIndigo:
-                couleur = new Color(0.27f, 0.44f, 0.84f, 1f);
-                luminosite = 1.9f;
-                break;
-            case VarianteArmure.NoirEtOr:
-                couleur = new Color(0.34f, 0.37f, 0.43f, 1f);
-                luminosite = 1.04f;
-                break;
-            case VarianteArmure.BlancEtArgent:
-                couleur = new Color(0.91f, 0.94f, 1f, 1f);
-                luminosite = 3.25f;
-                break;
-            default:
-                couleur = new Color(1f, 1f, 1f, 0f);
-                luminosite = 1f;
-                break;
-        }
     }
 }

@@ -302,6 +302,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5eeb4e699b1a3d419c85d0e361c89c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VueVersus
+  catalogue: {fileID: 11400000, guid: 4d0c0d82d1acdea49b64882a9ab78756, type: 2}
   varianteJoueur1: {fileID: 2560124712706980563}
   varianteJoueur2: {fileID: 4350572059238453287}
   arene: {fileID: 914924160347017086}
@@ -2425,6 +2426,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1f9ebf2a102b30d46a345c22681638af, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FighterPaletteVisual
+  catalogue: {fileID: 11400000, guid: 4d0c0d82d1acdea49b64882a9ab78756, type: 2}
   estJoueur2: 0
   surface: {fileID: 2101764235891592822}
 --- !u!137 &2101764235891592822 stripped
@@ -2527,6 +2529,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1f9ebf2a102b30d46a345c22681638af, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FighterPaletteVisual
+  catalogue: {fileID: 11400000, guid: 4d0c0d82d1acdea49b64882a9ab78756, type: 2}
   estJoueur2: 1
   surface: {fileID: 2249579102731878084}
 --- !u!137 &2249579102731878084 stripped

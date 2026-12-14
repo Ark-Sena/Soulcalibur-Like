@@ -1057,9 +1057,6 @@ PrefabInstance:
       addedObject: {fileID: 1460356443}
     - targetCorrespondingSourceObject: {fileID: 2145119242796513627, guid: 2d885bd431d013240a95387a815ce138, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1460356442}
-    - targetCorrespondingSourceObject: {fileID: 2145119242796513627, guid: 2d885bd431d013240a95387a815ce138, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 1460356441}
     - targetCorrespondingSourceObject: {fileID: 2145119242796513627, guid: 2d885bd431d013240a95387a815ce138, type: 3}
       insertIndex: -1
@@ -1071,11 +1068,6 @@ PrefabInstance:
 --- !u!4 &192502031 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7276663925538428498, guid: 2d885bd431d013240a95387a815ce138, type: 3}
-  m_PrefabInstance: {fileID: 192502030}
-  m_PrefabAsset: {fileID: 0}
---- !u!137 &192502032 stripped
-SkinnedMeshRenderer:
-  m_CorrespondingSourceObject: {fileID: 2380451573513063795, guid: 2d885bd431d013240a95387a815ce138, type: 3}
   m_PrefabInstance: {fileID: 192502030}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &192502033 stripped
@@ -4889,6 +4881,10 @@ PrefabInstance:
       propertyPath: adversaire
       value: 
       objectReference: {fileID: 1460356439}
+    - target: {fileID: 6537910579970385532, guid: 2d885bd431d013240a95387a815ce138, type: 3}
+      propertyPath: estJoueur2
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 8270710632941527067, guid: 2d885bd431d013240a95387a815ce138, type: 3}
       propertyPath: clavierRouge
       value: 1
@@ -4906,9 +4902,6 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2145119242796513627, guid: 2d885bd431d013240a95387a815ce138, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1191152530}
-    - targetCorrespondingSourceObject: {fileID: 2145119242796513627, guid: 2d885bd431d013240a95387a815ce138, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1191152529}
     - targetCorrespondingSourceObject: {fileID: 2145119242796513627, guid: 2d885bd431d013240a95387a815ce138, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1191152528}
@@ -4930,11 +4923,6 @@ Transform:
 --- !u!4 &659153593 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 9169715740278491876, guid: 2d885bd431d013240a95387a815ce138, type: 3}
-  m_PrefabInstance: {fileID: 659153591}
-  m_PrefabAsset: {fileID: 0}
---- !u!137 &659153594 stripped
-SkinnedMeshRenderer:
-  m_CorrespondingSourceObject: {fileID: 2380451573513063795, guid: 2d885bd431d013240a95387a815ce138, type: 3}
   m_PrefabInstance: {fileID: 659153591}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &660467610
@@ -9112,6 +9100,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c3eec28e529fd544b5414cd3105dff4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PanneauResultat
+  catalogue: {fileID: 11400000, guid: 4d0c0d82d1acdea49b64882a9ab78756, type: 2}
   annonce: {fileID: 796596861}
   variante: {fileID: 1024052475}
   pastille: {fileID: 836614660}
@@ -9547,20 +9536,6 @@ MonoBehaviour:
   distanceMinEchantillon: 0.025
   couleurStandard: {r: 0.4, g: 0.12156863, b: 0.12156863, a: 0.65}
   couleurImparable: {r: 1, g: 0.38, b: 0.1, a: 0.85}
---- !u!114 &1191152529
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1191152514}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1f9ebf2a102b30d46a345c22681638af, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FighterPaletteVisual
-  estJoueur2: 1
-  surface: {fileID: 659153594}
 --- !u!114 &1191152530
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12216,20 +12191,6 @@ MonoBehaviour:
   distanceMinEchantillon: 0.025
   couleurStandard: {r: 0.4, g: 0.12156863, b: 0.12156863, a: 0.65}
   couleurImparable: {r: 1, g: 0.38, b: 0.1, a: 0.85}
---- !u!114 &1460356442
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 192502034}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1f9ebf2a102b30d46a345c22681638af, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FighterPaletteVisual
-  estJoueur2: 0
-  surface: {fileID: 192502032}
 --- !u!114 &1460356443
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18851,6 +18812,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1f9ebf2a102b30d46a345c22681638af, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FighterPaletteVisual
+  catalogue: {fileID: 11400000, guid: 4d0c0d82d1acdea49b64882a9ab78756, type: 2}
   estJoueur2: 0
   surface: {fileID: 7089570369305024815}
 --- !u!224 &3555898549965768929
