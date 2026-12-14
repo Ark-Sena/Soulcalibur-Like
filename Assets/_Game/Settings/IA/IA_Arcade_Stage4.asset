@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c0d310f832bd21542b38d72077765482, type: 3}
+  m_Name: IA_Arcade_Stage4
+  m_EditorClassIdentifier: Assembly-CSharp::ProfilIA
+  nomProfil: "Ma\xEEtre"
+  delaiReaction: 0.1
+  intervalleDecisionMin: 0.19
+  intervalleDecisionMax: 0.34
+  chanceGarde: 0.75
+  chanceGardeBasse: 0.69
+  agressivite: 0.74
+  chanceEnchainement: 0.67
+  chancePunition: 0.7
+  chancePasLateral: 0.27
+  chanceProjection: 0.205
+  chanceDechoppe: 0.615
+  chanceUkemi: 0.675
+  conscienceBord: 0.725
+  distanceIdealeMin: 0.875
+  distanceIdealeMax: 1.425

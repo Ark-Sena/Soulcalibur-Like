@@ -161,7 +161,8 @@ public sealed class FighterGroundRecovery : MonoBehaviour
     private void LireCommande()
     {
         // En Practice, le mannequin immobile commence son relevé deux ticks après la libération.
-        MemoriserEntree(commandes.Guard || (commandes.Mannequin && Tick >= 2), commandes.Deplacement);
+        bool releveAutomatique = commandes.Mannequin && GameModeSelection.ModeChoisi == GameMode.Training && Tick >= 2;
+        MemoriserEntree(commandes.Guard || releveAutomatique, commandes.Deplacement);
         geste = boutonAttaque.HasValue && commandeBreve != Geste.Releve ? Geste.Attaque : commandeBreve;
         if (geste == Geste.Attente) return;
         commandeBreve = Geste.Attente;

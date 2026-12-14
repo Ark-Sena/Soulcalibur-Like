@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5cc53e017f3dbf489088e42029ec45f, type: 3}
+  m_Name: ParcoursArcade
+  m_EditorClassIdentifier: Assembly-CSharp::ParcoursArcade
+  arenes:
+  - {fileID: 3352723263651282585, guid: 2192d38716ab7b44f8b1b2d81bdff3de, type: 3}
+  - {fileID: 6857944466812872628, guid: 0a1f10eadd97e3342aa7b71ad1f5393c, type: 3}
+  - {fileID: 4006257501975983683, guid: a3f9177bd37778b48b1601e88b1f5787, type: 3}
+  - {fileID: 4481020952204883421, guid: d29a9e5f5bcdc90489698819ef852aea, type: 3}
+  - {fileID: 4348946096643327980, guid: 465f9dfb2e2d0b749ba54389eb5d184c, type: 3}
+  - {fileID: 6985220063102754727, guid: b8c749a733c9e32428f4d1e120adf717, type: 3}
+  - {fileID: 8851832368563406257, guid: 2da5197ba079269469a20471b85254c8, type: 3}
+  - {fileID: 4596760302597279879, guid: 29cd5f0936f87824db70751a8808ecd3, type: 3}
+  - {fileID: 7237842368858745076, guid: 7181f3bbb4289864685d46652092707d, type: 3}
+  - {fileID: 3414544658942351575, guid: c39ce9edd95bb7f42aabd779ee1e2b89, type: 3}
+  - {fileID: 1895075904527690683, guid: dcb4dd8dc6285a0429c1be35252c0912, type: 3}
+  - {fileID: 5233612235566374164, guid: 2d2e35f88f420314fa6e888f0afae2e3, type: 3}
+  - {fileID: 3440415871644742961, guid: 9ccac3c09c0c31547b09cc8fc16ed272, type: 3}
+  - {fileID: 2082344501635396435, guid: 900e159ad57dbf943b9056bb107b94b5, type: 3}
+  - {fileID: 1739555140006305218, guid: aac8359877f64bc43a6ce82992878f0f, type: 3}
+  - {fileID: 805870693249416189, guid: 23365b4cf858a58409b201a7527bfac9, type: 3}
+  - {fileID: 7131329374857904729, guid: c9dea71eed8d89643a0c3010ba8b13b0, type: 3}
+  - {fileID: 4249589142219892429, guid: 596e9961e935fa74080c8322c158d7b2, type: 3}
+  - {fileID: 5904772480443608952, guid: 12f5a94be8c0a694599997994050ec7a, type: 3}
+  - {fileID: 2059670211621888551, guid: 4e2d300627b58ae43b01f8a2e615b5b8, type: 3}
+  finale: {fileID: 7515981000124754624, guid: 474feed1936ec2040a97c2e176685912, type: 3}
+  profils:
+  - {fileID: 11400000, guid: 39a727d36b984a84aafc409f54106c8d, type: 2}
+  - {fileID: 11400000, guid: 940fcb7961364fc4d8778746761c6d4f, type: 2}
+  - {fileID: 11400000, guid: 9cee91e6bd47fae4eaa0b28041e68840, type: 2}
+  - {fileID: 11400000, guid: bc1dbf848f1805947a8ee7e1c23c5d55, type: 2}
+  - {fileID: 11400000, guid: f1557c7724250a349968274a01c6f4d1, type: 2}
+  titres:
+  - STAGE 1/5
+  - STAGE 2/5
+  - STAGE 3/5
+  - STAGE 4/5
+  - STAGE 5/5

@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c0d310f832bd21542b38d72077765482, type: 3}
+  m_Name: IA_Arcade_Stage5
+  m_EditorClassIdentifier: Assembly-CSharp::ProfilIA
+  nomProfil: Boss final
+  delaiReaction: 0.08
+  intervalleDecisionMin: 0.16
+  intervalleDecisionMax: 0.3
+  chanceGarde: 0.84
+  chanceGardeBasse: 0.83
+  agressivite: 0.78
+  chanceEnchainement: 0.84
+  chancePunition: 0.8
+  chancePasLateral: 0.32
+  chanceProjection: 0.25
+  chanceDechoppe: 0.78
+  chanceUkemi: 0.85
+  conscienceBord: 0.9
+  distanceIdealeMin: 0.8
+  distanceIdealeMax: 1.35

@@ -86,9 +86,18 @@ public class FighterInput : MonoBehaviour
         actionGarde = actionsCombat.FindAction("Guard", true);
     }
 
-    private void OnEnable()
+    private void OnEnable() => ActiverPeripheriques(!commandesMannequin);
+
+    private void ActiverPeripheriques(bool actives)
     {
         if (actionsCombat == null) return;
+        InputSystem.onDeviceChange -= SurPeripheriqueChange;
+        if (!actives)
+        {
+            actionsCombat.Disable();
+            ManetteAssignee = null;
+            return;
+        }
         AttribuerPeripheriques();
         InputSystem.onDeviceChange += SurPeripheriqueChange;
         actionsCombat.Enable();
@@ -134,6 +143,7 @@ public class FighterInput : MonoBehaviour
     {
         commandesMannequin = actives;
         ReinitialiserCommandes();
+        if (isActiveAndEnabled) ActiverPeripheriques(!actives);
     }
 
     private void ReinitialiserCommandes()
@@ -153,24 +163,52 @@ public class FighterInput : MonoBehaviour
         AccroupissementDemande = enGarde && accroupi;
     }
 
+    private bool PeutCommanderMannequin => commandesMannequin && isActiveAndEnabled && Time.timeScale > 0f;
+
+    // Dans le repère du mannequin, +X désigne toujours l'avance, même après un changement de côté.
+    private Vector2 DirectionMannequin(Vector2 direction)
+    {
+        if (mouvement != null && mouvement.EstVersArriere(1f)) direction = -direction;
+        return LireDirection(direction);
+    }
+
+    public void DefinirDeplacementMannequin(Vector2 direction)
+    {
+        if (PeutCommanderMannequin) Deplacement = DirectionMannequin(direction);
+    }
+
     public void DemanderAttaqueMannequin(CombatAction action)
     {
-        if (commandesMannequin && isActiveAndEnabled && Time.timeScale > 0f)
-        {
-            BoutonAppuye = action;
-            TransmettreAttaque(action);
-        }
+        if (!PeutCommanderMannequin) return;
+        BoutonAppuye = action;
+        TransmettreAttaque(action);
+    }
+
+    public void DemanderProjectionMannequin(CombatAction bouton)
+    {
+        if (!PeutCommanderMannequin || projection == null) return;
+        if (bouton != CombatAction.Horizontal && bouton != CombatAction.Vertical) return;
+        DefinirGardeMannequin(!projection.Subie);
+        DemanderAttaqueMannequin(bouton);
+        DefinirGardeMannequin(false);
+    }
+
+    public void DemanderReleveMannequin(bool garde, Vector2 direction)
+    {
+        if (!PeutCommanderMannequin) return;
+        Vector2 entree = DirectionMannequin(direction);
+        if (garde) reaction?.DemanderUkemi(entree);
+        sol?.MemoriserEntree(garde, entree);
     }
 
     private void Update()
     {
+        if (commandesMannequin) return;
         if (Time.timeScale == 0f)
         {
             Deplacement = Vector2.zero;
             return;
         }
-        if (commandesMannequin) return;
-
         Deplacement = LireDirection(actionDeplacement.ReadValue<Vector2>());
         Guard = actionGarde.IsPressed();
         bool appuiGarde = actionGarde.WasPressedThisFrame();

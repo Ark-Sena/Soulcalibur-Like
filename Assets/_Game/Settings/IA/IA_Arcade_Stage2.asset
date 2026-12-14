@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c0d310f832bd21542b38d72077765482, type: 3}
+  m_Name: IA_Arcade_Stage2
+  m_EditorClassIdentifier: Assembly-CSharp::ProfilIA
+  nomProfil: "Initi\xE9"
+  delaiReaction: 0.15
+  intervalleDecisionMin: 0.36
+  intervalleDecisionMax: 0.59
+  chanceGarde: 0.425
+  chanceGardeBasse: 0.385
+  agressivite: 0.49
+  chanceEnchainement: 0.34
+  chancePunition: 0.285
+  chancePasLateral: 0.16
+  chanceProjection: 0.115
+  chanceDechoppe: 0.285
+  chanceUkemi: 0.32
+  conscienceBord: 0.35
+  distanceIdealeMin: 1
+  distanceIdealeMax: 1.575
